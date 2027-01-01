@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { HeroArt, type HeroMood } from "./HeroArt";
+import { DashboardSubscriptionBadge } from "../subscription/DashboardSubscriptionBadge";
 import { StudyDirectionSwitch } from "./StudyDirectionSwitch";
 import { useStudyToday } from "@/hooks/useStudy";
 import { useSettings, useUpdateSettings } from "@/hooks/useSettings";
@@ -54,6 +55,7 @@ function HeroSkeleton() {
     >
       <div className="hero-art" />
       <div className="hero-sheet">
+        <DashboardSubscriptionBadge />
         <Skeleton className="mx-auto h-9 w-52 rounded-full" />
         <Skeleton className="mx-auto mt-4 h-4 w-40 rounded-full" />
         <div className="hero-actions">
@@ -68,8 +70,9 @@ function HeroSkeleton() {
 /**
  * «امروز چه کار کنم؟» — a flat yellow field behind the merged navbar and the
  * transparent native status bar, with a line drawing that follows the day. The
- * white sheet under it says what is left, in one title and one grey note, and
- * ends with the day's steps and the one primary action.
+ * white sheet under it says what is left, in one title and one grey note, lets
+ * the direction be swapped, and ends with the day's steps and the one primary
+ * action. On Android the subscription badge sits on the seam between the two.
  */
 export function StudyTodayHero() {
   const navigate = useNavigate();
@@ -116,18 +119,10 @@ export function StudyTodayHero() {
           <HeroSkeleton />
         ) : (
           <div className="hero-layout">
-            {meta && hasPlans && !failed && (
-              <StudyDirectionSwitch
-                value={settings?.studyDirection ?? meta.direction}
-                disabled={switching}
-                onChange={(studyDirection) =>
-                  updateSettings.mutateAsync({ studyDirection })
-                }
-              />
-            )}
             <HeroArt mood={mood} complete={finished} />
 
             <div className="hero-sheet">
+              <DashboardSubscriptionBadge />
               <h2 className="dashboard-hero-heading ui-enter">
                 {failed ? (
                   <>برنامه بارگذاری نشد</>
@@ -162,6 +157,16 @@ export function StudyTodayHero() {
                   <span className="block">{lessonLabel}</span>
                 )}
               </p>
+
+              {meta && hasPlans && !failed && (
+                <StudyDirectionSwitch
+                  value={settings?.studyDirection ?? meta.direction}
+                  disabled={switching}
+                  onChange={(studyDirection) =>
+                    updateSettings.mutateAsync({ studyDirection })
+                  }
+                />
+              )}
 
               <div className="hero-actions">
                 {hasPlans && !failed && planned > 0 && (

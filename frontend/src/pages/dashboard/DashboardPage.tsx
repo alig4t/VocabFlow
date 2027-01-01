@@ -19,7 +19,6 @@ import { cn } from "@/lib/utils";
 import { useDashboard } from "@/hooks/useDashboard";
 import { useStudyToday } from "@/hooks/useStudy";
 import { PremiumContent } from "../../components/subscription/PremiumGate";
-import { DashboardSubscriptionBadge } from "../../components/subscription/DashboardSubscriptionBadge";
 
 function DashboardSkeleton() {
   return (
@@ -43,7 +42,6 @@ export function DashboardPage() {
 
   return (
     <div dir="rtl" className="dashboard-page relative font-persian">
-      <DashboardSubscriptionBadge />
       {/*
         ① امروز چه کار کنم؟ — the single primary action on the page. A
         full-bleed gold field merged with the navbar (Layout renders the bar

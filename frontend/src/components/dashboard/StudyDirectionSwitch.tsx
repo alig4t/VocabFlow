@@ -2,15 +2,16 @@ import { ArrowLeftRight } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import type { ReviewMode } from "@/types";
 
-const LABELS: Record<ReviewMode, string> = {
-  EN_TO_FA: "انگلیسی به فارسی",
-  FA_TO_EN: "فارسی به انگلیسی",
+const LANGUAGES: Record<ReviewMode, [from: string, to: string]> = {
+  EN_TO_FA: ["انگلیسی", "فارسی"],
+  FA_TO_EN: ["فارسی", "انگلیسی"],
 };
+const label = (mode: ReviewMode) => LANGUAGES[mode].join(" به ");
 
 /**
  * Switches the daily programme's direction right where its workload is shown:
- * it names the current one, and a tap turns it around. It decides the numbers
- * on the sheet, because each direction has its own queue and progress.
+ * the two languages stand on either side of a swap mark, like in a translator,
+ * and a tap makes them trade places. It decides the numbers on the sheet, because each direction has its own queue and progress.
  */
 export function StudyDirectionSwitch({
   value,
@@ -22,6 +23,7 @@ export function StudyDirectionSwitch({
   onChange: (direction: ReviewMode) => Promise<unknown>;
 }) {
   const { toast } = useToast();
+  const [from, to] = LANGUAGES[value];
   const other: ReviewMode = value === "EN_TO_FA" ? "FA_TO_EN" : "EN_TO_FA";
 
   async function turn() {
@@ -44,13 +46,21 @@ export function StudyDirectionSwitch({
       type="button"
       className="dashboard-hero-direction"
       data-direction={value}
-      aria-label={`جهت مطالعه: ${LABELS[value]}. تغییر به ${LABELS[other]}`}
+      aria-label={`جهت مطالعه: ${label(value)}. تغییر به ${label(other)}`}
       // Not `disabled`: that would drop keyboard focus mid-switch.
       aria-disabled={disabled}
       onClick={() => void turn()}
     >
-      {LABELS[value]}
-      <ArrowLeftRight aria-hidden="true" />
+      {/* Keyed, so each name slides in from the side it came from. */}
+      <span key={`from-${from}`}>
+        <small>از</small> {from}
+      </span>
+      <span className="hero-swap" aria-hidden="true">
+        <ArrowLeftRight />
+      </span>
+      <span key={`to-${to}`}>
+        <small>به</small> {to}
+      </span>
     </button>
   );
 }

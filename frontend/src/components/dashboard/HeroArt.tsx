@@ -5,7 +5,9 @@ import type { ReactNode } from "react";
  * in ink, paper and the field's own yellow. All of it is our own inline SVG on
  * theme tokens (`.hero-drawing` in index.css), so it suits all three themes and
  * needs no image file. Every drawing uses a 400 × 320 stage with the floor at
- * y = 304. Shapes are paper unless marked: `k` ink, `y` yellow, `n` line only.
+ * y = 304, and is composed around the axis x = 200: the drawing stands in the
+ * middle of the field, so a lopsided one looks misplaced. Shapes are paper
+ * unless marked: `k` ink, `y` yellow, `n` line only.
  */
 
 /** A sleeve: a paper stroke laid over a wider ink one. */
@@ -70,64 +72,114 @@ function Plant({ at }: { at: string }) {
   );
 }
 
-/** Walking home with more books than arms. */
-function Carrying() {
+/** The same shape on both sides of the axis. */
+function Mirrored({ children }: { children: ReactNode }) {
   return (
     <>
-      <path className="n" d="M78 304h262" />
-      {/* Loose pages in the wind. */}
-      <g transform="rotate(-14 330 92)">
-        <path d="M304 72h46v36h-46Z" />
-        <text x="327" y="97" className="word">
+      {children}
+      <g transform="matrix(-1 0 0 1 400 0)">{children}</g>
+    </>
+  );
+}
+
+function Mug({ at }: { at: string }) {
+  return (
+    <g transform={at}>
+      <path d="M0-29h34v22q0 7-7 7H7q-7 0-7-7Z" />
+      <path className="n" d="M34-23h5q7 0 7 7t-7 7h-5" />
+      <path className="n thin" d="M10-39c-5-7 5-10 0-18M23-39c-5-7 5-10 0-18" />
+    </g>
+  );
+}
+
+/** Sitting cross-legged, seen from the front. */
+function CrossedLegs() {
+  return (
+    <>
+      <path
+        className="k"
+        d="M200 226c38-4 74 8 96 32 12 14 6 32-12 35-28 5-56 6-84 4-28 2-56 1-84-4-18-3-24-21-12-35 22-24 58-36 96-32Z"
+      />
+      <path className="n cut" d="M146 256c22 0 40 6 54 16 14-10 32-16 54-16" />
+      <Mirrored>
+        <Shoe at="translate(236 282)" />
+      </Mirrored>
+    </>
+  );
+}
+
+/** The reader's curls and face, without the eyes. */
+function Head() {
+  return (
+    <>
+      <path
+        className="k"
+        d="M148 100c-10-16-2-34 14-38 2-18 22-28 38-20 16-8 36 2 38 20 16 4 24 22 14 38 8 16-2 32-16 34h-72c-14-2-24-18-16-34Z"
+      />
+      <path d="M168 88c10 0 20-4 26-12 10 8 24 12 38 12v22c0 22-14 34-32 34s-32-12-32-34Z" />
+      <circle cx="185" cy="104" r="12" />
+      <circle cx="215" cy="104" r="12" />
+      <path className="n" d="M197 103c2-2 4-2 6 0" />
+    </>
+  );
+}
+
+/** A tower of books to climb, and a new word growing out of the top one. */
+function Tower() {
+  return (
+    <>
+      <path className="n" d="M40 304h320" />
+      <Mug at="translate(58 303)" />
+      <Plant at="translate(334 303)" />
+
+      <FlatBook x={110} y={271} w={180} h={32} tone="y" />
+      <g transform="matrix(-1 0 0 1 400 0)">
+        <FlatBook x={124} y={247} w={152} h={24} tone="k" />
+      </g>
+      <FlatBook x={116} y={218} w={168} h={29} />
+      <g transform="matrix(-1 0 0 1 400 0)">
+        <FlatBook x={130} y={195} w={140} h={23} tone="y" />
+      </g>
+      <FlatBook x={122} y={170} w={156} h={25} tone="k" />
+
+      {/* The sprout. */}
+      <path className="n" d="M200 126V46" />
+      <Mirrored>
+        <path d="M200 108c4-20 18-30 40-30-2 20-16 31-40 30Z" />
+        <path className="y" d="M200 78c3-17 14-26 32-26-1 17-12 27-32 26Z" />
+        <path
+          className="n thin"
+          d="M206 103c7-8 15-14 25-18M205 73c6-7 12-12 19-15"
+        />
+      </Mirrored>
+      <path d="M200 52c-12-12-12-26 0-40 12 14 12 28 0 40Z" />
+      <path className="n thin" d="M200 50V28" />
+
+      {/* The open book it grows from. */}
+      <path className="k" d="M108 120h184v49H108Z" />
+      <Mirrored>
+        <path d="M200 132c-16-16-46-22-84-18v46c38-4 68-2 84 9Z" />
+        <path
+          className="n thin"
+          d="M130 126c22-1 40 3 54 11M130 137c22-1 40 3 54 11M130 148c16-1 28 1 38 5"
+        />
+      </Mirrored>
+
+      <g transform="rotate(-12 80 112)">
+        <path d="M54 92h52v40H54Z" />
+        <text x="80" y="119" className="word">
           Aa
         </text>
       </g>
-      <g transform="rotate(16 336 168)">
-        <path className="y" d="M316 152h38v30h-38Z" />
-        <path className="n thin" d="M323 162h24M323 170h16" />
+      <g transform="rotate(12 320 112)">
+        <path className="y" d="M294 92h52v40h-52Z" />
+        <text x="320" y="121" className="word fa">
+          آ
+        </text>
       </g>
-      <path
-        className="n thin"
-        d="M286 128c10-4 20-3 28 3M292 196c8-3 14-3 20 0"
-      />
-
-      <path
-        className="k"
-        d="M236 200h40c2 16 12 26 28 34l30 12-10 28c-32-4-60-14-76-34Z"
-      />
-      <Shoe at="translate(326 262) rotate(-62)" />
-      <path
-        className="k"
-        d="M222 198h52c-6 30-30 48-42 64l-16 26-31-5c2-32 14-58 37-85Z"
-      />
-      <Shoe at="translate(200 284) rotate(4)" />
-
-      {/* Neck, head and hair. */}
-      <path d="M236 100v24c8 8 20 6 26-2v-26Z" />
-      <path d="M224 62c-3 7-3 12-4 16l-9 13c-1 2 1 4 5 4l1 6-1 4 3 3c0 8 4 11 14 9 12-1 22-8 26-20l4-34Z" />
-      <path
-        className="k"
-        d="M221 72c-7-16 5-30 24-30 24 0 36 16 33 36-2 16-10 28-20 32 2-8 0-14-4-17 0-10-12-12-13-2-4-4-5-10-3-15-7 2-13 1-17-4Z"
-      />
-      <circle className="k" cx="275" cy="42" r="16" />
-      <path className="n" d="M226 80v4M221 102c3 2 6 1 8-1" />
-      <path className="n thin" d="M224 73c3-2 6-2 8 0" />
-
-      {/* Jumper. */}
-      <path d="M226 124c12-6 32-7 42 2 12 12 14 46 9 79h-56c-6-28-6-60 5-81Z" />
-      <path className="n" d="M221 194h57" />
-
-      <FlatBook x={104} y={158} w={104} h={26} />
-      <FlatBook x={112} y={140} w={92} h={18} tone="k" />
-      <FlatBook x={100} y={112} w={102} h={28} tone="y" />
-      <FlatBook x={114} y={95} w={86} h={17} />
-      <FlatBook x={106} y={73} w={94} h={22} tone="k" />
-      <g transform="rotate(-7 150 66)">
-        <FlatBook x={112} y={50} w={80} h={19} tone="y" />
-      </g>
-
-      <Sleeve d="M256 142c8 34 2 56-20 58h-38" />
-      <path d="M197 188c-10-3-24-2-34-1-5 1-5 7 0 8-4 1-4 7 1 8 1 4 5 5 9 5 9 2 17 2 24 0Z" />
+      <Mirrored>
+        <path className="n" d="M118 62l-9-9M134 48l-4-12M104 78l-12-4" />
+      </Mirrored>
     </>
   );
 }
@@ -139,33 +191,14 @@ function Reading() {
       <path className="n" d="M40 304h320" />
       <Plant at="translate(338 303)" />
       <FlatBook x={34} y={280} w={74} h={23} tone="y" />
-      <path d="M52 250h34v22q0 7-7 7H59q-7 0-7-7Z" />
-      <path className="n" d="M86 256h5q7 0 7 7t-7 7h-5" />
-      <path
-        className="n thin"
-        d="M62 240c-5-7 5-10 0-18M75 240c-5-7 5-10 0-18"
-      />
+      <Mug at="translate(52 279)" />
 
       <path d="M160 152c-10 28-8 60-4 88h88c4-28 6-60-4-88-18-12-62-12-80 0Z" />
-      <path
-        className="k"
-        d="M200 226c38-4 74 8 96 32 12 14 6 32-12 35-28 5-56 6-84 4-28 2-56 1-84-4-18-3-24-21-12-35 22-24 58-36 96-32Z"
-      />
-      <path className="n cut" d="M146 256c22 0 40 6 54 16 14-10 32-16 54-16" />
-      <Shoe at="translate(236 282)" />
-      <g transform="matrix(-1 0 0 1 400 0)">
-        <Shoe at="translate(236 282)" />
-      </g>
+      <CrossedLegs />
 
       {/* Head: everything below the glasses is behind the book. */}
-      <path
-        className="k"
-        d="M148 100c-10-16-2-34 14-38 2-18 22-28 38-20 16-8 36 2 38 20 16 4 24 22 14 38 8 16-2 32-16 34h-72c-14-2-24-18-16-34Z"
-      />
-      <path d="M168 88c10 0 20-4 26-12 10 8 24 12 38 12v22c0 22-14 34-32 34s-32-12-32-34Z" />
-      <circle cx="185" cy="104" r="12" />
-      <circle cx="215" cy="104" r="12" />
-      <path className="n" d="M197 103c2-2 4-2 6 0M186 107v3M214 107v3" />
+      <Head />
+      <path className="n" d="M186 107v3M214 107v3" />
 
       <Sleeve d="M160 168c-22 16-38 34-34 46 4 8 12 4 16-4" />
       <Sleeve d="M240 168c22 16 38 34 34 46-4 8-12 4-16-4" />
@@ -187,51 +220,34 @@ function Reading() {
   );
 }
 
-/** A jump with the cup held high. */
+/** The same reader with the cup held high. */
 function Cheering() {
   return (
     <>
-      <path className="k" d="M150 304h100" />
-      <path className="n thin" d="M130 304h-16M270 304h16" />
-      <path
-        className="n"
-        d="M96 92l10 12M310 84l-12 14M76 150h14M324 150h-14"
-      />
-      <path className="k" d="M112 48l8 8-8 8-8-8Z" />
-      <path d="M294 40l8 8-8 8-8-8Z" />
-      <circle cx="88" cy="120" r="5" />
-      <circle className="k" cx="318" cy="118" r="5" />
+      <path className="n" d="M70 304h260" />
+      <Mirrored>
+        <path className="n" d="M88 104l12 10M72 142h15M112 62l7 12" />
+        <path className="k" d="M78 66l8 8-8 8-8-8Z" />
+        <circle cx="62" cy="112" r="5" />
+        <path className="y" d="M98 30l7 7-7 7-7-7Z" />
+      </Mirrored>
 
-      <path
-        className="k"
-        d="M168 212h36c2 20-8 34-20 46l-14 22-28-12c4-20 16-34 26-56Z"
-      />
-      <Shoe at="translate(154 276) rotate(20)" />
-      <path
-        className="k"
-        d="M192 212h40c2 10 8 17 18 18l34-6 6 30c-20 10-46 14-62 6-22-10-34-30-36-54Z"
-      />
-      <g transform="translate(292 238) rotate(-78) scale(-1 1)">
-        <Shoe at="" />
+      <Mirrored>
+        <Sleeve d="M170 200c-34-4-54-34-44-70 6-24 24-44 44-56" width={22} />
+      </Mirrored>
+      <path d="M160 186c24-12 56-12 80 0 6 16 6 34 4 54h-88c-2-20-2-38 4-54Z" />
+      <text x="200" y="222" className="sm" direction="ltr">
+        A+
+      </text>
+      <CrossedLegs />
+
+      <g transform="translate(0 36)">
+        <Head />
+        <path className="n" d="M180 106c2-5 8-5 10 0M210 106c2-5 8-5 10 0" />
+        <path className="k" d="M189 123h22c-1 9-5 13-11 13s-10-4-11-13Z" />
       </g>
 
-      <Sleeve d="M180 184c-24-8-34-24-34-44 0-22 10-42 28-58" width={21} />
-      <Sleeve d="M220 184c24-8 34-24 34-44 0-22-10-42-28-58" width={21} />
-      <path d="M188 150v18c7 8 17 8 24 0v-18Z" />
-      <path d="M170 170c18-8 42-8 60 0 4 14 4 28 2 42h-64c-2-14-2-28 2-42Z" />
-      <path className="n" d="M168 203h64" />
-      <path d="M178 108h44v24c0 16-9 27-22 27s-22-11-22-27Z" />
-      <path
-        className="k"
-        d="M176 128c-8-24 4-40 26-40 22 0 32 16 22 40-1-8-4-12-9-14-11 3-22 2-29-2-5 3-9 8-10 16Z"
-      />
-      <path
-        className="n"
-        d="M188 127c2-3 5-3 7 0M205 127c2-3 5-3 7 0M200 128l-3 8h4"
-      />
-      <path className="k" d="M192 142h16c-1 6-4 9-8 9s-7-3-8-9Z" />
-
-      <g transform="translate(200 0) scale(.86) translate(-200 2)">
+      <g transform="translate(200 0) scale(.9) translate(-200 -2)">
         <path className="y" d="M170 8h60c2 32-8 50-30 54-22-4-32-22-30-54Z" />
         <path
           className="n"
@@ -240,94 +256,83 @@ function Cheering() {
         <path className="k" d="M194 62h12l4 14h-20ZM178 76h44v11h-44Z" />
         <path d="M200 18l5 9 10 1-7 7 2 10-10-5-10 5 2-10-7-7 10-1Z" />
       </g>
-      <path d="M164 66c6-4 20-3 24 2 3 5 0 11-7 12-5 4-16 6-22 3-6-4-3-13 5-17ZM236 66c-6-4-20-3-24 2-3 5 0 11 7 12 5 4 16 6 22 3 6-4 3-13-5-17Z" />
+      <Mirrored>
+        <path d="M160 66c6-5 20-4 24 1 3 5 0 11-7 12-5 5-16 7-22 4-6-4-3-13 5-17Z" />
+      </Mirrored>
     </>
   );
 }
 
-/** A shelf to choose the first book from. */
+/** A full shelf, with one book stepping forward to be the first. */
 function Shelf() {
   return (
     <>
-      <path className="n" d="M50 304h300" />
-      <path className="k" d="M296 48l28 14v242h-28Z" />
-      <path d="M104 48h192v256H104Z" />
+      <path className="n" d="M40 304h320" />
+      <path className="k" d="M84 40h232v264H84Z" />
       <path
         className="y"
-        d="M116 60h168v72H116ZM116 144h168v72H116ZM116 228h168v64H116Z"
+        d="M96 52h208v72H96ZM96 136h208v72H96ZM96 220h208v72H96Z"
       />
-      <path d="M126 76h16v56h-16ZM142 68h20v64h-20Z" />
-      <path className="k" d="M162 82h14v50h-14Z" />
-      <path d="M180 86l15-5 15 48-10 3h-5Z" />
-      <path className="n thin" d="M130 84h8M130 90h8M147 78h10M147 122h10" />
-      <circle cx="250" cy="98" r="20" />
-      <path className="n" d="M250 118v8M238 130h24M268 82c12 14 6 36-12 40" />
+
+      <Mirrored>
+        <path d="M106 70h15v54h-15ZM121 62h20v62h-20Z" />
+        <path className="k" d="M141 76h14v48h-14Z" />
+        <path className="n thin" d="M110 78h7M110 84h7M126 72h10M126 114h10" />
+        <path className="k" d="M106 148h18v60h-18Z" />
+        <path d="M124 156h15v52h-15Z" />
+        <path className="n thin" d="M128 164h7M128 170h7" />
+      </Mirrored>
+      <circle cx="200" cy="92" r="21" />
+      <path className="n" d="M200 113v9M186 123h28" />
       <path
         className="n thin"
-        d="M232 92c10 4 26 4 36 0M250 78c-8 12-8 28 0 40"
+        d="M180 87c12 4 28 4 40 0M200 71c-9 13-9 29 0 42M200 71c9 13 9 29 0 42"
       />
-
-      <path className="k" d="M126 158h18v58h-18Z" />
-      <path d="M144 150h22v66h-22Z" />
-      <path className="n thin" d="M150 160h10M150 166h10M150 206h10" />
-      <path className="n dash" d="M172 156h24v59h-24Z" />
-      <path d="M202 164h16v52h-16Z" />
-      <path className="k" d="M218 152h20v64h-20Z" />
-      <path d="M246 164l16-4 12 52-10 4h-6Z" />
-
-      <FlatBook x={126} y={270} w={74} h={22} />
-      <FlatBook x={130} y={252} w={66} h={18} tone="k" />
-      <g transform="translate(244 292) scale(.58)">
+      <FlatBook x={102} y={270} w={58} h={21} />
+      <FlatBook x={106} y={252} w={50} h={18} tone="k" />
+      <g transform="translate(272 291) scale(.56)">
         <Plant at="" />
       </g>
 
-      {/* The one that is pulled out. */}
-      <g transform="rotate(-9 90 250)">
-        <path d="M58 206h60v92H58Z" />
-        <path className="y" d="M50 200h60v94H50Z" />
-        <path className="k" d="M50 200h11v94H50Z" />
-        <text x="85" y="250" className="title sm">
-          Aa
-        </text>
-      </g>
-      <path className="n" d="M60 178l-6-12M80 172v-14M100 174l6-12" />
+      {/* The one that steps forward. */}
+      <path d="M158 168h92v138h-92Z" />
+      <path className="y" d="M150 160h92v138h-92Z" />
+      <path className="k" d="M150 160h15v138h-15Z" />
+      <text x="203" y="222" className="title">
+        Aa
+      </text>
+      <path className="n" d="M182 244h42M190 256h26" />
     </>
   );
 }
 
-/** The lamp came unplugged. */
+/** Two ends of a cable that came apart. */
 function Unplugged() {
   return (
     <>
       <path className="n" d="M40 304h320" />
-      <path d="M288 168h52v62h-52Z" />
-      <circle className="k" cx="304" cy="199" r="4" />
-      <circle className="k" cx="324" cy="199" r="4" />
-      <path className="n" d="M250 172l-4 10M262 196h10M250 218l-4-10" />
-
-      <path
-        className="n"
-        d="M150 292c40 18 76 6 70-22-4-22-46-14-42-44 2-14 14-26 20-27"
-      />
-      <g transform="translate(200 198) rotate(-6)">
-        <path className="k" d="M0-14h12q12 0 12 14T12 14H0Z" />
-        <path className="n" d="M24-7h12M24 7h12" />
-      </g>
-
-      <path className="n" d="M118 286l-34-88 72-66" strokeWidth="9" />
-      <path className="n gold" d="M118 286l-34-88 72-66" strokeWidth="3" />
-      <circle cx="84" cy="198" r="9" />
-      <path d="M78 286h80q10 0 10 9v9H68v-9q0-9 10-9Z" className="k" />
-      <path d="M132 112c10-22 42-30 62-12l-50 66c-18-12-22-36-12-54Z" />
-      <path className="k" d="M194 100l8 8-50 66-8-8Z" />
-      <circle cx="140" cy="106" r="8" className="y" />
+      <path className="n" d="M200 122v-22M182 126l-10-18M218 126l10-18" />
+      <path className="n" d="M200 198v22M182 194l-10 18M218 194l10 18" />
+      <Mirrored>
+        <path
+          className="n"
+          d="M102 160c-40 0-58 22-52 50 6 30 50 26 48-4-2-26-44-14-40 22 4 40 42 60 92 75"
+        />
+      </Mirrored>
+      <path className="k" d="M102 146h14v28h-14Z" />
+      <path className="y" d="M116 134h28q16 0 16 16v20q0 16-16 16h-28Z" />
+      <path className="k" d="M160 146h18v7h-18ZM160 167h18v7h-18Z" />
+      <path className="k" d="M284 146h14v28h-14Z" />
+      <path d="M284 134h-40v52h40Z" />
+      <path className="k" d="M234 130h12v60h-12Z" />
+      <path className="n thin" d="M256 148h18M256 160h18M256 172h18" />
     </>
   );
 }
 
 const DRAWINGS = {
   /** Words are waiting, none answered yet. */
-  start: Carrying,
+  start: Tower,
   /** Part of today's queue is answered. */
   reading: Reading,
   /** Nothing left for today. */

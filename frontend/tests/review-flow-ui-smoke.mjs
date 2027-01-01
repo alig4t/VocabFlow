@@ -350,10 +350,10 @@ try {
   const workload =
     "document.querySelector('.dashboard-hero-workload [aria-hidden=true]')?.textContent";
   const direction =
-    "document.querySelector('.dashboard-hero-direction')?.textContent";
+    "document.querySelector('.dashboard-hero-direction')?.dataset.direction";
   await load("/dashboard");
   await until(`${workload}==='۳'`);
-  assert.equal(await evaluate(direction), "انگلیسی به فارسی");
+  assert.equal(await evaluate(direction), "EN_TO_FA");
   assert.ok(
     await evaluate(
       "document.querySelector('.dashboard-hero-direction').getBoundingClientRect().height>=44",
@@ -381,13 +381,17 @@ try {
   await until(`${workload}==='۳'`);
 
   failSettings = true;
-  await click("انگلیسی به فارسی");
+  await evaluate(
+    "document.querySelector('.dashboard-hero-direction').click();true",
+  );
   await until("document.body.innerText.includes('جهت مطالعه تغییر نکرد')");
-  assert.equal(await evaluate(direction), "انگلیسی به فارسی", "rolled back");
+  assert.equal(await evaluate(direction), "EN_TO_FA", "rolled back");
   failSettings = false;
-  await click("انگلیسی به فارسی");
+  await evaluate(
+    "document.querySelector('.dashboard-hero-direction').click();true",
+  );
   await until(`${workload}==='۲'`);
-  assert.equal(await evaluate(direction), "فارسی به انگلیسی");
+  assert.equal(await evaluate(direction), "FA_TO_EN");
   assert.equal(settings.studyDirection, "FA_TO_EN");
   await screenshot("home-fa-en.png");
 
