@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, RotateCw } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AnimatedNumber } from "@/components/ui/animated-number";
-import { HeroDoodle, type HeroDoodleName } from "./HeroDoodle";
+import { HeroBubbles, type HeroMood } from "./HeroBubbles";
 import { StudyDirectionSwitch } from "./StudyDirectionSwitch";
 import { useStudyToday } from "@/hooks/useStudy";
 import { useSettings, useUpdateSettings } from "@/hooks/useSettings";
@@ -57,8 +57,8 @@ function HeroSkeleton() {
 
 /**
  * «امروز چه کار کنم؟» — a flat yellow field behind the merged navbar and the
- * transparent native status bar, with a character that follows the day: about
- * to read, reading, resting. The white sheet says what is left and holds the
+ * transparent native status bar, with two speech bubbles, a word and its
+ * meaning, that follow the day. The white sheet says what is left and holds the
  * day's progress and the one primary action.
  */
 export function StudyTodayHero() {
@@ -83,7 +83,7 @@ export function StudyTodayHero() {
         ? "فقط مرورها باقی مانده‌اند"
         : null;
   const finished = hasPlans && done && !failed && reviewed > 0;
-  const doodle: HeroDoodleName = failed
+  const mood: HeroMood = failed
     ? "error"
     : !hasPlans
       ? "empty"
@@ -106,7 +106,7 @@ export function StudyTodayHero() {
           <HeroSkeleton />
         ) : (
           <div className="hero-layout">
-            <HeroDoodle name={doodle} complete={finished} />
+            <HeroBubbles mood={mood} complete={finished} />
 
             <div className="hero-sheet">
               <h2 className="dashboard-hero-heading ui-enter">

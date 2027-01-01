@@ -1081,7 +1081,7 @@
 }
 
 /* ── Dashboard hero ─────────────────────────────────────────────
-   A flat yellow field with a line-drawn character, and a white sheet with
+   A flat yellow field with two talking bubbles, and a white sheet with
    what today is, how far along it is and the one primary action. */
 @layer components {
   .dashboard-page {
@@ -1181,7 +1181,7 @@
     max-width: 72rem;
     margin-inline: auto;
   }
-  /* The character stands on the sheet's edge. */
+  /* The bubbles float just above the sheet. */
   .hero-art {
     display: flex;
     height: 15rem;
@@ -1189,23 +1189,69 @@
     justify-content: center;
     padding: 0.5rem 1.5rem 1.5rem;
   }
-  /* Room for the subscription badge above the character (Android only). */
+  /* Room for the subscription badge above the bubbles (Android only). */
   .dashboard-today-hero[data-native="true"] .hero-art {
     height: 17.5rem;
     padding-top: 3rem;
   }
-  .hero-art > img {
+  .hero-art > svg {
     display: block;
     width: auto;
     max-width: 100%;
     height: 100%;
-    object-fit: contain;
-    animation: hero-art-in 480ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+    overflow: visible;
   }
-  @keyframes hero-art-in {
+  /* A word in ink and its meaning on paper; eyes and type swap the two. */
+  .hero-bubble {
+    --bubble: var(--ink-fg);
+    --bubble-fg: var(--sheet);
+    transform-box: fill-box;
+    transform-origin: 10% 100%;
+    animation: hero-bubble-in 420ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  .hero-bubble-fa {
+    --bubble: var(--sheet);
+    --bubble-fg: var(--ink-fg);
+    transform-origin: 90% 100%;
+    animation-delay: 200ms;
+  }
+  .hero-bubble > path {
+    fill: hsl(var(--bubble));
+  }
+  /* A ring of the field's own yellow cuts the front bubble from the back one. */
+  .hero-bubble-fa > path {
+    stroke: hsl(var(--gold-2));
+    stroke-width: 14;
+    paint-order: stroke;
+  }
+  .hero-bubble text {
+    fill: hsl(var(--bubble-fg));
+    font-family: "Gabarito", sans-serif;
+    font-size: 46px;
+    font-weight: 800;
+    text-anchor: middle;
+  }
+  .hero-bubble-fa text {
+    font-family: "Anjoman-bold", "Anjoman", sans-serif;
+    font-size: 42px;
+  }
+  .hero-eye {
+    fill: hsl(var(--bubble-fg));
+  }
+  .hero-pupil {
+    fill: hsl(var(--bubble));
+  }
+  .hero-eye-line {
+    fill: none;
+    stroke: hsl(var(--bubble-fg));
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+  /* The English bubble speaks, the Persian one answers. */
+  @keyframes hero-bubble-in {
     from {
       opacity: 0;
-      transform: translateY(1rem);
+      transform: scale(0.9);
     }
   }
 
@@ -1591,7 +1637,7 @@
       padding: 2.25rem 2rem 2rem;
     }
   }
-  /* Wide: character and sheet stand side by side on the yellow. */
+  /* Wide: bubbles and sheet stand side by side on the yellow. */
   @media (min-width: 1024px) {
     .dashboard-today-hero {
       padding-top: calc(4.5rem + var(--safe-top));
@@ -1617,7 +1663,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hero-art > img,
+    .hero-bubble,
     .today-deck > span,
     .hero-ruler > span[data-filled="true"] {
       animation: none;

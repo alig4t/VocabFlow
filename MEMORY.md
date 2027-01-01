@@ -54,8 +54,9 @@ are documented in `docs/ANDROID.md` §8.
 navy `#18243C` + gold `#E4A824`, which now live only in the logo. Implemented as HSL theme tokens in `src/index.css` across
 light, dark and study modes. Semantic greens (KNOWN) and destructive reds kept on purpose. The admin sidebar accent is
 slate to stay distinct from the yellow primary. The `--ink*` tokens (black) paint the sidebar, the landing hero and the
-auth panel; `.on-gold` swaps the same tokens to black-on-yellow for the dashboard hero. Its characters are Open Doodles by
-Pablo Stanley (CC0), because the user's reference art is stock and must not be copied into the app. Rejected the same day:
+auth panel; `.on-gold` swaps the same tokens to black-on-yellow for the dashboard hero. Its art is two speech bubbles with eyes, an
+English word and its Persian meaning per state (inline SVG, `HeroBubbles.tsx`); the user's reference art is stock and must
+not be copied into the app. Rejected the same day: Open Doodles line characters,
 a drawn reader on a book pile, the learner's covers as CSS 3D books, and tile-mosaic, metro-line and dark word-first looks.
 English being learned is set in Gabarito (`font-latin`, bundled). Gold is too light for small text on light surfaces; use
 `text-accent-foreground` there and `--ink-accent` on ink.

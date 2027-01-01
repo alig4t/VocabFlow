@@ -177,5 +177,5 @@ strings, **no foreign keys** (cascade by hand), plus a `meta` table and reminder
 The UI is flat yellow `#FFD02C` (`--primary`) + black + white with neutral greys, as HSL tokens in all three themes; the
 logo itself stays navy `#18243C` + gold `#E4A824`. No gradients or card shadows. Semantic greens (KNOWN) and destructive
 reds stay as they are; the admin sidebar accent is slate. Black surfaces (sidebar, landing hero, auth panel) use the
-`--ink*` tokens; the dashboard hero is yellow (`.gold-field` + `.on-gold`) with a line-drawn character per state from
-`public/doodles` (Open Doodles, CC0); English headwords and book titles use `font-latin` (Gabarito, bundled).
+`--ink*` tokens; the dashboard hero is yellow (`.gold-field` + `.on-gold`) with two talking speech bubbles (an English
+word + its Persian meaning) per state, inline SVG in `components/dashboard/HeroBubbles.tsx`; English headwords and book titles use `font-latin` (Gabarito, bundled).

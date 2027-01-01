@@ -322,7 +322,7 @@ const server = createServer(async (request, response) => {
       response.end(bundle.outputFiles[0].text);
       return;
     }
-    if (/^\/(fonts|logo|doodles)\//.test(request.url)) {
+    if (/^\/(fonts|logo)\//.test(request.url)) {
       const asset = await fetch(`${viteUrl}${request.url}`);
       response.writeHead(asset.status, {
         "Content-Type":
