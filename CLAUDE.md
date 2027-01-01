@@ -11,8 +11,9 @@ One codebase ships two products. The branch point is `isNative()` in `frontend/s
 | Data | Express API + PostgreSQL (`backend/`) | on-device SQLite/SQLCipher (`frontend/src/offline/`), fully offline |
 | Auth | JWT access + refresh, roles USER/ADMIN | none; a local user with role ADMIN |
 
-There is no subscription, trial or payment code anywhere. `docs/VocabFlow (Subscription Architecture v1).txt` is an
-unimplemented plan.
+Android has a local six-study-day trial, developer grants and a Poolakey subscription bridge with a 168-hour
+verification cache. Learning stays offline; billing queries need internet. Bazaar panel configuration and live
+payment testing remain prerequisites. See `docs/ANDROID.md` §8. The old NestJS/MySQL subscription design is historical.
 
 ## How to work here
 
@@ -74,7 +75,9 @@ skill, and only when asked.
 - `npx tsc --noEmit` in `backend/` and in `frontend/`: both passed with 0 errors on 2026-10-04. This is the main
   automated check, so run it after every change.
 - `npm run lint` is **broken**: ESLint isn't installed and has no config. Don't rely on it or "fix" it unasked.
-- No application test suite or CI (Android has only template example tests). Backend behavior can be checked with
+- No general application test suite or CI (Android has only template example tests). Focused subscription checks:
+  `node --test tests/subscription.test.mjs` from frontend; browser fixtures: `node tests/subscription-ui-smoke.mjs`
+  with a running Vite server and Chromium. These do not verify live Bazaar or SQLCipher. Backend behavior can be checked with
   `curl` against the running API (log in via `POST /api/auth/login`). UI changes can only be verified by running the app. Native/SQLite behavior can only be
   verified on a device or emulator. Say what you did and did not verify.
 
@@ -166,7 +169,7 @@ strings, **no foreign keys** (cascade by hand), plus a `meta` table and reminder
   (`--safe-top`/`--safe-bottom`). Use those variables, not raw `env()`.
 - Reminders are native-only local notifications (`lib/notifications.ts`), rebuilt on launch, resume and session end.
   See `docs/NOTIFICATIONS.md`.
-- Toolchain: Gradle wrapper pinned to `gradle-8.10.2-all` (don't change it), AGP 8.2.1, JDK 17, SDK 35/min 22.
+- Toolchain: Gradle wrapper pinned to `gradle-8.10.2-all` (don't change it), AGP 8.2.1, JDK 17, SDK 35/min 28 (Android 9). Runtime WebView requirements: `docs/ANDROID.md` §2.
 - Logo PNGs have a white background and no transparency. On dark surfaces, put them in a light rounded chip.
 
 ## Brand
