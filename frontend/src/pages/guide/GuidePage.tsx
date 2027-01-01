@@ -184,7 +184,7 @@ export function GuidePage() {
     <div dir="rtl" className="mx-auto max-w-2xl px-4 py-6 font-persian">
       <header className="mb-8">
         <h1 className="text-3xl font-black text-foreground sm:text-4xl">
-          <span className="marker">راهنمای شروع</span>
+          راهنمای شروع
         </h1>
         <p className="mt-2 text-sm leading-7 text-muted-foreground">
           از انتخاب اولین کتاب تا مرور روزانه؛ چند قدم ساده برای شروع یادگیری و

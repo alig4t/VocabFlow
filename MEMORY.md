@@ -50,13 +50,13 @@ reduce rollback abuse, but local state cannot guarantee protection after clear-d
 The old NestJS/MySQL plan remains unimplemented; Express/Postgres still serves only web. Setup and validation limits
 are documented in `docs/ANDROID.md` §8.
 
-**Brand: navy `#18243C` + gold `#E4A824`** (sampled from the logo). Implemented as HSL theme tokens in
-`src/index.css` across light, dark and study modes. Semantic greens (KNOWN) and destructive reds kept on purpose. The admin
-sidebar accent is slate to stay distinct from the gold primary. Since the 2027-01-01 redesign navy is a real surface, not
-just text: the `--ink*` tokens paint the sidebar, the landing hero and the auth panel. The dashboard hero stays gold at the user's
-request (`.gold-field`; `.on-gold` swaps the same tokens to navy-on-gold), and its
-illustration (`BookTower`) is drawn in code after reference designs the user supplied; those references are stock art,
-so they were used for ideas only and must not be copied into the app.
+**Look: flat yellow `#FFD02C` + black + white** (2027-01-01), taken from a reference screen the user chose, over the logo's
+navy `#18243C` + gold `#E4A824`, which now live only in the logo. Implemented as HSL theme tokens in `src/index.css` across
+light, dark and study modes. Semantic greens (KNOWN) and destructive reds kept on purpose. The admin sidebar accent is
+slate to stay distinct from the yellow primary. The `--ink*` tokens (black) paint the sidebar, the landing hero and the
+auth panel; `.on-gold` swaps the same tokens to black-on-yellow for the dashboard hero. Its characters are Open Doodles by
+Pablo Stanley (CC0), because the user's reference art is stock and must not be copied into the app. Rejected the same day:
+a drawn reader on a book pile, the learner's covers as CSS 3D books, and tile-mosaic, metro-line and dark word-first looks.
 English being learned is set in Gabarito (`font-latin`, bundled). Gold is too light for small text on light surfaces; use
 `text-accent-foreground` there and `--ink-accent` on ink.
 

@@ -174,6 +174,8 @@ strings, **no foreign keys** (cascade by hand), plus a `meta` table and reminder
 
 ## Brand
 
-Logo colors are navy `#18243C` + gold `#E4A824`, expressed as HSL tokens (gold `--primary`) in all three themes. Semantic
-greens (KNOWN) and destructive reds stay as they are; the admin sidebar accent is slate. Navy surfaces (sidebar, landing
-hero, auth panel) use the `--ink*` tokens; the dashboard hero is gold (`.gold-field` + `.on-gold`), with `BookTower` (a pile of books that grows with the day); English headwords and book titles use `font-latin` (Gabarito, bundled).
+The UI is flat yellow `#FFD02C` (`--primary`) + black + white with neutral greys, as HSL tokens in all three themes; the
+logo itself stays navy `#18243C` + gold `#E4A824`. No gradients or card shadows. Semantic greens (KNOWN) and destructive
+reds stay as they are; the admin sidebar accent is slate. Black surfaces (sidebar, landing hero, auth panel) use the
+`--ink*` tokens; the dashboard hero is yellow (`.gold-field` + `.on-gold`) with a line-drawn character per state from
+`public/doodles` (Open Doodles, CC0); English headwords and book titles use `font-latin` (Gabarito, bundled).

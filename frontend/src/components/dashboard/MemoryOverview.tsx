@@ -22,6 +22,8 @@ interface MemoryOverviewProps {
    * statistics page replays `review_events` and is exact. Drops the hedge.
    */
   growthExact?: boolean;
+  /** Numbers and trend only, without the brain. */
+  compact?: boolean;
 }
 
 const BUCKETS = [
@@ -38,16 +40,16 @@ const BUCKETS = [
     icon: Leaf,
     label: "در حال یادگیری",
     hint: "هنوز به فاصله مرور بلند نرسیده",
-    bar: "bg-primary",
-    tone: "text-accent-foreground",
+    bar: "bg-foreground",
+    tone: "text-foreground",
   },
   {
     key: "stable" as const,
     icon: TreeDeciduous,
     label: "پایدار",
     hint: "فاصله مرور بیش از ۲۱ روز",
-    bar: "bg-mint",
-    tone: "text-mint",
+    bar: "bg-primary",
+    tone: "text-accent-foreground",
   },
 ];
 
@@ -81,13 +83,13 @@ function GrowthSparkline({ points }: { points: GrowthPoint[] }) {
     >
       <path
         d={`${path} L100,32 L0,32 Z`}
-        fill="hsl(var(--brand-mint))"
+        fill="hsl(var(--primary))"
         fillOpacity={0.12}
       />
       <path
         d={path}
         fill="none"
-        className="chart-growth-line stroke-mint"
+        className="chart-growth-line stroke-primary"
         data-entered={entered}
         strokeWidth={2.5}
         strokeLinecap="round"
@@ -112,6 +114,7 @@ export function MemoryOverview({
   words,
   growthDays = 30,
   growthExact = false,
+  compact = false,
 }: MemoryOverviewProps) {
   const total = memory.total;
   const gained =
@@ -119,12 +122,12 @@ export function MemoryOverview({
 
   return (
     <Reveal className="h-full">
-      <section className="ink-panel on-ink h-full rounded-[2rem] p-5 sm:p-7">
+      <section className="ink-panel on-ink h-full rounded-3xl p-5 sm:p-7">
         <SectionHeading
           action={
             total > 0 && (
               <span className="text-sm text-muted-foreground">
-                <span className="font-display text-base font-bold text-mint">
+                <span className="font-display text-base font-bold text-accent-foreground">
                   {faNum(Math.round((memory.stable / total) * 100))}٪
                 </span>{" "}
                 پایدار
@@ -136,19 +139,26 @@ export function MemoryOverview({
         </SectionHeading>
 
         <div className="mt-4 grid items-center gap-6 md:grid-cols-5">
-          <div className="empty:hidden md:col-span-2">
-            <PremiumContent hideWhenLocked>
-              <MemoryWordHalo words={words} />
-            </PremiumContent>
-          </div>
+          {!compact && (
+            <div className="empty:hidden md:col-span-2">
+              <PremiumContent hideWhenLocked>
+                <MemoryWordHalo words={words} />
+              </PremiumContent>
+            </div>
+          )}
 
           {total === 0 ? (
-            <p className="py-4 text-center text-sm leading-relaxed text-muted-foreground md:col-span-3">
+            <p className="py-4 text-center text-sm leading-relaxed text-muted-foreground md:col-span-full">
               هنوز واژه‌ای وارد چرخه مرور نشده — با شروع مطالعه امروز اینجا پر
               می‌شود.
             </p>
           ) : (
-            <div className="min-w-0 space-y-5 md:col-span-3">
+            <div
+              className={cn(
+                "min-w-0 space-y-5",
+                compact ? "md:col-span-full" : "md:col-span-3",
+              )}
+            >
               <p className="flex items-baseline gap-2.5">
                 <span className="font-display text-5xl font-black leading-none tabular-nums text-foreground sm:text-6xl">
                   <AnimatedNumber value={total} />
@@ -232,7 +242,7 @@ export function MemoryOverview({
                 <div className="space-y-2 border-t border-border pt-4">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                     <TrendingUp
-                      className="h-4 w-4 text-mint"
+                      className="h-4 w-4 text-accent-foreground"
                       aria-hidden="true"
                     />
                     <span className="text-muted-foreground">
@@ -242,7 +252,9 @@ export function MemoryOverview({
                     <span
                       className={cn(
                         "ms-auto font-bold tabular-nums",
-                        gained > 0 ? "text-mint" : "text-muted-foreground",
+                        gained > 0
+                          ? "text-accent-foreground"
+                          : "text-muted-foreground",
                       )}
                     >
                       {gained > 0 ? `${faNum(gained)}+` : faNum(gained)} واژه

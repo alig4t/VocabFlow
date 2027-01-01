@@ -8,17 +8,17 @@ interface SectionHeadingProps {
   action?: ReactNode;
 }
 
-/** Section titles across the app, run over once with a highlighter. */
+/** Section titles across the app. */
 export function SectionHeading({
   children,
   hint,
   action,
 }: SectionHeadingProps) {
   return (
-    <div className="flex items-center gap-3 px-2">
+    <div className="flex items-center gap-3 px-1">
       <div className="min-w-0">
-        <h2 className="text-2xl font-black leading-snug text-foreground sm:text-3xl sm:leading-snug">
-          <span className="marker">{children}</span>
+        <h2 className="text-xl font-black leading-snug text-foreground sm:text-2xl sm:leading-snug">
+          {children}
         </h2>
         {hint && (
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">

@@ -82,7 +82,7 @@ export function LibraryPage() {
     <div dir="rtl" className="font-persian mx-auto max-w-6xl space-y-8">
       <header>
         <h1 className="text-3xl font-black text-foreground sm:text-4xl">
-          <span className="marker">کاوش کتاب‌ها</span>
+          کاوش کتاب‌ها
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
           کتاب‌ها را بر اساس دسته‌بندی کاوش کن و جلد دلخواهت را به برنامه‌ی

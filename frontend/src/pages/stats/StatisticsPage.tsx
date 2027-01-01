@@ -157,7 +157,7 @@ export function StatisticsPage() {
       <header className="ui-enter flex flex-col gap-3 pr-1.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-black text-foreground sm:text-4xl">
-            <span className="marker">آمار یادگیری</span>
+            آمار یادگیری
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             مسیری که تا اینجا آمده‌ای — بر پایه‌ی همه‌ی پاسخ‌های ثبت‌شده

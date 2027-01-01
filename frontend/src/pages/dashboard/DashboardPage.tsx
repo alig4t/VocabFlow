@@ -11,12 +11,11 @@ import {
   TodayPracticeSkeleton,
 } from "@/components/dashboard/TodayPracticeCard";
 import { WatchlistBookCard } from "@/components/dashboard/WatchlistBookCard";
-import { ContinueLearning } from "@/components/dashboard/ContinueLearning";
 import { ActivityHeatmap } from "@/components/dashboard/ActivityHeatmap";
-import { BookComparison } from "@/components/dashboard/BookComparison";
 import { MemoryOverview } from "@/components/dashboard/MemoryOverview";
 import { UpcomingReviews } from "@/components/dashboard/UpcomingReviews";
 import { HardWords } from "@/components/dashboard/HardWords";
+import { cn } from "@/lib/utils";
 import { useDashboard } from "@/hooks/useDashboard";
 import { useStudyToday } from "@/hooks/useStudy";
 import { PremiumContent } from "../../components/subscription/PremiumGate";
@@ -24,20 +23,15 @@ import { DashboardSubscriptionBadge } from "../../components/subscription/Dashbo
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-10">
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-4 lg:grid-cols-6">
-        <Skeleton className="col-span-3 h-48 rounded-[2rem]" />
-        {[...Array(3)].map((_, i) => (
-          <Skeleton key={i} className="h-32 rounded-[1.75rem] lg:h-48" />
-        ))}
-      </div>
+    <div className="space-y-5">
+      <Skeleton className="h-52 rounded-3xl lg:h-28" />
       <TodayPracticeSkeleton />
-      <Skeleton className="h-80 rounded-3xl" />
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {[...Array(3)].map((_, i) => (
-          <Skeleton key={i} className="h-72 rounded-3xl" />
+      <div className="grid gap-4 pt-5 lg:grid-cols-2">
+        {[...Array(2)].map((_, i) => (
+          <Skeleton key={i} className="h-44 rounded-3xl" />
         ))}
       </div>
+      <Skeleton className="h-80 rounded-3xl" />
     </div>
   );
 }
@@ -62,7 +56,7 @@ export function DashboardPage() {
         Sections are ordered as questions: how am I doing overall → what am I
         reading → what have I banked, what's coming → where am I stuck → history.
       */}
-      <div className="relative z-[1] mx-auto mt-7 max-w-6xl space-y-10 sm:mt-14 sm:space-y-14">
+      <div className="relative z-[1] mx-auto mt-5 max-w-6xl space-y-9 sm:mt-8 sm:space-y-12">
         {isLoading || study.isLoading ? (
           <DashboardSkeleton />
         ) : isError || !data ? (
@@ -78,14 +72,14 @@ export function DashboardPage() {
           <>
             {/* ② وضعیتم چطور است؟ — then practice, which unlocks once today's
                 session is finished */}
-            <div className="space-y-5">
+            <div className="space-y-4">
               <GlobalStats stats={data.stats} days={data.heatmap} />
               <TodayPracticeCard study={study} />
             </div>
 
-            {/* ③ چه می‌خوانم؟ — with the per-book review queue as its lead-in */}
+            {/* ③ چه می‌خوانم؟ */}
             <Reveal>
-              <section className="space-y-5">
+              <section className="space-y-4">
                 <SectionHeading
                   action={
                     data.watchlist.length > 0 && (
@@ -104,10 +98,8 @@ export function DashboardPage() {
                   کتاب‌های من
                 </SectionHeading>
 
-                <ContinueLearning queue={data.queue} />
-
                 {data.watchlist.length === 0 ? (
-                  <div className="surface flex flex-col items-center gap-4 rounded-[2rem] px-6 py-14 text-center">
+                  <div className="surface flex flex-col items-center gap-4 rounded-3xl px-6 py-14 text-center">
                     <Library
                       className="h-10 w-10 text-accent-foreground"
                       aria-hidden="true"
@@ -130,12 +122,14 @@ export function DashboardPage() {
                   </div>
                 ) : (
                   <ul
-                    className="book-rail"
-                    data-single={data.watchlist.length === 1}
+                    className={cn(
+                      "grid gap-4",
+                      data.watchlist.length > 1 && "lg:grid-cols-2",
+                    )}
                   >
-                    {data.watchlist.map((book, i) => (
-                      <li key={book.id}>
-                        <WatchlistBookCard book={book} index={i} />
+                    {data.watchlist.map((book) => (
+                      <li key={book.id} className="min-w-0">
+                        <WatchlistBookCard book={book} />
                       </li>
                     ))}
                   </ul>
@@ -144,50 +138,39 @@ export function DashboardPage() {
             </Reveal>
 
             {/* ④ چه به یاد دارم و چه در راه است؟ */}
-            <div className="grid gap-5 xl:grid-cols-3">
-              <div className="xl:col-span-2">
-                <MemoryOverview
-                  memory={data.memory}
-                  growth={data.growth}
-                  words={data.hardWords.map((w) => w.eng)}
-                />
-              </div>
+            <div className="grid gap-4 lg:grid-cols-2">
+              <MemoryOverview
+                compact
+                memory={data.memory}
+                growth={data.growth}
+              />
               <Reveal className="h-full">
-                <section className="surface flex h-full flex-col gap-5 rounded-[2rem] p-5 sm:p-7">
+                <section className="surface flex h-full flex-col gap-4 rounded-3xl p-5 sm:p-7">
                   <SectionHeading>مرورهای پیش رو</SectionHeading>
                   <UpcomingReviews days={data.upcoming} />
                 </section>
               </Reveal>
+
+              {/* ⑤ کجا گیر کرده‌ام؟ */}
+              <Reveal className="h-full">
+                <section className="surface flex h-full flex-col gap-4 rounded-3xl p-5 sm:p-7">
+                  <SectionHeading>واژه‌های دردسرساز</SectionHeading>
+                  <div className="flex-1">
+                    <PremiumContent>
+                      <HardWords words={data.hardWords} />
+                    </PremiumContent>
+                  </div>
+                </section>
+              </Reveal>
+
+              {/* ⑥ سابقه‌ام چیست؟ */}
+              <Reveal className="h-full">
+                <section className="surface h-full space-y-4 rounded-3xl p-5 sm:p-7">
+                  <SectionHeading>فعالیت مطالعه</SectionHeading>
+                  <ActivityHeatmap days={data.heatmap} />
+                </section>
+              </Reveal>
             </div>
-
-            {/* ⑤ کجا گیر کرده‌ام؟ */}
-            <Reveal>
-              <section className="space-y-5">
-                <SectionHeading>واژه‌های دردسرساز</SectionHeading>
-                <PremiumContent>
-                  <HardWords words={data.hardWords} />
-                </PremiumContent>
-              </section>
-            </Reveal>
-
-            {/* ⑥ سابقه‌ام چیست؟ */}
-            <Reveal>
-              <section className="space-y-5">
-                <SectionHeading>فعالیت مطالعه</SectionHeading>
-                <div className="grid items-start gap-5 lg:grid-cols-3">
-                  <div className="surface rounded-[2rem] p-4 sm:p-7 lg:col-span-2">
-                    <ActivityHeatmap days={data.heatmap} />
-                  </div>
-
-                  <div className="surface space-y-5 rounded-[2rem] p-5 sm:p-7">
-                    <h3 className="text-base font-bold text-foreground">
-                      مقایسه کتاب‌ها
-                    </h3>
-                    <BookComparison books={data.watchlist} />
-                  </div>
-                </div>
-              </section>
-            </Reveal>
           </>
         )}
       </div>

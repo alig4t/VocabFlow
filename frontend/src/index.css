@@ -114,47 +114,47 @@
 }
 
 @layer base {
-  /* ── VocabFlow · the logo's navy ink + gold sheet ───────────────────── */
+  /* ── VocabFlow · flat yellow, black line, white sheet ───────────────────── */
   :root {
     --onboarding-art: 43 92% 60%;
     --onboarding-ink: 222 43% 16%;
-    --background: 220 30% 96%;
-    --foreground: 222 45% 13%;
+    --background: 0 0% 96%;
+    --foreground: 0 0% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 222 45% 13%;
+    --card-foreground: 0 0% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 45% 13%;
-    --primary: 42 92% 56%;
-    --primary-foreground: 222 50% 12%;
-    --secondary: 220 26% 92%;
-    --secondary-foreground: 222 40% 18%;
-    --muted: 220 26% 94%;
-    --muted-foreground: 220 14% 40%;
-    --accent: 43 90% 89%;
-    --accent-foreground: 34 84% 27%;
+    --popover-foreground: 0 0% 8%;
+    --primary: 47 100% 59%;
+    --primary-foreground: 0 0% 7%;
+    --secondary: 0 0% 92%;
+    --secondary-foreground: 0 0% 18%;
+    --muted: 0 0% 94%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 48 100% 87%;
+    --accent-foreground: 38 92% 23%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --success: 152 60% 34%;
     --success-foreground: 0 0% 100%;
     --warning: 24 90% 50%;
     --warning-foreground: 30 50% 16%;
-    --border: 220 22% 88%;
-    --input: 220 20% 84%;
-    --ring: 42 92% 46%;
+    --border: 0 0% 88%;
+    --input: 0 0% 84%;
+    --ring: 45 100% 42%;
     --radius: 0.875rem;
-    --gradient-from: 44 95% 60%;
-    --gradient-to: 40 90% 52%;
-    --chart-1: 42 90% 54%;
-    --chart-2: 219 62% 48%;
+    --gradient-from: 47 100% 59%;
+    --gradient-to: 45 100% 54%;
+    --chart-1: 46 98% 55%;
+    --chart-2: 0 0% 20%;
     --chart-3: 166 58% 36%;
     --chart-4: 24 88% 52%;
-    --chart-5: 219 62% 48%;
+    --chart-5: 0 0% 20%;
     --heatmap-selected: 30 60% 32%;
     /*
       Memory strength reads as one ramp beside the gold: blue (fresh) → gold
       (learning) → mint (stable). Blue comes from the same family as the ink.
     */
-    --brand-azure: 219 72% 56%;
+    --brand-azure: 0 0% 45%;
     --brand-mint: 166 60% 34%;
     /* The brain illustration, drawn in the logo's gold. */
     --brand-brain: 43 92% 66%;
@@ -164,53 +164,47 @@
       Ink — the navy frame (sidebar + landing hero + auth panel). One
       surface per theme, always dark, so gold is the only bright thing on it.
     */
-    --ink: 222 43% 16%;
-    --ink-raised: 221 37% 23%;
-    --ink-line: 220 30% 31%;
-    --ink-fg: 42 40% 97%;
-    --ink-muted: 219 26% 76%;
+    --ink: 0 0% 8%;
+    --ink-raised: 0 0% 16%;
+    --ink-line: 0 0% 24%;
+    --ink-fg: 0 0% 100%;
+    --ink-muted: 0 0% 74%;
     /* Gold for small text and marks on ink. */
-    --ink-accent: 42 92% 60%;
-    --sheet: 42 60% 97%;
-    --sheet-fg: 222 43% 16%;
+    --ink-accent: 47 100% 59%;
+    --sheet: 0 0% 100%;
+    --sheet-fg: 0 0% 8%;
 
     /* Gold — the dashboard hero's field, lit from above. */
-    --gold-1: 48 100% 70%;
-    --gold-2: 47 97% 64%;
-    --gold-3: 45 95% 57%;
-    --gold-page: 50 100% 88%;
-    --gold-track: 42 84% 47%;
+    --gold-1: 47 100% 59%;
+    --gold-2: 47 100% 59%;
+    --gold-3: 47 100% 59%;
+    --gold-page: 47 100% 59%;
+    --gold-track: 44 90% 46%;
 
     /* Coral: the one warm accent beside the gold (book cloth, hard words). */
     --brand-coral: 10 86% 62%;
-    /* The reader and the books: ink line with flat fills. */
-    --tower-line: 222 50% 13%;
-    --tower-sky: 214 78% 78%;
-    --tower-gold: 42 96% 56%;
-    --tower-skin: 26 74% 82%;
     /* Coloured stages behind covers, numbers and word cards. */
-    --marker: 45 97% 69%;
-    --tint-gold: 45 96% 84%;
-    --tint-azure: 216 84% 90%;
-    --tint-mint: 160 46% 86%;
-    --tint-coral: 12 92% 90%;
-    --action: 222 46% 15%;
-    --action-foreground: 45 100% 94%;
+    --tint-gold: 47 100% 72%;
+    --tint-azure: 0 0% 100%;
+    --tint-mint: 48 100% 87%;
+    --tint-coral: 0 0% 90%;
+    --action: 0 0% 8%;
+    --action-foreground: 0 0% 100%;
   }
   .dark {
     --onboarding-art: 42 88% 58%;
-    --background: 223 46% 7%;
+    --background: 0 0% 7%;
     --foreground: 40 30% 93%;
-    --card: 222 38% 11%;
+    --card: 0 0% 12%;
     --card-foreground: 40 30% 93%;
-    --popover: 222 38% 12%;
+    --popover: 0 0% 13%;
     --popover-foreground: 40 30% 93%;
-    --primary: 42 92% 60%;
-    --primary-foreground: 222 50% 10%;
-    --secondary: 221 28% 18%;
+    --primary: 47 96% 57%;
+    --primary-foreground: 0 0% 7%;
+    --secondary: 0 0% 18%;
     --secondary-foreground: 40 30% 92%;
-    --muted: 221 28% 16%;
-    --muted-foreground: 219 18% 67%;
+    --muted: 0 0% 16%;
+    --muted-foreground: 0 0% 67%;
     --accent: 40 46% 18%;
     --accent-foreground: 43 92% 74%;
     --destructive: 0 68% 56%;
@@ -219,38 +213,37 @@
     --success-foreground: 0 0% 100%;
     --warning: 28 92% 60%;
     --warning-foreground: 30 50% 12%;
-    --border: 221 26% 20%;
-    --input: 221 26% 24%;
-    --ring: 42 92% 60%;
-    --gradient-from: 44 94% 63%;
-    --gradient-to: 39 88% 54%;
-    --chart-1: 42 90% 60%;
-    --chart-2: 215 85% 68%;
+    --border: 0 0% 20%;
+    --input: 0 0% 24%;
+    --ring: 47 96% 57%;
+    --gradient-from: 47 96% 57%;
+    --gradient-to: 45 92% 52%;
+    --chart-1: 47 96% 57%;
+    --chart-2: 0 0% 78%;
     --chart-3: 166 52% 50%;
     --chart-4: 24 88% 62%;
-    --chart-5: 215 85% 68%;
-    --brand-azure: 215 85% 68%;
+    --chart-5: 0 0% 78%;
+    --brand-azure: 0 0% 62%;
     --brand-mint: 166 52% 50%;
     --brand-brain: 42 88% 62%;
     --brand-brain-line: 34 78% 40%;
-    --ink: 222 42% 13%;
-    --ink-raised: 221 35% 20%;
-    --ink-line: 220 28% 28%;
-    --ink-fg: 42 36% 96%;
-    --ink-muted: 219 22% 72%;
-    --gold-1: 42 90% 52%;
-    --gold-2: 40 88% 46%;
-    --gold-3: 36 86% 40%;
-    --gold-page: 48 96% 72%;
-    --gold-track: 33 84% 32%;
+    --ink: 0 0% 12%;
+    --ink-raised: 0 0% 18%;
+    --ink-line: 0 0% 24%;
+    --ink-fg: 0 0% 98%;
+    --ink-muted: 0 0% 72%;
+    --gold-1: 46 92% 54%;
+    --gold-2: 46 92% 54%;
+    --gold-3: 46 92% 54%;
+    --gold-page: 46 92% 54%;
+    --gold-track: 42 84% 40%;
     --brand-coral: 10 82% 66%;
-    --marker: 40 54% 27%;
-    --tint-gold: 40 48% 19%;
-    --tint-azure: 218 44% 21%;
-    --tint-mint: 168 36% 16%;
-    --tint-coral: 10 38% 21%;
-    --action: 42 92% 60%;
-    --action-foreground: 222 50% 10%;
+    --tint-gold: 45 60% 22%;
+    --tint-azure: 0 0% 14%;
+    --tint-mint: 45 34% 16%;
+    --tint-coral: 0 0% 18%;
+    --action: 47 96% 57%;
+    --action-foreground: 0 0% 7%;
   }
   /* ── Study mode · warm sepia + gold, easy on the eyes for long reading ── */
   .study {
@@ -300,17 +293,12 @@
     --ink-accent: 38 82% 62%;
     --sheet: 42 46% 92%;
     --sheet-fg: 28 32% 16%;
-    --gold-1: 40 85% 62%;
-    --gold-2: 36 78% 55%;
-    --gold-3: 30 75% 46%;
-    --gold-page: 42 90% 80%;
+    --gold-1: 40 84% 59%;
+    --gold-2: 40 84% 59%;
+    --gold-3: 40 84% 59%;
+    --gold-page: 40 84% 59%;
     --gold-track: 28 66% 38%;
     --brand-coral: 12 58% 50%;
-    --tower-line: 28 40% 13%;
-    --tower-sky: 204 30% 70%;
-    --tower-gold: 38 80% 56%;
-    --tower-skin: 28 52% 78%;
-    --marker: 40 68% 70%;
     --tint-gold: 41 66% 79%;
     --tint-azure: 205 28% 81%;
     --tint-mint: 150 20% 79%;
@@ -510,7 +498,7 @@
     border-radius: 0.25rem 0.75rem 0.75rem 0.25rem;
     box-shadow:
       inset 3px 0 0 hsl(0 0% 100% / 0.22),
-      0 12px 20px -12px hsl(222 43% 10% / 0.6);
+      0 12px 20px -12px hsl(0 0% 10% / 0.6);
     transform: rotate(-3deg);
     transition: transform 320ms cubic-bezier(0.2, 0.9, 0.25, 1.15);
   }
@@ -529,52 +517,22 @@
   /* Soft, layered card elevation */
   .shadow-soft {
     box-shadow:
-      0 1px 2px hsl(222 43% 16% / 0.05),
-      0 6px 18px -10px hsl(222 43% 16% / 0.16);
+      0 1px 2px hsl(0 0% 16% / 0.05),
+      0 6px 18px -10px hsl(0 0% 16% / 0.16);
   }
 
   /* Cards sit on a hairline of ink-tinted shadow instead of a drawn border. */
   .surface {
     background-color: hsl(var(--card));
-    box-shadow:
-      0 0 0 1px hsl(222 43% 16% / 0.05),
-      0 12px 32px -20px hsl(222 43% 16% / 0.22);
   }
   .dark .surface {
-    box-shadow:
-      0 0 0 1px hsl(var(--border) / 0.7),
-      0 12px 32px -20px hsl(0 0% 0% / 0.7);
-  }
-
-  /* A highlighter stroke under a title: leaning ends, a little short of the
-     line, drawn behind the words. */
-  .marker {
-    position: relative;
-    isolation: isolate;
-    display: inline-block;
-  }
-  .marker::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    right: -0.375rem;
-    bottom: 0.125em;
-    left: -0.375rem;
-    height: 0.5em;
-    border-radius: 0.1875rem 0.5rem 0.25rem 0.625rem;
-    background: hsl(var(--marker));
-    transform: rotate(-1deg) skewX(-14deg);
+    box-shadow: 0 0 0 1px hsl(var(--border) / 0.7);
   }
 
   /* One panel per page on the ink, with the same component tokens re-pointed so
      anything placed on it reads light on dark in every theme. */
   .ink-panel {
     background-color: hsl(var(--ink));
-    background-image: radial-gradient(
-      26rem 20rem at 20% 20%,
-      hsl(var(--ink-raised)),
-      hsl(var(--ink-raised) / 0) 75%
-    );
   }
   .dark .ink-panel {
     box-shadow: inset 0 0 0 1px hsl(var(--ink-line));
@@ -586,13 +544,12 @@
     --muted-foreground: var(--ink-muted);
     --border: var(--ink-line);
     --accent-foreground: var(--ink-accent);
-    --primary: 42 92% 60%;
-    --brand-azure: 214 90% 74%;
-    --brand-mint: 162 54% 60%;
+    --primary: 47 100% 59%;
+    --brand-azure: 0 0% 52%;
+    --brand-mint: 48 100% 82%;
     --warning: 20 92% 70%;
     --brand-brain: 43 92% 64%;
     --brand-brain-line: 34 80% 42%;
-    --marker: 40 42% 34%;
     color: hsl(var(--ink-fg));
   }
   .on-ink .memory-halo {
@@ -616,108 +573,81 @@
     transform: skewY(-5deg);
   }
 
-  /* Books: a rail you swipe on a phone, a grid from tablets up. */
-  .book-rail {
-    display: flex;
-    margin-inline: -0.5rem;
-    padding: 0.25rem 0.5rem 1rem;
-    overflow-x: auto;
-    gap: 0.875rem;
-    scroll-padding-inline: 0.5rem;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .book-rail::-webkit-scrollbar {
-    display: none;
-  }
-  .book-rail > li {
-    width: 20rem;
-    max-width: 86%;
-    flex-shrink: 0;
-    scroll-snap-align: start;
-  }
-  .book-rail[data-single="true"] > li {
+  /* The last seven days: weekday over a disc that deepens with the count. */
+  .week-strip {
+    display: grid;
     width: 100%;
-    max-width: 100%;
+    max-width: 26rem;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.25rem;
   }
-  @media (min-width: 768px) {
-    .book-rail {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.25rem;
-      overflow: visible;
-    }
-    .book-rail > li,
-    .book-rail[data-single="true"] > li {
-      width: auto;
-      max-width: none;
-    }
-  }
-  @media (min-width: 1280px) {
-    .book-rail {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  /* The last week, a column of dots per day. */
-  .week-dots {
+  .week-strip > li {
     display: flex;
-    flex-shrink: 0;
-    gap: 0.4375rem;
-  }
-  .week-dots > li,
-  .week-dots-column {
-    display: flex;
+    min-width: 0;
     flex-direction: column;
     align-items: center;
     gap: 0.375rem;
   }
-  .week-dots-column {
-    flex-direction: column-reverse;
-  }
-  .week-dots-column > span {
-    width: 1.1875rem;
-    height: 1.1875rem;
-    border-radius: 50%;
-    background: hsl(var(--foreground) / 0.07);
-  }
-  .week-dots-column > span[data-filled="true"] {
-    background: hsl(var(--foreground));
-  }
-  .week-dots > li[data-today="true"] .week-dots-column > span {
-    background: hsl(var(--primary) / 0.25);
-  }
-  .week-dots
-    > li[data-today="true"]
-    .week-dots-column
-    > span[data-filled="true"] {
-    background: hsl(var(--primary));
-  }
-  .week-dots-day {
+  .week-strip-name {
     color: hsl(var(--muted-foreground));
     font-size: 0.75rem;
     line-height: 1.5;
   }
-  .week-dots > li[data-today="true"] .week-dots-day {
+  .week-strip > li[data-today="true"] .week-strip-name {
     color: hsl(var(--foreground));
     font-weight: 700;
   }
-  @media (max-width: 359px) {
-    .week-dots {
-      gap: 0.25rem;
-    }
-    .week-dots-column > span {
-      width: 1rem;
-      height: 1rem;
+  .week-strip-day {
+    display: flex;
+    width: 2.25rem;
+    height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: hsl(var(--foreground) / 0.06);
+    font-family: "Anjoman-bold", "Anjoman", sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .week-strip-day[data-level="1"] {
+    background: hsl(var(--primary) / 0.28);
+  }
+  .week-strip-day[data-level="2"] {
+    background: hsl(var(--primary) / 0.6);
+  }
+  .week-strip-day[data-level="3"] {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+  .week-strip > li[data-today="true"] .week-strip-day {
+    box-shadow:
+      0 0 0 2px hsl(var(--card)),
+      0 0 0 4px hsl(var(--foreground));
+  }
+
+  /* A book in the learning list. */
+  .book-card {
+    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .book-card:active {
+    transform: scale(0.985);
+  }
+  .book-card-cover {
+    width: 5.5rem;
+    height: 8rem;
+    flex-shrink: 0;
+    border-radius: 0.1875rem 0.5rem 0.5rem 0.1875rem;
+    box-shadow: 0 10px 18px -10px hsl(0 0% 10% / 0.55);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .book-card:hover {
+      transform: translateY(-2px);
     }
   }
-  @media (min-width: 640px) {
-    .week-dots {
-      gap: 0.75rem;
-    }
-    .week-dots-column > span {
-      width: 1.375rem;
-      height: 1.375rem;
+  @media (prefers-reduced-motion: reduce) {
+    .book-card {
+      transition: none;
     }
   }
 
@@ -1090,7 +1020,7 @@
   padding-inline: 0.375rem;
   background: hsl(var(--ink));
   color: hsl(var(--ink-muted));
-  box-shadow: 0 18px 32px -14px hsl(222 50% 8% / 0.6);
+  box-shadow: 0 18px 32px -14px hsl(0 0% 8% / 0.6);
   pointer-events: auto;
 }
 .dark .nav-dock-bar {
@@ -1130,15 +1060,14 @@
   align-items: center;
   justify-content: center;
   border: 4px solid hsl(var(--background));
-  border-radius: 1.375rem;
-  background: hsl(42 94% 58%);
-  color: hsl(222 50% 12%);
-  transform: translateX(-50%) rotate(-6deg);
+  border-radius: 50%;
+  background: hsl(47 100% 59%);
+  color: hsl(0 0% 7%);
+  transform: translateX(-50%);
   transition: transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1.15);
 }
-.nav-dock-tab:active .nav-dock-study,
-.nav-dock-tab[data-active="true"] .nav-dock-study {
-  transform: translateX(-50%) rotate(0deg);
+.nav-dock-tab:active .nav-dock-study {
+  transform: translateX(-50%) scale(0.95);
 }
 @media (min-width: 1024px) {
   .nav-dock {
@@ -1152,8 +1081,8 @@
 }
 
 /* ── Dashboard hero ─────────────────────────────────────────────
-   A gold field cut on a slant. Today's count faces a reader on a pile of books;
-   the pile stands on the progress shelf and grows with it. */
+   A flat yellow field with a line-drawn character, and a white sheet with
+   what today is, how far along it is and the one primary action. */
 @layer components {
   .dashboard-page {
     min-width: 0;
@@ -1203,13 +1132,13 @@
   .on-gold {
     --ink-raised: var(--gold-track);
     --ink-line: var(--gold-track);
-    --ink-fg: 222 50% 12%;
-    --ink-muted: 30 62% 15%;
-    --ink-accent: 222 50% 12%;
-    --primary: 222 46% 15%;
-    --primary-foreground: 45 100% 92%;
-    --gradient-from: 222 42% 24%;
-    --ring: 222 46% 15%;
+    --ink-fg: 0 0% 7%;
+    --ink-muted: 0 0% 16%;
+    --ink-accent: 0 0% 7%;
+    --primary: 0 0% 8%;
+    --primary-foreground: 0 0% 100%;
+    --gradient-from: 0 0% 20%;
+    --ring: 0 0% 8%;
   }
   .study .on-gold {
     --ink-fg: 28 42% 12%;
@@ -1220,33 +1149,22 @@
   }
   .gold-field {
     background-color: hsl(var(--gold-2));
-    background-image: linear-gradient(
-      176deg,
-      hsl(var(--gold-1)) 0%,
-      hsl(var(--gold-2)) 55%,
-      hsl(var(--gold-3)) 100%
-    );
     color: hsl(var(--ink-fg));
   }
   .dashboard-today-hero {
     position: relative;
     isolation: isolate;
-    padding-top: calc(4.25rem + var(--safe-top));
-    padding-bottom: 2.75rem;
+    padding-top: calc(4rem + var(--safe-top));
     color: hsl(var(--ink-fg));
   }
-  /* The slant is a shear, so the rounded corners lean with the edge. It starts
-     above the screen because the shear also pulls the top edge down. */
+  /* The room ends halfway down the sheet, in one wide curve. */
   .hero-ground {
     position: absolute;
     z-index: -1;
-    top: -12rem;
+    top: 0;
     right: 0;
-    bottom: 0;
+    bottom: 3rem;
     left: 0;
-    border-radius: 0 0 2.75rem 2.75rem;
-    transform: skewY(-3.5deg);
-    transform-origin: 100% 100%;
   }
   /* The page slides over the hero as a sheet with rounded shoulders. */
   .dashboard-hero-lip {
@@ -1262,263 +1180,93 @@
     position: relative;
     max-width: 72rem;
     margin-inline: auto;
-    padding-inline: 1.25rem;
   }
-  .dashboard-hero-eyebrow {
+  /* The character stands on the sheet's edge. */
+  .hero-art {
     display: flex;
-    min-height: 2.75rem;
-    align-items: center;
-    padding-inline-end: 7rem;
-    color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
-    line-height: 1.6;
+    height: 15rem;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0.5rem 1.5rem 1.5rem;
   }
-  .dashboard-hero-main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 11.75rem);
-    align-items: end;
-    column-gap: 0.5rem;
-    margin-top: -0.25rem;
+  /* Room for the subscription badge above the character (Android only). */
+  .dashboard-today-hero[data-native="true"] .hero-art {
+    height: 17.5rem;
+    padding-top: 3rem;
   }
-  .dashboard-hero-copy {
-    min-width: 0;
-    align-self: start;
-    padding-bottom: 1.25rem;
+  .hero-art > img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: hero-art-in 480ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  @keyframes hero-art-in {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+
+  /* The white sheet: what today is, how far along, and the one action. */
+  .hero-sheet {
+    border-radius: 1.75rem;
+    padding: 1.75rem 1.25rem 1.25rem;
+    background: hsl(var(--card));
+    color: hsl(var(--card-foreground));
+    text-align: center;
   }
   .dashboard-hero-heading {
     font-size: 1.625rem;
     font-weight: 900;
     line-height: 1.5;
-    overflow-wrap: anywhere;
+    text-wrap: balance;
   }
-  .dashboard-hero-heading > span {
-    display: block;
-    color: hsl(var(--ink-muted));
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.7;
-  }
-  .dashboard-hero-heading .dashboard-hero-workload {
-    color: hsl(var(--ink-fg));
-    font-size: 6.75rem;
-    font-weight: 900;
+  .dashboard-hero-workload {
+    font-size: 2.75rem;
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
-  .dashboard-hero-workload[data-digits="3"] {
-    font-size: 4.75rem !important;
-  }
-  .dashboard-hero-heading .dashboard-hero-workload-unit {
-    margin-top: 0.25rem;
-    color: hsl(var(--ink-fg));
-    font-size: 1.1875rem;
-    font-weight: 700;
-  }
   .dashboard-hero-description {
-    max-width: 26rem;
-    margin-top: 0.5rem;
-    color: hsl(var(--ink-muted));
+    margin-top: 0.375rem;
+    color: hsl(var(--muted-foreground));
     font-size: 0.875rem;
     line-height: 1.9;
   }
-  .dashboard-hero-queue {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-    margin-top: 0.625rem;
-    color: hsl(var(--ink-fg));
-    font-size: 0.75rem;
-  }
-  .dashboard-hero-queue > div {
+  .hero-actions {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
-    border: 1.5px solid hsl(var(--ink-fg) / 0.85);
-    border-radius: 999px;
-    padding: 0.125rem 0.75rem;
+    justify-content: center;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
   }
-  .dashboard-hero-queue dt {
-    order: 2;
+  .hero-progress {
+    min-width: 0;
+    flex: 1 1 0%;
+    text-align: start;
   }
-  .dashboard-hero-queue dd {
+  .hero-progress-label {
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: hsl(var(--muted-foreground));
+  }
+  .hero-progress-label strong {
+    color: hsl(var(--foreground));
     font-family: "Anjoman-bold", "Anjoman", sans-serif;
-    font-size: 0.9375rem;
-    font-weight: 700;
-  }
-
-  /* What the reader is asking, tail towards the pile. */
-  .hero-bubble {
-    position: relative;
-    display: block;
-    width: fit-content;
-    min-width: 8.5rem;
-    max-width: 100%;
-    margin-top: 1.125rem;
-    border: 2px solid hsl(var(--tower-line));
-    border-radius: 1.25rem;
-    padding: 0.625rem 0.875rem;
-    background: hsl(var(--sheet));
-    color: hsl(var(--sheet-fg));
-    text-align: center;
-    transition: transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1);
-  }
-  .hero-bubble::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: -0.5rem;
-    width: 0.875rem;
-    height: 0.875rem;
-    border-bottom: 2px solid hsl(var(--tower-line));
-    border-left: 2px solid hsl(var(--tower-line));
-    border-radius: 0 0 0 0.25rem;
-    background: hsl(var(--sheet));
-    transform: translateY(-50%) rotate(45deg);
-  }
-  .hero-bubble:hover {
-    transform: translateY(-0.125rem);
-  }
-  .hero-bubble:active {
-    transform: scale(0.97);
-  }
-  .hero-bubble:focus-visible {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: 4px;
-  }
-  .hero-bubble-word {
-    display: block;
-    font-size: 1.375rem;
-    font-weight: 800;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-  }
-  .hero-bubble-word[data-long="true"] {
     font-size: 1rem;
   }
-  .hero-bubble-ask {
-    display: block;
-    margin-top: 0.125rem;
-    font-size: 0.6875rem;
-    line-height: 1.6;
+  .hero-progress-track {
+    display: flex;
+    height: 0.5rem;
+    margin-top: 0.375rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: hsl(var(--foreground) / 0.1);
   }
-
-  /* The pile and its reader: ink line, flat fills, one coral accent. */
-  .book-tower {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-  }
-  .tower-line,
-  .tower-line-only {
-    stroke: hsl(var(--tower-line));
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .tower-line-only {
-    fill: none;
-  }
-  .tower-ink {
-    fill: hsl(var(--tower-line));
-  }
-  .tower-paper,
-  .tower-star {
-    fill: hsl(var(--sheet));
-  }
-  .tower-coral {
-    fill: hsl(var(--brand-coral));
-  }
-  .tower-sky {
-    fill: hsl(var(--tower-sky));
-  }
-  .tower-gold {
-    fill: hsl(var(--tower-gold));
-  }
-  .tower-skin {
-    fill: hsl(var(--tower-skin));
-  }
-  .tower-halo {
-    fill: hsl(var(--gold-page) / 0.6);
-  }
-  .tower-mark-ink,
-  .tower-mark-paper,
-  .tower-face,
-  .tower-glasses,
-  .tower-stripe,
-  .tower-crease,
-  .tower-spark,
-  .tower-trail {
-    fill: none;
-    stroke: hsl(var(--tower-line));
-    stroke-width: 1.75;
-    stroke-linecap: round;
-  }
-  .tower-mark-paper {
-    stroke: hsl(var(--sheet));
-  }
-  .tower-faint {
-    stroke-width: 1;
-    opacity: 0.6;
-  }
-  .tower-stripe {
-    stroke: hsl(var(--brand-coral));
-    stroke-width: 3.5;
-    stroke-linecap: butt;
-  }
-  .tower-crease {
-    stroke: hsl(var(--sheet) / 0.7);
-    stroke-width: 1.25;
-  }
-  .tower-glasses {
-    stroke-width: 1.5;
-  }
-  .tower-trail {
-    stroke-width: 2;
-    stroke-dasharray: 0.1 7;
-  }
-  .tower-limb,
-  .tower-arm,
-  .tower-arm-edge {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .tower-limb {
-    stroke: hsl(var(--tower-line));
-    stroke-width: 19;
-  }
-  .tower-arm-edge {
-    stroke: hsl(var(--tower-line));
-    stroke-width: 15;
-  }
-  .tower-arm {
-    stroke: hsl(var(--sheet));
-    stroke-width: 11;
-  }
-  .tower-seat {
-    transition: transform 700ms cubic-bezier(0.2, 0.9, 0.25, 1);
-  }
-  .tower-drop {
-    animation: tower-drop 520ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
-  }
-  .tower-float {
-    animation: tower-float 3.6s ease-in-out infinite;
-  }
-  .tower-won {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  @keyframes tower-drop {
-    from {
-      opacity: 0;
-      transform: translateY(-2.25rem);
-    }
-  }
-  @keyframes tower-float {
-    50% {
-      transform: translateY(-5px) rotate(8deg);
-    }
+  .hero-progress-track > span {
+    border-radius: inherit;
+    background: hsl(var(--gold-2));
   }
 
   /* Deck: navy sheet, paper sheet, gold card — the logo's leaning pages. */
@@ -1676,37 +1424,32 @@
   }
 
   /* Direction switch: one track, two halves, a thumb that slides between them. */
-  .dashboard-hero-controls {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-    margin-top: 0.875rem;
-  }
   .dashboard-hero-direction {
     position: relative;
     display: grid;
     width: 100%;
+    margin-top: 1rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     border-radius: 999px;
-    background: hsl(var(--ink-fg) / 0.1);
+    background: hsl(var(--foreground) / 0.06);
   }
   .dashboard-hero-direction > button {
     position: relative;
-    min-height: 3rem;
+    min-height: 2.875rem;
     border-radius: inherit;
-    color: hsl(var(--ink-fg));
+    color: hsl(var(--muted-foreground));
     font-size: 0.8125rem;
     line-height: 1.5;
     white-space: nowrap;
     transition: color 200ms ease-out;
   }
   .dashboard-hero-direction > button[aria-pressed="true"] {
-    color: hsl(var(--sheet-fg));
+    color: hsl(var(--card-foreground));
     font-family: "Anjoman-bold", "Anjoman", sans-serif;
     font-weight: 700;
   }
   .dashboard-hero-direction > button:focus-visible {
-    outline: 2px solid hsl(var(--primary));
+    outline: 2px solid hsl(var(--action));
     outline-offset: 2px;
   }
   .dashboard-hero-direction-thumb {
@@ -1716,119 +1459,58 @@
     right: 0.25rem;
     width: calc(50% - 0.25rem);
     border-radius: 999px;
-    background: hsl(var(--sheet));
-    transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
+    background: hsl(var(--card));
+    box-shadow: 0 1px 4px hsl(0 0% 0% / 0.14);
+    transition: transform 220ms cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  .dark .dashboard-hero-direction-thumb {
+    background: hsl(0 0% 28%);
   }
   .dashboard-hero-direction[data-direction="FA_TO_EN"]
     .dashboard-hero-direction-thumb {
     transform: translateX(-100%);
   }
   .dashboard-hero-cta {
-    display: flex;
-    min-height: 4.5rem;
-    width: 100%;
+    display: inline-flex;
+    min-height: 3.5rem;
+    flex-shrink: 0;
     align-items: center;
-    gap: 1rem;
-    border-radius: 1.5rem;
-    padding: 0.75rem 1.5rem;
-    background: hsl(var(--primary));
-    color: hsl(var(--primary-foreground));
+    justify-content: center;
+    gap: 0.625rem;
+    border-radius: 999px;
+    padding: 0.5rem 1.5rem;
+    background: hsl(var(--action));
+    color: hsl(var(--action-foreground));
     font-family: "Anjoman-bold", "Anjoman", sans-serif;
-    font-size: 1.25rem;
+    font-size: 1.0625rem;
     font-weight: 700;
     line-height: 1.5;
-    text-align: start;
-    box-shadow: 0 16px 28px -16px hsl(28 85% 16% / 0.75);
     transition:
-      background-color 160ms,
-      transform 160ms;
-  }
-  .dashboard-hero-cta:hover {
-    background: hsl(var(--gradient-from));
+      background-color 160ms ease,
+      transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   }
   .dashboard-hero-cta:active {
-    transform: scale(0.98);
+    transform: scale(0.97);
   }
   .dashboard-hero-cta:focus-visible {
-    outline: 2px solid hsl(var(--ring));
+    outline: 2px solid hsl(var(--action));
     outline-offset: 3px;
   }
   .dashboard-hero-cta:disabled {
     opacity: 0.6;
   }
-  .hero-chevrons {
-    display: flex;
-    flex-shrink: 0;
-    direction: ltr;
-    color: hsl(var(--gold-2));
+  .dashboard-hero-cta > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .hero-chevrons > svg {
-    width: 1.5rem;
-    height: 1.5rem;
-    margin-inline-start: -0.875rem;
-    stroke-width: 3;
-    animation: hero-chevron 1.8s ease-in-out infinite;
-  }
-  .hero-chevrons > svg:nth-child(1) {
-    animation-delay: 300ms;
-  }
-  .hero-chevrons > svg:nth-child(2) {
-    animation-delay: 150ms;
-  }
-  @keyframes hero-chevron {
-    0%,
-    60%,
-    100% {
-      opacity: 1;
+  @media (hover: hover) and (pointer: fine) {
+    .dashboard-hero-cta:hover {
+      background: hsl(var(--action) / 0.88);
     }
-    30% {
-      opacity: 0.25;
+    .dashboard-hero-cta:hover > svg {
+      transform: translateX(-0.1875rem);
     }
-  }
-  .dashboard-hero-lesson {
-    display: block;
-    color: hsl(var(--primary-foreground) / 0.8);
-    font-family: "Anjoman", sans-serif;
-    font-size: 0.75rem;
-    font-weight: 400;
-    line-height: 1.7;
-  }
-
-  /* Progress, as the shelf under the books. */
-  .hero-shelf {
-    position: relative;
-    height: 2.75rem;
-    overflow: hidden;
-    border: 2px solid hsl(var(--tower-line));
-    border-radius: 1.125rem;
-    background: hsl(var(--sheet));
-    color: hsl(var(--sheet-fg));
-    font-size: 0.8125rem;
-  }
-  .hero-shelf-plain {
-    height: 0.875rem;
-  }
-  .hero-shelf-row {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding-inline: 1rem;
-  }
-  .hero-shelf-row strong {
-    font-family: "Anjoman-bold", "Anjoman", sans-serif;
-    font-size: 0.9375rem;
-    font-weight: 700;
-  }
-  .hero-shelf-fill {
-    background: hsl(var(--primary));
-    color: hsl(var(--primary-foreground));
-    transition: clip-path 600ms cubic-bezier(0.2, 0.9, 0.25, 1);
   }
 
   /* Ruler: one tick per word, filled as they are answered (landing page). */
@@ -1858,10 +1540,6 @@
     height: 1.5rem;
     background: hsl(var(--ink-muted));
   }
-  .dashboard-today-hero .dashboard-hero-skeleton {
-    background: hsl(var(--ink-raised));
-  }
-
   @keyframes deck-deal {
     from {
       opacity: 0;
@@ -1879,131 +1557,76 @@
   }
 
   @media (max-width: 359px) {
-    .dashboard-hero-main {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 9.25rem);
+    .week-strip-day {
+      width: 2rem;
+      height: 2rem;
     }
-    .dashboard-hero-heading .dashboard-hero-workload {
-      font-size: 5rem;
+    .hero-art {
+      height: 13rem;
     }
-    .dashboard-hero-workload[data-digits="3"] {
-      font-size: 3.75rem !important;
+    .hero-actions {
+      gap: 0.875rem;
     }
-    .dashboard-hero-queue {
-      gap: 0.25rem;
-      font-size: 0.6875rem;
-    }
-    .dashboard-hero-queue > div {
-      gap: 0.25rem;
-      padding-inline: 0.5rem;
-    }
-    .hero-bubble {
-      min-width: 0;
-      padding-inline: 0.5rem;
-    }
-    .hero-bubble-word {
-      font-size: 1.125rem;
+    .dashboard-hero-cta {
+      padding-inline: 1.125rem;
     }
     .dashboard-hero-direction > button {
       font-size: 0.75rem;
     }
   }
   @media (min-width: 640px) {
-    .dashboard-today-hero {
-      padding-bottom: 4.5rem;
-    }
-    .dashboard-hero-inner {
-      padding-inline: 2rem;
-    }
-    .dashboard-hero-main {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
-    }
-    .book-tower {
-      margin-inline-start: -2rem;
+    .hero-art {
+      height: 20rem;
     }
     .dashboard-hero-heading {
-      font-size: 2.5rem;
-    }
-    .dashboard-hero-heading > span {
-      font-size: 1.25rem;
-    }
-    .dashboard-hero-heading .dashboard-hero-workload,
-    .dashboard-hero-workload[data-digits="3"] {
-      font-size: 10rem !important;
-    }
-    .dashboard-hero-heading .dashboard-hero-workload-unit {
-      font-size: 1.75rem;
-    }
-    .dashboard-hero-queue {
-      font-size: 0.9375rem;
-    }
-    .hero-bubble {
-      padding: 0.875rem 1.5rem;
-    }
-    .hero-bubble-word {
       font-size: 2rem;
     }
-    .hero-bubble-word[data-long="true"] {
-      font-size: 1.5rem;
+    .dashboard-hero-workload {
+      font-size: 3.5rem;
     }
-    .hero-bubble-ask {
-      font-size: 0.875rem;
+    .dashboard-hero-description {
+      font-size: 1rem;
     }
-    .dashboard-hero-controls {
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      align-items: center;
-      gap: 1.25rem;
-    }
-    .hero-ruler > span {
-      margin-inline-end: 4px;
-      border-radius: 3px;
+    .hero-sheet {
+      padding: 2.25rem 2rem 2rem;
     }
   }
+  /* Wide: character and sheet stand side by side on the yellow. */
   @media (min-width: 1024px) {
+    .dashboard-today-hero {
+      padding-top: calc(4.5rem + var(--safe-top));
+      padding-bottom: 3rem;
+    }
+    .dashboard-hero-inner {
+      width: calc(100% - 4rem);
+    }
     .hero-ground {
-      border-bottom-right-radius: 0;
-      transform: skewY(-2deg);
+      bottom: 0;
+      border-radius: 0 0 0 2rem;
     }
-    .dashboard-hero-main {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
-    }
-    .book-tower {
-      margin-inline-start: -3rem;
-    }
-    /* Room enough for the question to sit right beside the reader. */
-    .dashboard-hero-copy {
+    .hero-layout {
       display: grid;
-      align-self: stretch;
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: 2rem;
     }
-    .dashboard-hero-queue,
-    .dashboard-hero-description {
-      grid-column: 1;
-      align-self: start;
-    }
-    .hero-bubble {
-      grid-row: 1 / -1;
-      grid-column: 2;
-      align-self: end;
-      margin: 0 0 7rem;
-      margin-inline-end: 3.5rem;
+    .hero-art {
+      height: 24rem;
+      order: 2;
+      padding: 1.5rem 1rem 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tower-drop,
-    .tower-float,
-    .hero-chevrons > svg,
+    .hero-art > img,
     .today-deck > span,
     .hero-ruler > span[data-filled="true"] {
       animation: none;
     }
-    .tower-seat,
-    .hero-bubble,
-    .hero-shelf-fill,
     .today-deck > span,
     .dashboard-hero-direction-thumb,
     .dashboard-hero-direction > button,
-    .dashboard-hero-cta {
+    .dashboard-hero-cta,
+    .dashboard-hero-cta > svg {
       transition: none;
     }
   }
@@ -2262,7 +1885,7 @@
 }
 
 .upcoming-day {
-  background: hsl(var(--brand-azure) / 0.32);
+  background: hsl(var(--foreground));
 }
 
 .chart-review-fill[data-entered="true"] {

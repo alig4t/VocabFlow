@@ -411,7 +411,7 @@ export function SettingsPage() {
     <div dir="rtl" className="font-persian mx-auto max-w-3xl space-y-6">
       <header>
         <h1 className="text-3xl font-black text-foreground sm:text-4xl">
-          <span className="marker">تنظیمات</span>
+          تنظیمات
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           مطالعه و برنامه‌ی یادگیری خود را شخصی‌سازی کنید.

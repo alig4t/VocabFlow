@@ -35,7 +35,7 @@ function PracticeSection({
 export function TodayPracticeSkeleton() {
   return (
     <PracticeSection loading>
-      <Skeleton className="h-28 rounded-[2rem]" />
+      <Skeleton className="h-28 rounded-3xl" />
     </PracticeSection>
   );
 }
@@ -103,7 +103,7 @@ export function TodayPracticeCard({
       <PracticeSection>
         <div
           aria-disabled="true"
-          className="flex flex-col gap-2.5 rounded-[2rem] border-2 border-dashed border-foreground/20 px-5 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-6"
+          className="flex flex-col gap-2.5 rounded-3xl bg-foreground/[0.04] px-5 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-6"
         >
           <p className="flex items-center gap-2.5 text-sm font-bold text-foreground">
             <Lock
@@ -164,15 +164,15 @@ export function TodayPracticeCard({
             <div
               key={path}
               className={cn(
-                "surface flex flex-col gap-5 rounded-[2rem] p-5 sm:p-6",
+                "surface flex flex-col gap-5 rounded-3xl p-5 sm:p-6",
                 choices.length === 1 &&
                   "sm:flex-row sm:items-center sm:justify-between",
               )}
             >
               <div className="flex min-w-0 items-center gap-5">
-                {/* The count leads, on the deck's own gold sheet. */}
+                {/* The count leads. */}
                 <span
-                  className="flex h-20 w-16 shrink-0 -rotate-3 flex-col items-center justify-center rounded-2xl bg-primary text-primary-foreground"
+                  className="flex h-20 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary text-primary-foreground"
                   aria-hidden="true"
                 >
                   <span className="font-display text-3xl font-black leading-none tabular-nums">

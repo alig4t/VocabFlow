@@ -176,7 +176,7 @@ export function VocabularyPage() {
     <div dir="rtl" className="font-persian mx-auto max-w-5xl space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-3xl font-black text-foreground sm:text-4xl">
-          <span className="marker">واژگان</span>
+          واژگان
         </h1>
         <Button
           disabled={isLoading || isError || words.length === 0}
