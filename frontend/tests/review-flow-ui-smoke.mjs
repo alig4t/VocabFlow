@@ -349,14 +349,14 @@ try {
   // ── Home: the switch ───────────────────────────────────────────────────────
   const workload =
     "document.querySelector('.dashboard-hero-workload [aria-hidden=true]')?.textContent";
-  const pressed =
-    "document.querySelector('.dashboard-hero-direction [aria-pressed=true]')?.textContent";
+  const direction =
+    "document.querySelector('.dashboard-hero-direction')?.textContent";
   await load("/dashboard");
   await until(`${workload}==='۳'`);
-  assert.equal(await evaluate(pressed), "انگلیسی به فارسی");
+  assert.equal(await evaluate(direction), "انگلیسی به فارسی");
   assert.ok(
     await evaluate(
-      "[...document.querySelectorAll('.dashboard-hero-direction button')].every(b=>b.getBoundingClientRect().height>=44)",
+      "document.querySelector('.dashboard-hero-direction').getBoundingClientRect().height>=44",
     ),
     "44px targets",
   );
@@ -381,13 +381,13 @@ try {
   await until(`${workload}==='۳'`);
 
   failSettings = true;
-  await click("فارسی به انگلیسی");
+  await click("انگلیسی به فارسی");
   await until("document.body.innerText.includes('جهت مطالعه تغییر نکرد')");
-  assert.equal(await evaluate(pressed), "انگلیسی به فارسی", "rolled back");
+  assert.equal(await evaluate(direction), "انگلیسی به فارسی", "rolled back");
   failSettings = false;
-  await click("فارسی به انگلیسی");
+  await click("انگلیسی به فارسی");
   await until(`${workload}==='۲'`);
-  assert.equal(await evaluate(pressed), "فارسی به انگلیسی");
+  assert.equal(await evaluate(direction), "فارسی به انگلیسی");
   assert.equal(settings.studyDirection, "FA_TO_EN");
   await screenshot("home-fa-en.png");
 
@@ -551,7 +551,7 @@ try {
     await until(`${workload}==='۲'`);
     assert.ok(
       await evaluate(
-        "document.querySelector('#app-scroll').scrollWidth<=document.querySelector('#app-scroll').clientWidth+1&&[...document.querySelectorAll('.dashboard-hero-direction button')].every(b=>b.scrollWidth<=b.clientWidth)",
+        "document.querySelector('#app-scroll').scrollWidth<=document.querySelector('#app-scroll').clientWidth+1&&[...document.querySelectorAll('.dashboard-hero-direction,.dashboard-hero-cta')].every(b=>b.scrollWidth<=b.clientWidth)",
       ),
       `no overflow at ${width}px`,
     );

@@ -1081,9 +1081,8 @@
 }
 
 /* ── Dashboard hero ─────────────────────────────────────────────
-   The study day as a sun on a flat yellow sky: the words left on its disc,
-   the progress in its rays. The sheet (on wide screens the page edge) is the
-   horizon it rises from. */
+   A flat yellow field with one line drawing, and a white sheet with a title,
+   a grey note, the day's steps and the one primary action. */
 @layer components {
   .dashboard-page {
     min-width: 0;
@@ -1159,7 +1158,7 @@
     padding-top: calc(4rem + var(--safe-top));
     color: hsl(var(--ink-fg));
   }
-  /* The sky ends behind the sheet. */
+  /* The field ends behind the sheet. */
   .hero-ground {
     position: absolute;
     z-index: -1;
@@ -1183,149 +1182,138 @@
     max-width: 72rem;
     margin-inline: auto;
   }
+  .hero-layout {
+    position: relative;
+  }
+  /* The top row of the field belongs to the direction (and, on Android, the
+     subscription badge), so the drawing starts below it. */
   .hero-art {
     display: flex;
+    height: 19rem;
+    align-items: flex-end;
     justify-content: center;
-    padding-top: 0.5rem;
+    padding: 2.5rem 1rem 1.5rem;
   }
-  /* Room for the subscription badge beside the top rays (Android only). */
-  .dashboard-today-hero[data-native="true"] .hero-art {
-    padding-top: 2.25rem;
-  }
-  /* 20 × 12.5em: the font size alone scales the sun and the type on it. */
-  .hero-sun {
-    position: relative;
-    width: 20em;
-    height: 12.5em;
-    flex-shrink: 0;
-    font-size: 4.7vw;
-  }
-  .hero-sun > svg {
+  /* Line drawings: ink lines, paper shapes, and the field's own yellow. */
+  .hero-drawing {
     display: block;
-    width: 100%;
+    width: auto;
+    max-width: 100%;
     height: 100%;
     overflow: visible;
-    animation: hero-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    fill: hsl(var(--sheet));
+    stroke: hsl(var(--ink-fg));
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: hero-art-in 480ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
   }
-  /* Bands of morning light, flat like the rest. */
-  .hero-light > circle {
-    fill: hsl(var(--sheet) / 0.09);
-  }
-  .hero-disc {
+  .hero-drawing .k {
     fill: hsl(var(--ink-fg));
   }
-  .hero-ray {
+  .hero-drawing .y {
+    fill: hsl(var(--gold-2));
+  }
+  .hero-drawing .n {
+    fill: none;
+  }
+  .hero-drawing .thin {
+    stroke-width: 2;
+  }
+  .hero-drawing .dash {
+    stroke-dasharray: 5 6;
+  }
+  .hero-drawing .paper {
     stroke: hsl(var(--sheet));
-    stroke-width: 9;
-    stroke-linecap: round;
-    transition: stroke 400ms ease-out;
-    animation: hero-ray-in 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    animation-delay: calc(220ms + var(--ray) * 14ms);
   }
-  .hero-ray[data-filled="true"] {
-    stroke: hsl(var(--ink-fg));
+  .hero-drawing .gold {
+    stroke: hsl(var(--gold-2));
   }
-  .hero-disc-text {
-    position: absolute;
-    top: 4.1em;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: hsl(var(--sheet));
-    text-align: center;
-    animation: hero-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-  .hero-disc-count > span,
-  .hero-disc-word > span {
-    display: block;
-  }
-  .hero-disc-count > span:last-child {
-    margin-top: 0.5em;
-    font-size: 0.85em;
-    line-height: 1.6;
-  }
-  .dashboard-hero-workload {
-    color: hsl(var(--gold-2));
-    font-family: "Anjoman-bold", "Anjoman", sans-serif;
-    font-size: 5.25em;
-    font-weight: 900;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-  .hero-disc-word {
-    color: hsl(var(--gold-2));
-    font-family: "Anjoman-bold", "Anjoman", sans-serif;
-    font-size: 2.75em;
-    font-weight: 900;
-    line-height: 1.5;
-  }
-  .hero-disc-word > span {
-    color: hsl(var(--sheet));
+  .hero-drawing text {
+    fill: hsl(var(--ink-fg));
+    stroke: none;
     font-family: "Gabarito", sans-serif;
-    font-size: 0.5em;
-    font-weight: 600;
-    line-height: 1.4;
+    font-size: 32px;
+    font-weight: 800;
+    text-anchor: middle;
   }
-  @keyframes hero-rise {
+  .hero-drawing .word {
+    font-size: 20px;
+  }
+  .hero-drawing .sm {
+    font-size: 28px;
+  }
+  .hero-drawing .fa {
+    font-family: "Anjoman-bold", "Anjoman", sans-serif;
+    font-size: 38px;
+  }
+  @keyframes hero-art-in {
     from {
       opacity: 0;
-      transform: translateY(30%);
-    }
-  }
-  @keyframes hero-ray-in {
-    from {
-      opacity: 0;
-      transform: scaleY(0.78);
+      transform: translateY(0.75rem);
     }
   }
 
-  /* The horizon: the lesson, the one action and the direction. */
+  /* The white sheet: one title, one note, the steps and the action. */
   .hero-sheet {
-    --cta: var(--action);
-    --cta-fg: var(--action-foreground);
-    --cta-nub: var(--gold-2);
-    --cta-nub-fg: 0 0% 7%;
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    border-radius: 2rem;
-    padding: 1.5rem 1.25rem 1.25rem;
+    border-radius: 1.75rem;
+    padding: 2rem 1.5rem 1.5rem;
     background: hsl(var(--card));
     color: hsl(var(--card-foreground));
     text-align: center;
   }
-  /* There the action itself is yellow, so its nub turns to ink. */
-  .dark .hero-sheet {
-    --cta-nub: 0 0% 7%;
-    --cta-nub-fg: var(--gold-2);
-  }
   .dashboard-hero-heading {
-    font-size: 1.75rem;
+    font-size: 1.625rem;
     font-weight: 900;
     line-height: 1.5;
     text-wrap: balance;
   }
+  .dashboard-hero-workload {
+    font-variant-numeric: tabular-nums;
+  }
   .dashboard-hero-description {
-    margin-top: 0.125rem;
+    margin-top: 0.5rem;
     color: hsl(var(--muted-foreground));
-    font-size: 0.9375rem;
-    line-height: 1.8;
+    font-size: 0.875rem;
+    line-height: 1.9;
+    text-wrap: balance;
   }
-  .hero-book {
-    display: block;
-    color: hsl(var(--card-foreground));
-    font-family: "Gabarito", "Anjoman", sans-serif;
-    font-size: 1.0625rem;
-    font-weight: 600;
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.75rem;
   }
-  .hero-controls {
-    width: 100%;
-    max-width: 26rem;
-    margin-top: 1.25rem;
+  /* A day with no words has no steps: the action stands alone. */
+  .hero-actions > :only-child {
+    margin-inline: auto;
+  }
+  .hero-progress,
+  .hero-steps {
+    display: flex;
+    align-items: center;
+  }
+  .hero-steps > span {
+    width: 0.375rem;
+    height: 0.375rem;
+    margin-inline-end: 0.3125rem;
+    border-radius: 999px;
+    background: hsl(var(--foreground) / 0.16);
+  }
+  .hero-steps > span[data-step="past"] {
+    background: hsl(var(--gold-2));
+  }
+  .hero-steps > span[data-step="now"] {
+    width: 1.5rem;
+    background: hsl(var(--gold-2));
+  }
+  .hero-progress-label {
+    margin-inline-start: 0.375rem;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
   }
 
   /* Deck: navy sheet, paper sheet, gold card — the logo's leaning pages. */
@@ -1482,99 +1470,69 @@
     }
   }
 
-  /* Direction switch: one track, two halves, a thumb that slides between them. */
+  /* The direction: a quiet line of text in the corner of the field. */
   .dashboard-hero-direction {
-    position: relative;
-    display: grid;
-    width: 100%;
-    margin-top: 0.75rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    position: absolute;
+    z-index: 1;
+    top: 0.25rem;
+    right: 1rem;
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding-inline: 0.5rem;
     border-radius: 999px;
-    background: hsl(var(--foreground) / 0.06);
-  }
-  .dashboard-hero-direction > button {
-    position: relative;
-    min-height: 2.875rem;
-    border-radius: inherit;
-    color: hsl(var(--muted-foreground));
+    color: hsl(var(--ink-fg));
     font-size: 0.8125rem;
     line-height: 1.5;
     white-space: nowrap;
-    transition: color 200ms ease-out;
   }
-  .dashboard-hero-direction > button[aria-pressed="true"] {
-    color: hsl(var(--card-foreground));
-    font-family: "Anjoman-bold", "Anjoman", sans-serif;
-    font-weight: 700;
+  .dashboard-hero-direction > svg {
+    width: 1rem;
+    height: 1rem;
+    margin-inline-start: 0.375rem;
+    transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .dashboard-hero-direction > button:focus-visible {
-    outline: 2px solid hsl(var(--action));
-    outline-offset: 2px;
+  .dashboard-hero-direction[data-direction="FA_TO_EN"] > svg {
+    transform: rotate(180deg);
   }
-  .dashboard-hero-direction-thumb {
-    position: absolute;
-    top: 0.25rem;
-    bottom: 0.25rem;
-    right: 0.25rem;
-    width: calc(50% - 0.25rem);
-    border-radius: 999px;
-    background: hsl(var(--card));
-    box-shadow: 0 1px 4px hsl(0 0% 0% / 0.14);
-    transition: transform 220ms cubic-bezier(0.77, 0, 0.175, 1);
+  .dashboard-hero-direction:focus-visible {
+    outline: 2px solid hsl(var(--ink-fg));
   }
-  .dark .dashboard-hero-direction-thumb {
-    background: hsl(0 0% 28%);
-  }
-  .dashboard-hero-direction[data-direction="FA_TO_EN"]
-    .dashboard-hero-direction-thumb {
-    transform: translateX(-100%);
-  }
-  /* The action: a full-width pill whose arrow sits in its own round nub. */
   .dashboard-hero-cta {
-    display: flex;
-    width: 100%;
-    min-height: 4rem;
+    display: inline-flex;
+    min-height: 3rem;
+    flex-shrink: 0;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     border-radius: 999px;
-    padding: 0.5rem 1.75rem 0.5rem 0.5rem;
-    background: hsl(var(--cta));
-    color: hsl(var(--cta-fg));
+    padding: 0.5rem 1.625rem;
+    background: hsl(var(--action));
+    color: hsl(var(--action-foreground));
     font-family: "Anjoman-bold", "Anjoman", sans-serif;
-    font-size: 1.1875rem;
+    font-size: 0.9375rem;
     font-weight: 700;
     line-height: 1.5;
-    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    transition:
+      background-color 160ms ease,
+      transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   }
   .dashboard-hero-cta:active {
-    transform: scale(0.98);
+    transform: scale(0.97);
   }
   .dashboard-hero-cta:focus-visible {
-    outline: 2px solid hsl(var(--cta));
+    outline: 2px solid hsl(var(--action));
     outline-offset: 3px;
   }
   .dashboard-hero-cta:disabled {
     opacity: 0.6;
   }
-  .hero-cta-nub {
-    display: flex;
-    width: 3rem;
-    height: 3rem;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    background: hsl(var(--cta-nub));
-    color: hsl(var(--cta-nub-fg));
-    transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  .hero-cta-nub > svg {
-    width: 1.375rem;
-    height: 1.375rem;
-  }
   @media (hover: hover) and (pointer: fine) {
-    .dashboard-hero-cta:hover > .hero-cta-nub {
-      transform: scale(1.12);
+    .dashboard-hero-cta:hover {
+      background: hsl(var(--action) / 0.85);
+    }
+    .dashboard-hero-direction:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.375rem;
     }
   }
 
@@ -1626,33 +1584,28 @@
       width: 2rem;
       height: 2rem;
     }
-    .dashboard-hero-direction > button {
-      font-size: 0.75rem;
-    }
-  }
-  @media (min-width: 480px) {
-    .hero-sun {
-      font-size: 1.45rem;
+    .hero-art {
+      height: 16.5rem;
     }
   }
   @media (min-width: 640px) {
-    .dashboard-hero-heading {
-      font-size: 2.25rem;
-    }
-    .dashboard-hero-description {
-      font-size: 1.0625rem;
-    }
-    .hero-book {
-      font-size: 1.25rem;
+    .hero-art {
+      height: 23rem;
     }
     .hero-sheet {
-      padding: 2rem 2rem 2.25rem;
+      padding: 2.25rem 2.5rem 2rem;
+    }
+    .dashboard-hero-heading {
+      font-size: 2rem;
+    }
+    .dashboard-hero-description {
+      font-size: 1rem;
     }
   }
-  /* Wide: no sheet. The words stand on the sky and the page edge is the
-     horizon, so everything here takes its colour from the ink on gold. */
+  /* Wide: the drawing and the sheet stand side by side on the yellow. */
   @media (min-width: 1024px) {
     .dashboard-today-hero {
+      padding-bottom: 3rem;
       border-radius: 0 0 0 2rem;
     }
     .dashboard-hero-inner {
@@ -1667,78 +1620,39 @@
       justify-content: space-between;
     }
     .hero-art {
-      order: 2;
-      padding-top: 1.5rem;
-    }
-    .hero-sun {
-      font-size: 1.2rem;
-    }
-    .hero-sheet,
-    .dark .hero-sheet {
-      --cta: var(--ink-fg);
-      --cta-fg: var(--sheet);
-      --cta-nub: var(--gold-2);
-      --cta-nub-fg: var(--ink-fg);
+      height: 24rem;
       min-width: 0;
       flex: 1 1 0%;
-      align-items: flex-start;
-      padding: 0 0 3rem 1.5rem;
-      background: none;
-      color: hsl(var(--ink-fg));
-      text-align: start;
+      order: 2;
+      padding: 1rem 2rem 0 0;
+    }
+    .hero-sheet {
+      width: 27rem;
+      max-width: 50%;
+      flex-shrink: 0;
+      padding: 3rem 2.25rem 2.25rem;
     }
     .dashboard-hero-heading {
-      font-size: 2.5rem;
-      line-height: 1.35;
+      font-size: 2.25rem;
     }
-    .dashboard-hero-description {
-      margin-top: 0.5rem;
-      color: hsl(var(--ink-muted));
+    .hero-actions {
+      margin-top: 2.75rem;
     }
-    .hero-book {
-      color: inherit;
-      font-size: 1.375rem;
-    }
-    .hero-controls {
-      max-width: 23rem;
-      margin-top: 1.75rem;
-    }
-    .hero-sheet .dashboard-hero-direction {
-      background: hsl(var(--ink-fg) / 0.1);
-    }
-    .hero-sheet .dashboard-hero-direction > button {
-      color: hsl(var(--ink-fg));
-    }
-    .hero-sheet .dashboard-hero-direction > button:focus-visible {
-      outline-color: hsl(var(--ink-fg));
-    }
-    .hero-sheet .dashboard-hero-direction-thumb {
-      background: hsl(var(--sheet));
-      box-shadow: none;
-    }
-  }
-  @media (min-width: 1280px) {
-    .hero-sun {
-      font-size: 1.75rem;
-    }
-    .dashboard-hero-heading {
-      font-size: 3.5rem;
+    .dashboard-hero-direction {
+      top: -0.25rem;
+      right: 0;
+      font-size: 0.9375rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hero-sun > svg,
-    .hero-disc-text,
-    .hero-ray,
+    .hero-drawing,
     .today-deck > span,
     .hero-ruler > span[data-filled="true"] {
       animation: none;
     }
     .today-deck > span,
-    .dashboard-hero-direction-thumb,
-    .dashboard-hero-direction > button,
-    .dashboard-hero-cta,
-    .hero-cta-nub,
-    .hero-ray {
+    .dashboard-hero-direction > svg,
+    .dashboard-hero-cta {
       transition: none;
     }
   }
@@ -2074,7 +1988,7 @@
   animation: study-complete 420ms ease-out backwards;
 }
 
-[data-study-complete="true"] path,
+[data-study-complete="true"]:not(.hero-art) path,
 [data-study-complete="true"] polyline {
   stroke-dasharray: 40;
   animation: study-check 420ms ease-out backwards;
@@ -2144,7 +2058,7 @@
   .chart-share-fill[data-entered="true"],
   .chart-growth-line[data-entered="true"],
   [data-study-complete="true"],
-  [data-study-complete="true"] path,
+  [data-study-complete="true"]:not(.hero-art) path,
   [data-study-complete="true"] polyline {
     animation: none;
   }

@@ -54,9 +54,10 @@ are documented in `docs/ANDROID.md` §8.
 navy `#18243C` + gold `#E4A824`, which now live only in the logo. Implemented as HSL theme tokens in `src/index.css` across
 light, dark and study modes. Semantic greens (KNOWN) and destructive reds kept on purpose. The admin sidebar accent is
 slate to stay distinct from the yellow primary. The `--ink*` tokens (black) paint the sidebar, the landing hero and the
-auth panel; `.on-gold` swaps the same tokens to black-on-yellow for the dashboard hero. Its art is the study day as a sun on the horizon:
-the words left on a black disc, the day's progress in its rays (inline SVG, `HeroSun.tsx`); the user's reference art is stock
-and must not be copied into the app. Replaced or rejected the same day: two speech bubbles with eyes, Open Doodles line characters,
+auth panel; `.on-gold` swaps the same tokens to black-on-yellow for the dashboard hero. It follows the user's reference closely: a
+line drawing in ink, paper and yellow, then a white sheet with a title, a grey note, step dots and a small black pill. The
+drawings are our own (inline SVG, `HeroArt.tsx`); the reference art is stock and must not be copied into the app. Replaced or
+rejected the same day: a sun whose rays show progress, two speech bubbles with eyes, Open Doodles line characters,
 a drawn reader on a book pile, the learner's covers as CSS 3D books, and tile-mosaic, metro-line and dark word-first looks.
 English being learned is set in Gabarito (`font-latin`, bundled). Gold is too light for small text on light surfaces; use
 `text-accent-foreground` there and `--ink-accent` on ink.

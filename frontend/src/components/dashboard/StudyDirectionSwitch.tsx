@@ -1,15 +1,16 @@
+import { ArrowLeftRight } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import type { ReviewMode } from "@/types";
 
-const OPTIONS: { value: ReviewMode; label: string }[] = [
-  { value: "EN_TO_FA", label: "انگلیسی به فارسی" },
-  { value: "FA_TO_EN", label: "فارسی به انگلیسی" },
-];
+const LABELS: Record<ReviewMode, string> = {
+  EN_TO_FA: "انگلیسی به فارسی",
+  FA_TO_EN: "فارسی به انگلیسی",
+};
 
 /**
- * Switches the daily programme's direction right where its workload is shown.
- * It sits above the numbers because it decides them: each direction has its own
- * queue and progress.
+ * Switches the daily programme's direction right where its workload is shown:
+ * it names the current one, and a tap turns it around. It decides the numbers
+ * on the sheet, because each direction has its own queue and progress.
  */
 export function StudyDirectionSwitch({
   value,
@@ -21,13 +22,14 @@ export function StudyDirectionSwitch({
   onChange: (direction: ReviewMode) => Promise<unknown>;
 }) {
   const { toast } = useToast();
+  const other: ReviewMode = value === "EN_TO_FA" ? "FA_TO_EN" : "EN_TO_FA";
 
-  async function select(direction: ReviewMode) {
-    if (disabled || direction === value) return;
+  async function turn() {
+    if (disabled) return;
     try {
-      // No success toast: the thumb and the numbers below already show it, and
+      // No success toast: the label and the numbers below already show it, and
       // on a phone the toast would cover this very control.
-      await onChange(direction);
+      await onChange(other);
     } catch {
       toast({
         title: "جهت مطالعه تغییر نکرد",
@@ -38,25 +40,17 @@ export function StudyDirectionSwitch({
   }
 
   return (
-    <div
-      role="group"
-      aria-label="جهت مطالعه"
+    <button
+      type="button"
       className="dashboard-hero-direction"
       data-direction={value}
+      aria-label={`جهت مطالعه: ${LABELS[value]}. تغییر به ${LABELS[other]}`}
+      // Not `disabled`: that would drop keyboard focus mid-switch.
+      aria-disabled={disabled}
+      onClick={() => void turn()}
     >
-      <span className="dashboard-hero-direction-thumb" aria-hidden="true" />
-      {OPTIONS.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={value === option.value}
-          // Not `disabled`: that would drop keyboard focus mid-switch.
-          aria-disabled={disabled}
-          onClick={() => void select(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+      {LABELS[value]}
+      <ArrowLeftRight aria-hidden="true" />
+    </button>
   );
 }

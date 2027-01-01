@@ -177,5 +177,5 @@ strings, **no foreign keys** (cascade by hand), plus a `meta` table and reminder
 The UI is flat yellow `#FFD02C` (`--primary`) + black + white with neutral greys, as HSL tokens in all three themes; the
 logo itself stays navy `#18243C` + gold `#E4A824`. No gradients or card shadows. Semantic greens (KNOWN) and destructive
 reds stay as they are; the admin sidebar accent is slate. Black surfaces (sidebar, landing hero, auth panel) use the
-`--ink*` tokens; the dashboard hero is yellow (`.gold-field` + `.on-gold`) with the study day as a rising sun (words left on
-the disc, progress in the rays), inline SVG in `components/dashboard/HeroSun.tsx`; English headwords and book titles use `font-latin` (Gabarito, bundled).
+`--ink*` tokens; the dashboard hero is yellow (`.gold-field` + `.on-gold`) with one line drawing per state (our own inline
+SVG, `components/dashboard/HeroArt.tsx`) over a white sheet; English headwords and book titles use `font-latin` (Gabarito, bundled).
