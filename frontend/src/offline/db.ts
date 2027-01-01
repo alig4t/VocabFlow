@@ -114,7 +114,7 @@ CREATE TABLE IF NOT EXISTS learning_plans (
   is_active INTEGER NOT NULL DEFAULT 1,
   created_at TEXT
 );
--- One row per completed daily study session (streak / heatmap / accuracy).
+-- One row per completed daily study session (streak / duration / accuracy).
 CREATE TABLE IF NOT EXISTS study_sessions (
   id TEXT PRIMARY KEY NOT NULL,
   started_at TEXT,
@@ -267,6 +267,9 @@ function makePassphrase(): string {
 export async function getDb(): Promise<SQLiteDBConnection> {
   if (dbPromise) return dbPromise;
   dbPromise = (async () => {
+    // A WebView reload replaces the JS connection map while the native plugin
+    // can still hold the old connection. Reconcile before creating/reusing it.
+    await sqlite.checkConnectionsConsistency();
     const isConn = (await sqlite.isConnection(DB_NAME, false)).result;
     let db: SQLiteDBConnection;
     if (isConn) {
@@ -307,7 +310,12 @@ export async function getDb(): Promise<SQLiteDBConnection> {
     await db.execute(SCHEMA);
     await migrateSchema(db);
     return db;
-  })();
+  })().catch((error: unknown) => {
+    // A transient open/schema failure must not poison every subsequent query.
+    // The next caller can retry, reusing any connection already created above.
+    dbPromise = null;
+    throw error;
+  });
   return dbPromise;
 }
 
@@ -320,9 +328,43 @@ export async function query<T = Record<string, unknown>>(
   return (res.values ?? []) as T[];
 }
 
-export async function run(sql: string, values: unknown[] = []): Promise<void> {
-  const db = await getDb();
-  await db.run(sql, values as never[]);
+// All writers share one queue: a normal run must never enter another writer's
+// explicit transaction on the single SQLite connection.
+let writeQueue: Promise<unknown> = Promise.resolve();
+
+function serializeWrite<T>(work: () => Promise<T>): Promise<T> {
+  const result = writeQueue.then(work, work);
+  writeQueue = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  return result;
+}
+
+export function run(sql: string, values: unknown[] = []): Promise<void> {
+  return serializeWrite(async () => {
+    const db = await getDb();
+    await db.run(sql, values as never[]);
+  });
+}
+
+/** Inside work use tx.query/run(..., false), not the queued global writers. */
+export function withTransaction<T>(
+  work: (tx: SQLiteDBConnection) => Promise<T>,
+): Promise<T> {
+  return serializeWrite(async () => {
+    const db = await getDb();
+    await db.beginTransaction();
+    try {
+      const result = await work(db);
+      await db.commitTransaction();
+      return result;
+    } catch (error) {
+      if ((await db.isTransactionActive()).result)
+        await db.rollbackTransaction();
+      throw error;
+    }
+  });
 }
 
 export async function getMeta(key: string): Promise<string | null> {

@@ -171,6 +171,11 @@ export interface WordFilters {
   search?: string;
 }
 
+export type WordScopeFilters = Pick<
+  WordFilters,
+  "chapter" | "unit" | "lessonId" | "volumeId" | "bookId" | "search"
+>;
+
 export interface PaginatedWords {
   data: Word[];
   meta: {
@@ -409,6 +414,7 @@ export interface StudyToday {
     dueCount: number;
     newCount: number;
     dailyGoal: number;
+    /** Distinct words completed today in the active plans and study direction. */
     reviewedToday: number;
     /** New words already met today — the size of today's practice pool. */
     introducedToday: number;
@@ -444,7 +450,7 @@ export interface StudyAnswerResult {
   correct?: boolean;
 }
 
-/** Payload recorded at the end of a session (drives summary/streak/heatmap). */
+/** Payload recorded at session end (summary, streak, duration and accuracy). */
 export interface SessionSummary {
   startedAt: string;
   endedAt: string;

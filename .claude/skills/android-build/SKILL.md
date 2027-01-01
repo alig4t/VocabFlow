@@ -14,7 +14,7 @@ Background and troubleshooting: `docs/ANDROID.md` (sections 4–7). Only build w
 - `frontend/.env` contains `VITE_SEED_SECRET` (check the key exists, never print the value).
 - JDK 17. Linux machine: `/usr/lib/jvm/java-17-openjdk` (default `java` there is 11). Windows machine (`D:\project\VocabFlow`): the default JDK is 21, which is untested with this project. Look for a JDK 17 and ask the user if none is found.
 - Android SDK platform 35: `ANDROID_HOME`, or `frontend/android/local.properties` with `sdk.dir` (not in the repo).
-- Gradle wrapper is pinned to `gradle-8.10.2-all` in `frontend/android/gradle/wrapper/gradle-wrapper.properties`. Don't change it (on the Linux machine 8.10.2 is the only fully cached distribution). AGP is 8.2.1; compile/target SDK 35, min SDK 22.
+- Gradle wrapper is pinned to `gradle-8.10.2-all` in `frontend/android/gradle/wrapper/gradle-wrapper.properties`. Don't change it (on the Linux machine 8.10.2 is the only fully cached distribution). AGP is 8.2.1; compile/target SDK 35, min SDK 28 (Android 9). See `docs/ANDROID.md` §2 for the separate runtime WebView requirement.
 
 ## Steps
 

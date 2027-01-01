@@ -1,8 +1,15 @@
-import { query, run, uid } from "./db";
+import { query, run, uid, withTransaction } from "./db";
+import { consumeTrialDay } from "../lib/entitlement";
+import {
+  readEntitlementRecords,
+  writeEntitlementMeta,
+  notifyEntitlementChanged,
+} from "./entitlement.repo";
 import { schedule, startOfDay, endOfDay } from "./srs";
 import type {
   Word,
   WordFilters,
+  WordScopeFilters,
   PaginatedWords,
   ProgressStats,
   BookSimple,
@@ -453,11 +460,23 @@ export async function updateWordStatus(
   reviewMode: ReviewMode,
   status: WordStatus,
 ): Promise<void> {
-  await run(
-    `INSERT INTO progress (word_id, review_mode, manual_status, updated_at) VALUES (?, ?, ?, ?)
-     ON CONFLICT(word_id, review_mode) DO UPDATE SET manual_status = excluded.manual_status, updated_at = excluded.updated_at`,
-    [wordId, reviewMode, status, now()],
-  );
+  let trialChanged = false;
+  await withTransaction(async (tx) => {
+    const nowDate = new Date();
+    const records = await readEntitlementRecords(tx);
+    const trial = consumeTrialDay(records, nowDate);
+    await tx.run(
+      `INSERT INTO progress (word_id, review_mode, manual_status, updated_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT(word_id, review_mode) DO UPDATE SET manual_status = excluded.manual_status, updated_at = excluded.updated_at`,
+      [wordId, reviewMode, status, nowDate.toISOString()],
+      false,
+    );
+    if (trial !== records.trial) {
+      await writeEntitlementMeta(tx, "trial", trial);
+      trialChanged = true;
+    }
+  });
+  if (trialChanged) notifyEntitlementChanged();
 }
 
 /** Reset MANUAL marks only (keep SM-2 rows/scheduling intact). */
@@ -470,10 +489,25 @@ export async function resetProgress(reviewMode?: ReviewMode): Promise<void> {
   else await run(`UPDATE progress SET manual_status = 'NOT_READ'`, []);
 }
 
-export async function getStats(): Promise<ProgressStats> {
+export async function getStats(
+  filters: WordScopeFilters = {},
+): Promise<ProgressStats> {
+  const { chapter, unit, lessonId, volumeId, bookId, search } = filters;
+  // Count the whole content scope even if a caller passes list-only options.
+  const { clause, params } = buildWhere({
+    chapter,
+    unit,
+    lessonId,
+    volumeId,
+    bookId,
+    search,
+  });
+  const scopedWords = `SELECT w.id FROM words w
+    LEFT JOIN lessons l ON w.lesson_id = l.id
+    LEFT JOIN volumes v ON l.volume_id = v.id ${clause}`;
   const totalRow = await query<{ c: number }>(
-    "SELECT COUNT(*) AS c FROM words",
-    [],
+    `SELECT COUNT(*) AS c FROM (${scopedWords})`,
+    params,
   );
   const total = totalRow[0]?.c ?? 0;
   const counts = await query<{
@@ -481,8 +515,9 @@ export async function getStats(): Promise<ProgressStats> {
     manual_status: WordStatus;
     c: number;
   }>(
-    "SELECT review_mode, manual_status, COUNT(*) AS c FROM progress GROUP BY review_mode, manual_status",
-    [],
+    `SELECT review_mode, manual_status, COUNT(*) AS c FROM progress
+     WHERE word_id IN (${scopedWords}) GROUP BY review_mode, manual_status`,
+    params,
   );
   const mk = (mode: ReviewMode) => {
     const known =
@@ -909,7 +944,7 @@ export async function getDashboard(): Promise<DashboardData> {
     });
   }
 
-  // Global stats — from sessions (streak/accuracy/avg) + progress (learned).
+  // Global stats — answer activity + sessions (streak/accuracy/avg) + progress.
   const learnedRow = await query<{ c: number }>(
     `SELECT COUNT(*) AS c FROM progress WHERE review_mode=? AND status='KNOWN'`,
     [mode],
@@ -925,9 +960,32 @@ export async function getDashboard(): Promise<DashboardData> {
     [],
   );
 
-  const reviewsToday = sessions
-    .filter((s) => dayOf(s.started_at) === today)
-    .reduce((sum, s) => sum + s.reviewed_count, 0);
+  const since = startOfDay(now);
+  since.setDate(since.getDate() - 125);
+  const reviews = await query<{ reviewed_at: string }>(
+    `SELECT reviewed_at FROM review_events
+     WHERE review_mode=? AND reviewed_at>=? AND reviewed_at<=?`,
+    [mode, since.toISOString(), dayEndIso],
+  );
+  const history = await query<{ first_reviewed_at: string | null }>(
+    "SELECT MIN(reviewed_at) AS first_reviewed_at FROM review_events",
+    [],
+  );
+  // Count saved answers even when the session is unfinished. Session summaries
+  // contribute only before answer logging began, so finishing cannot double it.
+  const firstLoggedDay = dayOf(history[0]?.first_reviewed_at);
+  const counts = new Map<string, number>();
+  for (const s of sessions) {
+    const d = dayOf(s.started_at);
+    if (d && (firstLoggedDay === null || d < firstLoggedDay)) {
+      counts.set(d, (counts.get(d) ?? 0) + s.reviewed_count);
+    }
+  }
+  for (const review of reviews) {
+    const d = isoDayLocal(new Date(review.reviewed_at));
+    counts.set(d, (counts.get(d) ?? 0) + 1);
+  }
+  const reviewsToday = counts.get(today) ?? 0;
   const totalCorrect = sessions.reduce((s, x) => s + x.correct_count, 0);
   const totalWrong = sessions.reduce((s, x) => s + x.wrong_count, 0);
   const accuracyRate =
@@ -970,12 +1028,7 @@ export async function getDashboard(): Promise<DashboardData> {
     .filter((b) => b.dueCount > 0)
     .map((b) => ({ bookId: b.bookId, title: b.title, dueCount: b.dueCount }));
 
-  // Activity heatmap: last 126 days, reviewed words per day from sessions.
-  const counts = new Map<string, number>();
-  for (const s of sessions) {
-    const d = dayOf(s.started_at);
-    if (d) counts.set(d, (counts.get(d) ?? 0) + s.reviewed_count);
-  }
+  // Activity heatmap: last 126 study days, including unfinished sessions.
   const heatmap: HeatmapDay[] = [];
   const base = startOfDay(new Date());
   for (let i = 125; i >= 0; i--) {
@@ -1616,7 +1669,29 @@ export async function getStudyToday(now = new Date()): Promise<StudyToday> {
   const orderedNew =
     settings.cardOrder === "RANDOM" ? shuffle(newWords) : newWords;
 
-  const todayTotals = await sessionTotalsBetween(dayStartIso, dayEndIso);
+  // Live progress cannot wait for a completed study_sessions row. Count each
+  // answered word once, excluding AGAIN words still due in today's queue.
+  const completedRows =
+    plans.length > 0
+      ? await query<{ c: number }>(
+          `SELECT COUNT(*) AS c FROM progress p
+         JOIN words w ON p.word_id=w.id JOIN lessons l ON w.lesson_id=l.id
+         WHERE p.review_mode=? AND p.introduced_at IS NOT NULL AND p.next_review_at>?
+           AND l.volume_id IN (${plans.map(() => "?").join(",")})
+           AND p.word_id IN (
+             SELECT word_id FROM review_events
+             WHERE review_mode=? AND reviewed_at>=? AND reviewed_at<=?
+           )`,
+          [
+            mode,
+            dayEndIso,
+            ...plans.map((p) => p.volume_id),
+            mode,
+            dayStartIso,
+            dayEndIso,
+          ],
+        )
+      : [];
   const hardTodayCount =
     plans.length > 0 && due.length === 0 && newWords.length === 0
       ? (await hardTodayWordIds(mode, dayStartIso, dayEndIso)).length
@@ -1629,7 +1704,7 @@ export async function getStudyToday(now = new Date()): Promise<StudyToday> {
       dueCount: due.length,
       newCount: newWords.length,
       dailyGoal: plans.reduce((s, p) => s + p.daily_goal, 0),
-      reviewedToday: todayTotals.reviewedCount,
+      reviewedToday: completedRows[0]?.c ?? 0,
       introducedToday: introducedTodayTotal,
       hardTodayCount,
       hasPlans: plans.length > 0,
@@ -1710,115 +1785,136 @@ export async function answerStudy(
 ): Promise<StudyAnswerResult> {
   const settings = await getSettings();
   const mode = settings.studyDirection;
-  const nowDate = new Date();
-  const nowIso = nowDate.toISOString();
+  let trialChanged = false;
+  const result = await withTransaction(async (tx) => {
+    const query = async <T>(
+      sql: string,
+      values: unknown[] = [],
+    ): Promise<T[]> =>
+      ((await tx.query(sql, values as never[])).values ?? []) as T[];
+    const run = async (sql: string, values: unknown[] = []): Promise<void> => {
+      await tx.run(sql, values as never[], false);
+    };
+    const nowDate = new Date();
+    const nowIso = nowDate.toISOString();
 
-  const existing = (
-    await query<{
-      repetitions: number;
-      interval_days: number;
-      ease_factor: number;
-      review_count: number;
-      correct_count: number;
-      wrong_count: number;
-      introduced_at: string | null;
-    }>(
-      "SELECT repetitions, interval_days, ease_factor, review_count, correct_count, wrong_count, introduced_at FROM progress WHERE word_id=? AND review_mode=?",
-      [wordId, mode],
-    )
-  )[0];
+    const existing = (
+      await query<{
+        repetitions: number;
+        interval_days: number;
+        ease_factor: number;
+        review_count: number;
+        correct_count: number;
+        wrong_count: number;
+        introduced_at: string | null;
+      }>(
+        "SELECT repetitions, interval_days, ease_factor, review_count, correct_count, wrong_count, introduced_at FROM progress WHERE word_id=? AND review_mode=?",
+        [wordId, mode],
+      )
+    )[0];
 
-  const res = schedule(
-    existing
-      ? {
-          repetitions: existing.repetitions,
-          intervalDays: existing.interval_days,
-          easeFactor: existing.ease_factor,
-        }
-      : null,
-    answer,
-    nowDate,
-  );
-  if (!res) return { wordId, skipped: true };
+    const res = schedule(
+      existing
+        ? {
+            repetitions: existing.repetitions,
+            intervalDays: existing.interval_days,
+            easeFactor: existing.ease_factor,
+          }
+        : null,
+      answer,
+      nowDate,
+    );
+    if (!res) return { wordId, skipped: true };
 
-  const introducedAt = existing?.introduced_at ?? nowIso;
-  const nextIso = res.nextReviewAt.toISOString();
-  // "خواندم" — the first AGAIN on a never-introduced word — is a read, not a
-  // mistake: it must not increment wrong_count (matches the session stats).
-  const wrongInc = !res.correct && existing?.introduced_at ? 1 : 0;
+    const records = await readEntitlementRecords(tx);
+    const trial = consumeTrialDay(records, nowDate);
 
-  if (existing) {
-    await run(
-      `UPDATE progress SET status=?, repetitions=?, interval_days=?, ease_factor=?,
+    const introducedAt = existing?.introduced_at ?? nowIso;
+    const nextIso = res.nextReviewAt.toISOString();
+    // "خواندم" — the first AGAIN on a never-introduced word — is a read, not a
+    // mistake: it must not increment wrong_count (matches the session stats).
+    const wrongInc = !res.correct && existing?.introduced_at ? 1 : 0;
+
+    if (existing) {
+      await run(
+        `UPDATE progress SET status=?, repetitions=?, interval_days=?, ease_factor=?,
          review_count=review_count+1, correct_count=correct_count+?, wrong_count=wrong_count+?, hard_count=hard_count+?,
          last_reviewed_at=?, next_review_at=?, introduced_at=?, updated_at=?
        WHERE word_id=? AND review_mode=?`,
-      [
-        res.status,
-        res.repetitions,
-        res.intervalDays,
-        res.easeFactor,
-        res.correct ? 1 : 0,
-        wrongInc,
-        res.hard ? 1 : 0,
-        nowIso,
-        nextIso,
-        introducedAt,
-        nowIso,
-        wordId,
-        mode,
-      ],
-    );
-  } else {
-    await run(
-      `INSERT INTO progress (word_id, review_mode, status, updated_at, repetitions, interval_days,
+        [
+          res.status,
+          res.repetitions,
+          res.intervalDays,
+          res.easeFactor,
+          res.correct ? 1 : 0,
+          wrongInc,
+          res.hard ? 1 : 0,
+          nowIso,
+          nextIso,
+          introducedAt,
+          nowIso,
+          wordId,
+          mode,
+        ],
+      );
+    } else {
+      await run(
+        `INSERT INTO progress (word_id, review_mode, status, updated_at, repetitions, interval_days,
          ease_factor, review_count, correct_count, wrong_count, hard_count, last_reviewed_at, next_review_at, introduced_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?)`,
+        [
+          wordId,
+          mode,
+          res.status,
+          nowIso,
+          res.repetitions,
+          res.intervalDays,
+          res.easeFactor,
+          res.correct ? 1 : 0,
+          wrongInc,
+          res.hard ? 1 : 0,
+          nowIso,
+          nextIso,
+          introducedAt,
+        ],
+      );
+    }
+
+    // Append to the review log (mirrors backend study.service.answer). `isFirst`
+    // is decided from the state *before* this answer stamped introduced_at.
+    await run(
+      `INSERT INTO review_events (id, word_id, review_mode, answer, repetitions, interval_days,
+       ease_factor, is_first, is_lapse, reviewed_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
+        uid(),
         wordId,
         mode,
-        res.status,
-        nowIso,
+        answer,
         res.repetitions,
         res.intervalDays,
         res.easeFactor,
-        res.correct ? 1 : 0,
-        wrongInc,
-        res.hard ? 1 : 0,
+        existing?.introduced_at ? 0 : 1,
+        !res.correct && (existing?.repetitions ?? 0) > 0 ? 1 : 0,
         nowIso,
-        nextIso,
-        introducedAt,
       ],
     );
-  }
 
-  // Append to the review log (mirrors backend study.service.answer). `isFirst`
-  // is decided from the state *before* this answer stamped introduced_at.
-  await run(
-    `INSERT INTO review_events (id, word_id, review_mode, answer, repetitions, interval_days,
-       ease_factor, is_first, is_lapse, reviewed_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      uid(),
+    if (trial !== records.trial) {
+      await writeEntitlementMeta(tx, "trial", trial);
+      trialChanged = true;
+    }
+
+    return {
       wordId,
-      mode,
-      answer,
-      res.repetitions,
-      res.intervalDays,
-      res.easeFactor,
-      existing?.introduced_at ? 0 : 1,
-      !res.correct && (existing?.repetitions ?? 0) > 0 ? 1 : 0,
-      nowIso,
-    ],
-  );
-
-  return {
-    wordId,
-    skipped: false,
-    status: res.status,
-    nextReviewAt: nextIso,
-    correct: res.correct,
-  };
+      skipped: false,
+      status: res.status,
+      nextReviewAt: nextIso,
+      correct: res.correct,
+    };
+  });
+  if (trialChanged) notifyEntitlementChanged();
+  return result;
 }
 
 export async function recordStudySession(

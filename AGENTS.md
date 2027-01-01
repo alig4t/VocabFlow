@@ -2,7 +2,8 @@
 
 VocabFlow («وکب») teaches English vocabulary through a Persian UI. React/TypeScript ships a web app backed by
 Express/Prisma/PostgreSQL and a Capacitor Android app backed by local SQLite/SQLCipher. Android learning is fully
-offline, with one local ADMIN user. Subscriptions, trials and payments are plans, not implemented features.
+offline, with one local ADMIN user. Android now has local trial/developer access and a Poolakey billing bridge;
+subscriptions use a 168-hour local verification cache. Bazaar configuration and live billing testing remain pending.
 
 ## Read first and use one source per topic
 
@@ -30,7 +31,7 @@ Read [MEMORY.md](MEMORY.md) for decisions, known defects and lessons relevant to
 | Study reminders | [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md); `frontend/src/lib/notifications.ts` and offline notification queries; sections 8–10 are historical |
 | Books, word content, titles or covers | [docs/CONTENT_PIPELINE.md](docs/CONTENT_PIPELINE.md) + [add-book-content checklist](.claude/skills/add-book-content/SKILL.md); both import/seed title maps and JSON copies |
 | Requested APK build | ANDROID.md + [android-build checklist](.claude/skills/android-build/SKILL.md); verify the current machine's JDK/SDK and wrapper |
-| Subscription or trial work | [subscription plan](<docs/VocabFlow (Subscription Architecture v1).txt>) + MEMORY.md; its NestJS/MySQL/Bazaar design is unimplemented and differs from the existing web backend |
+| Subscription or trial work | [ANDROID.md §8](docs/ANDROID.md#۸-اشتراک-بدون-بکاند-و-trial) + MEMORY.md; the [older subscription plan](<docs/VocabFlow (Subscription Architecture v1).txt>) is historical and describes an unimplemented NestJS/MySQL backend |
 
 `docs/DATABASE_SCHEMA.html` is a partial schema reference missing `review_events`; `docs/MIGRATION.md` is the
 historical MySQL import, not the procedure for new schema migrations.
@@ -72,7 +73,7 @@ The package lockfiles determine resolved versions; keep Prisma 5.22 and the Andr
 | `backend/` | `npm run db:migrate`, then `npm run db:generate` | Development schema changes against the intended local database, not routine validation |
 | `frontend/` | `npm run seed:encrypt` | Regenerate committed seed assets only for content work; requires matching `VITE_SEED_SECRET` |
 
-There is no application test suite or CI; Android contains only template example tests. `npm run lint` in frontend
+There is no general application test suite or CI; focused subscription tests live in `frontend/tests/` and Android contains only template example tests. `npm run lint` in frontend
 has no installed ESLint/configuration. Do not claim tests passed or silently repair the tooling. Report each
 executed check and its result; distinguish pre-existing failures from regressions. Check changed UI in the app,
 API behavior against the running backend, and SQLite/plugins on a device/emulator when available; type checks

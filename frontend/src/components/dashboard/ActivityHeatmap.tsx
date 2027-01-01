@@ -1,5 +1,6 @@
-import { useMemo } from "react";
-import { faNum } from "../../lib/format";
+import { useMemo, useState } from "react";
+import { faNum, faStudyDate } from "../../lib/format";
+import { ChartDayDetails } from "./ChartDayDetails";
 import type { HeatmapDay } from "../../types";
 
 interface ActivityHeatmapProps {
@@ -24,12 +25,23 @@ function level(count: number): 0 | 1 | 2 | 3 | 4 {
 }
 
 export function ActivityHeatmap({ days }: ActivityHeatmapProps) {
-  // Group consecutive days into week columns of 7 (oldest → newest).
-  const weeks = useMemo(() => {
-    const out: HeatmapDay[][] = [];
-    for (let i = 0; i < days.length; i += 7) out.push(days.slice(i, i + 7));
-    return out;
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const activityDays = useMemo(() => {
+    const firstActiveIndex = days.findIndex((day) => day.count > 0);
+    return days.slice(Math.max(0, firstActiveIndex));
   }, [days]);
+  const selectedIndex = Math.max(
+    0,
+    selectedDate
+      ? activityDays.findIndex((day) => day.date === selectedDate)
+      : activityDays.length - 1,
+  );
+  // Start at the first active day, retaining the full grid's size with empty slots.
+  const weeks = useMemo(() => {
+    return Array.from({ length: Math.ceil(days.length / 7) }, (_, week) =>
+      Array.from({ length: 7 }, (_, row) => activityDays[week * 7 + row]),
+    );
+  }, [activityDays, days.length]);
 
   const totalReviews = useMemo(
     () => days.reduce((s, d) => s + d.count, 0),
@@ -46,7 +58,7 @@ export function ActivityHeatmap({ days }: ActivityHeatmapProps) {
 
   return (
     <figure className="m-0">
-      {/* Accessible summary — the cells themselves are decorative. */}
+      {/* Summary remains available alongside the individually selectable days. */}
       <figcaption className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <span>
           <span className="font-semibold tabular-nums text-foreground">
@@ -77,28 +89,75 @@ export function ActivityHeatmap({ days }: ActivityHeatmapProps) {
         </span>
       </figcaption>
 
-      {/* Cells flex to fill the card width (newest week on the right, RTL-friendly). */}
+      {/* Days climb from the bottom left; each new week starts to the right. */}
       <div dir="ltr" className="w-full pb-1">
         <div
-          className="flex w-full flex-row-reverse gap-[3px] sm:gap-1"
-          aria-hidden="true"
+          className="flex w-full gap-[3px] sm:gap-1"
+          role="group"
+          aria-label="روزهای مطالعه؛ برای انتخاب روز از کلیدهای جهت استفاده کنید"
         >
           {weeks.map((week, wi) => (
             <div
               key={wi}
-              className="flex min-w-0 flex-1 flex-col gap-[3px] sm:gap-1"
+              className="flex min-w-0 flex-1 flex-col-reverse gap-[3px] sm:gap-1"
             >
-              {week.map((day) => (
-                <span
-                  key={day.date}
-                  className={`heat-${level(day.count)} aspect-square w-full rounded-[3px]`}
-                  title={`${day.date} — ${day.count} مرور`}
-                />
-              ))}
+              {week.map((day, row) =>
+                day ? (
+                  <button
+                    type="button"
+                    key={day.date}
+                    className={`chart-heat-cell heat-${level(day.count)} aspect-square w-full rounded-[3px]`}
+                    aria-label={`${faStudyDate(day.date, true)}، ${faNum(day.count)} مرور`}
+                    aria-pressed={wi * 7 + row === selectedIndex}
+                    tabIndex={wi * 7 + row === selectedIndex ? 0 : -1}
+                    onClick={() => setSelectedDate(day.date)}
+                    onFocus={() => setSelectedDate(day.date)}
+                    onKeyDown={(event) => {
+                      const index = wi * 7 + row;
+                      const next =
+                        event.key === "ArrowLeft"
+                          ? index - 7
+                          : event.key === "ArrowRight"
+                            ? index + 7
+                            : event.key === "ArrowDown"
+                              ? index - (row > 0 ? 1 : 0)
+                              : event.key === "ArrowUp"
+                                ? index + (row < week.length - 1 ? 1 : 0)
+                                : event.key === "Home"
+                                  ? 0
+                                  : event.key === "End"
+                                    ? activityDays.length - 1
+                                    : null;
+                      if (next === null) return;
+                      event.preventDefault();
+                      const target = Math.max(
+                        0,
+                        Math.min(activityDays.length - 1, next),
+                      );
+                      event.currentTarget
+                        .closest('[role="group"]')
+                        ?.querySelectorAll<HTMLButtonElement>("button")
+                        [target]?.focus();
+                    }}
+                  />
+                ) : (
+                  <span
+                    key={`empty-${row}`}
+                    aria-hidden="true"
+                    className="heat-0 aspect-square w-full rounded-[3px]"
+                  />
+                ),
+              )}
             </div>
           ))}
         </div>
       </div>
+
+      <ChartDayDetails
+        days={activityDays}
+        index={selectedIndex}
+        onSelect={(index) => setSelectedDate(activityDays[index].date)}
+      />
 
       {/* Legend */}
       <div className="mt-3 flex items-center gap-1.5 text-[11px] text-muted-foreground">

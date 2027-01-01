@@ -33,16 +33,22 @@ doesn't reset mid-study.
 reviews-to-stable need history. The log starts empty on existing installs; `/statistics` says so instead of showing
 zeros.
 
-**The Android build is fully offline by design.** No login, no server, no network at runtime. That is why
+**Android learning is offline by design.** No login or application server; only Poolakey billing queries use the network. That is why
 `frontend/src/offline/` duplicates backend logic instead of sharing it.
 
 **Seed encryption is deliberately obfuscation-grade.** `VITE_SEED_SECRET` ships in the JS bundle. The goal was only
 to defeat `unzip app.apk && cat words.json`. The runtime DB is separately SQLCipher-encrypted with a random per-device
 passphrase in Keystore-backed EncryptedSharedPreferences. Rationale: `docs/SECURITY-REVIEW.md`.
 
-**Monetization is planned, not built.** `docs/VocabFlow (Subscription Architecture v1).txt` describes a Cafe Bazaar
-subscription validated by a NestJS/MySQL backend, with no login. None of it exists. The Express/Postgres backend in
-this repo serves the web version only.
+**Native monetization (2026-10-11).** The agreed v1 uses Poolakey without a server: a successful active-subscription
+query grants exactly 168 hours from confirmation, not purchase time plus plan duration. Errors preserve the cache
+without extending it; a successful empty query revokes only Bazaar access. Six distinct 06:00 study days are tracked
+in SQLite `meta`, independently of streak/history, and consumed atomically with a persisted daily/manual answer.
+SKIP does not count; Bazaar cache/developer grants freeze trial. The sixth trial day stays usable until the next
+06:00 boundary. Old installs get six days without charging past activity. Device-clock high-water/monotonic checks
+reduce rollback abuse, but local state cannot guarantee protection after clear-data, reinstall or APK tampering.
+The old NestJS/MySQL plan remains unimplemented; Express/Postgres still serves only web. Setup and validation limits
+are documented in `docs/ANDROID.md` §8.
 
 **Brand: navy `#18243C` + gold `#E4A824`** (sampled from the logo). Implemented as HSL theme tokens in
 `src/index.css` across light, dark and study modes. Semantic greens (KNOWN) and destructive reds kept on purpose. The admin
@@ -63,7 +69,7 @@ These are documented, not fixed. Fixing any of them is a behavior change, so con
 - Offline `repo.deleteWord` cascades by hand but leaves that word's `review_events` behind (Postgres cascades).
 - Web logout only clears local state, so the refresh token stays valid server-side. Password change doesn't revoke
   refresh tokens either. `config/index.ts` silently falls back to hard-coded JWT secrets if `.env` lacks them.
-- Offline `answerStudy` and backend `answer()` write progress and `review_events` without a transaction.
+- Backend `answer()` still writes progress and `review_events` without a shared transaction. Native `answerStudy` now commits progress, the event and trial consumption together through `withTransaction` (rechecked 2026-10-16); manual marking and trial consumption are atomic too.
 - Potential reminder defect (static inspection, 2026-10-08): `App.tsx` reschedules on foreground even while the
   study page is mounted; `rescheduleNotifications()` does not check `sessionDepth`. This can restore reminders
   cancelled by `beginStudySession()`. Device behavior is unverified; no application fix was made.
@@ -99,6 +105,14 @@ content remains unverified (see `docs/CONTENT_PIPELINE.md`).
 
 ## Lessons from past bugs (why some code looks the way it does)
 
+- **A startup smoke check is not a visual compatibility check (2026-10-15).** The Chrome 61 compatibility
+  attempt opened the app but missed broken spacing/layout; its global CSS rewrite and polyfills were rolled back.
+  Verify representative screens visually on the actual WebView before claiming compatibility. Android API level
+  alone does not establish WebView/CSS support; current requirements live in `docs/ANDROID.md` §2.
+  The later isolated compatibility build must disable Vite's SystemJS CSS injection (`cssCodeSplit: false`);
+  otherwise unconverted CSS overrides the selected compatible stylesheet. Keep math metadata quoted until runtime:
+  early browser resolution of `env()`/`var()` can invalidate safe-area metadata on old WebViews.
+
 - **Correlated event lookups can pick the wrong useful index (2026-10-08).** Android SQLite 3.39.4 chose the
   mode/date index inside the old hard-today `EXISTS`, repeatedly scanning today's events for candidate words.
   Selecting the eligible word ids once with `IN` removed that repeated scan without changing the result. Inspect
@@ -108,6 +122,12 @@ content remains unverified (see `docs/CONTENT_PIPELINE.md`).
   no plaintext file to encrypt, so the device threw `Failed in encryption … not found`. `db.ts` now branches on
   `isDatabase()`. Residual risk: a crash between `setEncryptionSecret` and DB creation leaves a plaintext DB that the
   next launch tries to open with the passphrase. Clearing app data recovers.
+- **A rejected startup promise can poison every offline service (2026-10-20).** `getDb()` previously cached a
+  rejection until a full app restart, while App rendered routes even after preparation failed. Reproduced with
+  injected open/schema failures; initialization now releases failures for retry and keeps routes behind the
+  startup gate. `prepareNative()` shares concurrent seed work. A recreated JS SQLite connection map can also
+  disagree with connections retained by the native plugin; reconcile before opening. Regression fixtures cover
+  these cases, but the user's rare device failure has no captured log and is not confirmed on-device.
 - **Index before column.** `idx_progress_due` was created in the top-level DDL before `migrateSchema()` added
   `next_review_at`, which crashed the dashboard on upgraded installs. Indexes on migrated columns live in `migrateSchema()`.
 - **Missing native branch.** `bookService.getVolumes()` had no `isNative()` branch, so on device it hit `/api` and got

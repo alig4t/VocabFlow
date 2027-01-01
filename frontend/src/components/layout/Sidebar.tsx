@@ -14,6 +14,7 @@ import {
   Rocket,
   Info,
   BarChart3,
+  Crown,
 } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
@@ -95,6 +96,11 @@ export function Sidebar({ open, onClose }: SidebarProps) {
     ? [
         ...mainItems,
         {
+          to: "/subscription",
+          icon: <Crown className="h-5 w-5" />,
+          label: "اشتراک من",
+        },
+        {
           to: "/admin/words/new",
           icon: <FilePlus2 className="h-5 w-5" />,
           label: "افزودن واژه",
@@ -130,6 +136,14 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   return (
     <aside
       dir="rtl"
+      data-sidebar="navigation"
+      data-state={open ? "open" : "closed"}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          event.preventDefault();
+          onClose();
+        }
+      }}
       className={cn(
         "font-persian fixed inset-y-0 right-0 z-30 flex w-64 flex-col border-l border-border bg-card transition-transform duration-300 ease-in-out",
         "lg:relative lg:translate-x-0",
