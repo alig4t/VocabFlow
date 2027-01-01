@@ -4,7 +4,6 @@ import { Navbar } from "./Navbar";
 import { Sidebar } from "./Sidebar";
 import { BottomNav } from "./BottomNav";
 import { SCROLL_CONTAINER_ID } from "@/lib/scroll";
-import { cn } from "@/lib/utils";
 import { PremiumGate } from "../subscription/PremiumGate";
 
 interface LayoutProps {
@@ -19,7 +18,7 @@ export function Layout({ children }: LayoutProps) {
   /*
     On the dashboard the navbar merges into the hero band: it renders INSIDE
     <main> as its first child, transparent, with the hero's full-bleed
-    ink field sliding up behind it (`.page-bleed-under-nav`). Moving it inside
+    gold field sliding up behind it (`.page-bleed-under-nav`). Moving it inside
     the scroll container is what makes the merge possible — a negative-margin
     hero inside main could never paint under a bar outside it. Everywhere else
     the solid navbar sits above <main> as before.
@@ -62,13 +61,8 @@ export function Layout({ children }: LayoutProps) {
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Main area — on desktop a sheet with rounded shoulders against the ink
-          sidebar; the dashboard's own ink hero runs flush into it instead. */}
-      <div
-        className={cn(
-          "flex min-w-0 flex-1 flex-col overflow-hidden bg-background",
-          !mergedHeroNav && "lg:rounded-r-[2rem]",
-        )}
-      >
+          sidebar. */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background lg:rounded-r-[2rem]">
         {!mergedHeroNav && <Navbar onMenuClick={() => setSidebarOpen(true)} />}
 
         <main

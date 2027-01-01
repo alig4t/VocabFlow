@@ -267,7 +267,7 @@ export default function LandingPage() {
       dir="rtl"
       className="min-h-screen overflow-x-hidden bg-background font-persian text-foreground"
     >
-      {/* ── Hero: same ink, same deck the dashboard opens on ── */}
+      {/* ── Hero: the sidebar's ink and the dashboard's deck ── */}
       <div className="ink-field relative">
         <div className="ink-sheets" aria-hidden="true" />
 

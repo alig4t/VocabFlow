@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,9 @@ const todayFormatter = new Intl.DateTimeFormat("fa-IR", {
 
 /** Beyond this the ticks blur together, so each one stands for several words. */
 const MAX_TICKS = 60;
+
+/** Angles of the leaves fanned out behind the deck. */
+const LEAVES = [-30, -6, 18, 42, 66];
 
 /** One tick per word of today's queue; filled ticks are already answered. */
 function ProgressRuler({
@@ -97,7 +101,7 @@ function HeroSkeleton() {
 }
 
 /**
- * «امروز چه کار کنم؟» — navy ink running behind the merged navbar and the
+ * «امروز چه کار کنم؟» — the gold field running behind the merged navbar and the
  * transparent native status bar, with today's count on one side and the deck
  * it refers to on the other.
  */
@@ -129,10 +133,22 @@ export function StudyTodayHero() {
   return (
     <section
       dir="rtl"
-      className="dashboard-today-hero page-bleed-under-nav ink-field"
+      className="dashboard-today-hero page-bleed-under-nav on-gold gold-field"
       aria-label="مطالعه امروز"
     >
-      <div className="ink-sheets" aria-hidden="true" />
+      <div className="gold-leaves" aria-hidden="true">
+        {LEAVES.map((angle, i) => (
+          <span
+            key={angle}
+            style={
+              {
+                "--leaf": `${angle}deg`,
+                animationDelay: `${i * 70}ms`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
       <div className="dashboard-hero-inner">
         <p className="dashboard-hero-eyebrow">
           {/* The offline app has one unnamed local user. */}

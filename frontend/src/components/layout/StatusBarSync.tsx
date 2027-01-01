@@ -18,15 +18,15 @@ const BACKGROUND: Record<ResolvedTheme, StatusBarSpec> = {
   study: { darkIcons: true },
 };
 
-/** Pages that open with the navy ink field behind the status bar. */
-function opensOnInk(pathname: string): boolean {
+/** Pages that open with the gold field behind the status bar. */
+function opensOnGold(pathname: string): boolean {
   return pathname === "/dashboard";
 }
 
 /** StatusBarSync for routed pages: follows the page as well as the theme. */
 export function RoutedStatusBarSync() {
   const { pathname } = useLocation();
-  return <StatusBarSync onInk={opensOnInk(pathname)} />;
+  return <StatusBarSync onGold={opensOnGold(pathname)} />;
 }
 
 /**
@@ -34,7 +34,7 @@ export function RoutedStatusBarSync() {
  * icon colors. Renders nothing. No-op on the web — every call is native-only
  * and failure-tolerant.
  */
-export function StatusBarSync({ onInk = false }: { onInk?: boolean }) {
+export function StatusBarSync({ onGold = false }: { onGold?: boolean }) {
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
@@ -53,7 +53,7 @@ export function StatusBarSync({ onInk = false }: { onInk?: boolean }) {
         // Android style mapping (per the plugin's native source):
         // Style.Light = light status bar → DARK icons; Style.Dark → LIGHT icons.
         StatusBar.setStyle({
-          style: spec.darkIcons && !onInk ? Style.Light : Style.Dark,
+          style: spec.darkIcons || onGold ? Style.Light : Style.Dark,
         }).catch(() => undefined);
         StatusBar.setBackgroundColor({ color: "#00000000" }).catch(
           () => undefined,
@@ -63,7 +63,7 @@ export function StatusBarSync({ onInk = false }: { onInk?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [resolvedTheme, onInk]);
+  }, [resolvedTheme, onGold]);
 
   return null;
 }

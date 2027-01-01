@@ -10,8 +10,7 @@ interface NavbarProps {
   onMenuClick: () => void;
   /**
    * On the dashboard the navbar merges into the hero band: transparent over
-   * the navy ink (which slides up behind it), light icons, raised-ink
-   * hovers. Every other page keeps the solid bar.
+   * the gold field (which slides up behind it), navy text and icons. Every other page keeps the solid bar.
    */
   hero?: boolean;
 }
@@ -56,7 +55,7 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
       dir="rtl"
       className={cn(
         "font-persian relative z-10 flex h-[calc(4rem+var(--safe-top))] shrink-0 items-center justify-between pt-[var(--safe-top)] px-4 md:px-6",
-        hero ? "text-ink-foreground" : "bg-background text-foreground",
+        hero ? "on-gold text-ink-foreground" : "bg-background text-foreground",
       )}
     >
       {/* راست: دکمه منو + لوگو — فقط وقتی سایدبار مخفی است (موبایل/عرض کم) */}
@@ -67,7 +66,7 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
           className={cn(
             "lg:hidden",
             hero &&
-              "text-ink-foreground hover:bg-ink-raised hover:text-ink-foreground",
+              "text-ink-foreground hover:bg-primary hover:text-primary-foreground",
           )}
           onClick={onMenuClick}
           aria-label="باز کردن منو"
@@ -115,7 +114,7 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
               className={cn(
                 "flex h-8 w-8 items-center justify-center rounded-full",
                 hero
-                  ? "bg-ink-raised text-primary"
+                  ? "bg-primary text-primary-foreground"
                   : "bg-accent text-accent-foreground",
               )}
             >
@@ -148,7 +147,7 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
           size="icon"
           className={cn(
             hero &&
-              "text-ink-foreground hover:bg-ink-raised hover:text-ink-foreground",
+              "text-ink-foreground hover:bg-primary hover:text-primary-foreground",
           )}
           onClick={toggleTheme}
           title={`${themeLabel} — تغییر به ${nextLabel}`}
@@ -167,7 +166,7 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
           className={cn(
             "text-muted-foreground hover:text-destructive",
             hero &&
-              "text-ink-muted hover:bg-ink-raised hover:text-ink-foreground",
+              "text-ink-foreground hover:bg-primary hover:text-primary-foreground",
           )}
         >
           {native ? (

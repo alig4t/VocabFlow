@@ -161,7 +161,7 @@
     --brand-brain-line: 34 84% 42%;
 
     /*
-      Ink — the navy frame (sidebar + dashboard hero + landing hero). One
+      Ink — the navy frame (sidebar + landing hero + auth panel). One
       surface per theme, always dark, so gold is the only bright thing on it.
     */
     --ink: 222 43% 16%;
@@ -173,6 +173,14 @@
     --ink-accent: 42 92% 60%;
     --sheet: 42 60% 97%;
     --sheet-fg: 222 43% 16%;
+
+    /* Gold — the dashboard hero's field, lit from above. */
+    --gold-1: 48 100% 70%;
+    --gold-2: 47 97% 64%;
+    --gold-3: 45 95% 57%;
+    --gold-page: 50 100% 88%;
+    --gold-track: 42 84% 47%;
+    --direction-idle: 222 50% 12%;
   }
   .dark {
     --onboarding-art: 42 88% 58%;
@@ -215,6 +223,12 @@
     --ink-line: 220 28% 28%;
     --ink-fg: 42 36% 96%;
     --ink-muted: 219 22% 72%;
+    --gold-1: 42 90% 52%;
+    --gold-2: 40 88% 46%;
+    --gold-3: 36 86% 40%;
+    --gold-page: 48 96% 72%;
+    --gold-track: 33 84% 32%;
+    --direction-idle: 45 100% 94%;
   }
   /* ── Study mode · warm sepia + gold, easy on the eyes for long reading ── */
   .study {
@@ -264,6 +278,12 @@
     --ink-accent: 38 82% 62%;
     --sheet: 42 46% 92%;
     --sheet-fg: 28 32% 16%;
+    --gold-1: 40 85% 62%;
+    --gold-2: 36 78% 55%;
+    --gold-3: 30 75% 46%;
+    --gold-page: 42 90% 80%;
+    --gold-track: 28 66% 38%;
+    --direction-idle: 45 100% 94%;
   }
 
   * {
@@ -909,7 +929,7 @@
 }
 
 /* ── Dashboard hero ─────────────────────────────────────────────
-   Navy ink, one gold deck. Number and deck share a row at every width; the
+   A gold field, one paper card. Number and deck share a row at every width; the
    ruler underneath draws one tick per word of today's queue. */
 @layer components {
   .dashboard-page {
@@ -953,12 +973,99 @@
     left: 20%;
     transform: rotate(-4deg);
   }
+  /*
+    Everything that sits on the gold: the same component tokens as on ink, with
+    the roles swapped — ink becomes the text, the action and the filled ruler.
+  */
+  .on-gold {
+    --ink-raised: var(--gold-track);
+    --ink-line: var(--gold-track);
+    --ink-fg: 222 50% 12%;
+    --ink-muted: 30 62% 15%;
+    --ink-accent: 222 50% 12%;
+    --primary: 222 46% 15%;
+    --primary-foreground: 45 100% 92%;
+    --gradient-from: 222 42% 24%;
+    --ring: 222 46% 15%;
+  }
+  .study .on-gold {
+    --ink-fg: 28 42% 12%;
+    --ink-accent: 28 42% 12%;
+    --primary: 28 34% 16%;
+    --gradient-from: 28 30% 25%;
+    --ring: 28 34% 16%;
+  }
+  .on-gold .hero-ruler > span[data-next="true"] {
+    background: hsl(var(--sheet));
+  }
+  .gold-field {
+    background-color: hsl(var(--gold-2));
+    background-image: linear-gradient(
+      176deg,
+      hsl(var(--gold-1)) 0%,
+      hsl(var(--gold-2)) 55%,
+      hsl(var(--gold-3)) 100%
+    );
+    color: hsl(var(--ink-fg));
+  }
+  /*
+    A book falling open behind the card: big translucent leaves turning about
+    one spine. Where they overlap the gold brightens, so the card is lit from
+    behind without a separate glow.
+  */
+  .gold-leaves {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .gold-leaves > span {
+    position: absolute;
+    bottom: -9rem;
+    left: 1rem;
+    width: 15rem;
+    height: 46rem;
+    border-radius: 2.5rem;
+    background: linear-gradient(
+      to top,
+      hsl(var(--gold-page) / 0.5),
+      hsl(var(--gold-page) / 0.16)
+    );
+    box-shadow: inset 0 0 0 1px hsl(var(--gold-page) / 0.45);
+    transform: rotate(var(--leaf));
+    transform-origin: 50% 88%;
+    animation: leaf-open 900ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  @keyframes leaf-open {
+    from {
+      opacity: 0;
+      transform: rotate(-40deg);
+    }
+  }
+  .on-gold .today-deck-back {
+    background: hsl(var(--gold-3));
+    border-color: hsl(var(--gold-page) / 0.6);
+  }
+  .on-gold .today-deck-mid {
+    background: hsl(var(--primary));
+  }
+  .on-gold .today-deck-top {
+    background: hsl(var(--sheet));
+    color: hsl(var(--sheet-fg));
+    box-shadow: 0 22px 36px -16px hsl(28 85% 16% / 0.6);
+  }
+  .on-gold .dashboard-hero-direction > button[aria-pressed="false"] {
+    color: hsl(var(--direction-idle));
+  }
   .dashboard-today-hero {
     position: relative;
     padding-top: calc(4.5rem + var(--safe-top));
     padding-bottom: 7.5rem;
   }
-  /* The page slides over the ink as a sheet with rounded shoulders. */
+  /* The page slides over the hero as a sheet with rounded shoulders. */
   .dashboard-hero-lip {
     position: absolute;
     left: 0;
@@ -1381,6 +1488,13 @@
     }
   }
   @media (min-width: 640px) {
+    .gold-leaves > span {
+      bottom: -12rem;
+      left: 3rem;
+      width: 24rem;
+      height: 66rem;
+      border-radius: 4rem;
+    }
     .dashboard-hero-inner {
       padding-inline: 2rem;
     }
@@ -1465,6 +1579,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .gold-leaves > span,
     .today-deck > span,
     .hero-ruler > span[data-filled="true"] {
       animation: none;
@@ -1479,9 +1594,9 @@
   }
 
   .dashboard-subscription-label {
-    background-color: hsl(var(--ink-raised));
-    border-color: hsl(var(--ink-line));
-    color: hsl(var(--ink-fg));
+    background-color: hsl(var(--sheet));
+    border-color: hsl(var(--gold-track));
+    color: hsl(var(--sheet-fg));
   }
 
   /* ── First-launch introduction ── */

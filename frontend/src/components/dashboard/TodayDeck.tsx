@@ -26,7 +26,7 @@ interface TodayDeckProps {
 
 /**
  * Today's queue as a deck of cards — the two leaning pages of the logo with a
- * gold card on top. The card asks; the answer is left for the study session.
+ * paper card on top. The card asks; the answer is left for the study session.
  */
 export function TodayDeck({
   word,
