@@ -68,7 +68,7 @@ export function UpcomingReviews({ days }: UpcomingReviewsProps) {
                 <span
                   data-entered={entered}
                   className={cn(
-                    "chart-review-fill max-w-[2.25rem] !rounded-lg",
+                    "chart-review-fill max-w-[2.5rem] !rounded-full",
                     day.count === 0
                       ? "bg-muted"
                       : isToday
@@ -78,8 +78,8 @@ export function UpcomingReviews({ days }: UpcomingReviewsProps) {
                   style={{
                     height:
                       day.count === 0
-                        ? "4px"
-                        : `${Math.max(8, (day.count / max) * 82)}%`,
+                        ? "0.5rem"
+                        : `${Math.max(14, (day.count / max) * 82)}%`,
                   }}
                 />
               </span>

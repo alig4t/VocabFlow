@@ -23,10 +23,10 @@ export function ContinueLearning({ queue }: ContinueLearningProps) {
   if (totalDue === 0) return null;
 
   return (
-    <section className="flex flex-col gap-4 rounded-3xl bg-accent px-5 py-4 text-accent-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <section className="flex flex-col gap-4 rounded-[2rem] bg-tint-gold px-5 py-5 text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
       <div className="min-w-0 space-y-2">
         <p className="text-base font-bold">
-          <span className="font-display text-2xl tabular-nums">
+          <span className="font-display text-3xl font-black tabular-nums">
             {faNum(totalDue)}
           </span>{" "}
           واژه آماده مرور است
@@ -50,8 +50,8 @@ export function ContinueLearning({ queue }: ContinueLearningProps) {
       </div>
 
       <Button
-        variant="outline"
-        className="shrink-0 gap-2 border-transparent font-semibold text-foreground"
+        variant="ink"
+        className="h-11 shrink-0 gap-2"
         onClick={() => navigate("/study")}
       >
         رفتن به مرور

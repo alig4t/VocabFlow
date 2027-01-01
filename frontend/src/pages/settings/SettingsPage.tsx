@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  SlidersHorizontal,
   Volume2,
   Eye,
   BookOpen,
@@ -411,12 +410,8 @@ export function SettingsPage() {
   return (
     <div dir="rtl" className="font-persian mx-auto max-w-3xl space-y-6">
       <header>
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground">
-          <SlidersHorizontal
-            className="h-6 w-6 text-primary"
-            aria-hidden="true"
-          />
-          تنظیمات
+        <h1 className="text-3xl font-black text-foreground sm:text-4xl">
+          <span className="marker">تنظیمات</span>
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           مطالعه و برنامه‌ی یادگیری خود را شخصی‌سازی کنید.

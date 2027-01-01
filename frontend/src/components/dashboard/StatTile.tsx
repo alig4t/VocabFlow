@@ -13,20 +13,20 @@ export interface StatTileProps {
    */
   empty?: boolean;
   emptyLabel?: string;
-  /** Accent color token for the icon. */
+  /** Colour of the tile. */
   accent?: "primary" | "mint" | "warning" | "azure";
 }
 
 const accentMap: Record<NonNullable<StatTileProps["accent"]>, string> = {
-  primary: "text-accent-foreground",
-  mint: "text-mint",
-  warning: "text-warning",
-  azure: "text-azure",
+  primary: "bg-tint-gold",
+  mint: "bg-tint-mint",
+  warning: "bg-tint-coral",
+  azure: "bg-tint-azure",
 };
 
 /**
- * One "how am I doing" number: a small labelled line, then the numeral.
- * The numeral carries the tile; the icon is only a colour cue beside its name.
+ * One "how am I doing" number on its own coloured tile: icon and name on top,
+ * the numeral at the foot.
  */
 export function StatTile({
   icon: Icon,
@@ -38,25 +38,29 @@ export function StatTile({
   accent = "primary",
 }: StatTileProps) {
   return (
-    <article className="min-w-0 px-4 py-4 sm:px-6 sm:py-5">
-      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+    <article
+      className={cn(
+        "flex min-w-0 flex-col justify-between gap-3 rounded-[1.75rem] p-4 text-foreground sm:p-5",
+        accentMap[accent],
+      )}
+    >
+      <p className="flex items-center gap-2 text-sm font-medium">
         <Icon
-          className={cn("h-4 w-4 shrink-0", accentMap[accent])}
+          className="h-5 w-5 shrink-0"
+          strokeWidth={2.25}
           aria-hidden="true"
         />
         <span className="truncate">{label}</span>
       </p>
       {empty ? (
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {emptyLabel}
-        </p>
+        <p className="text-sm leading-relaxed opacity-80">{emptyLabel}</p>
       ) : (
-        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
-          <span className="font-display text-3xl font-black leading-tight tabular-nums text-foreground sm:text-4xl">
+        <p className="flex flex-wrap items-baseline gap-x-2">
+          <span className="font-display text-3xl font-black leading-tight tabular-nums sm:text-4xl">
             {value}
           </span>
           {hint && hint !== label && (
-            <span className="text-xs text-muted-foreground">{hint}</span>
+            <span className="text-xs opacity-80">{hint}</span>
           )}
         </p>
       )}

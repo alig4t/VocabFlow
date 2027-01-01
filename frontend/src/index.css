@@ -180,7 +180,22 @@
     --gold-3: 45 95% 57%;
     --gold-page: 50 100% 88%;
     --gold-track: 42 84% 47%;
-    --direction-idle: 222 50% 12%;
+
+    /* Coral: the one warm accent beside the gold (book cloth, hard words). */
+    --brand-coral: 10 86% 62%;
+    /* The reader and the books: ink line with flat fills. */
+    --tower-line: 222 50% 13%;
+    --tower-sky: 214 78% 78%;
+    --tower-gold: 42 96% 56%;
+    --tower-skin: 26 74% 82%;
+    /* Coloured stages behind covers, numbers and word cards. */
+    --marker: 45 97% 69%;
+    --tint-gold: 45 96% 84%;
+    --tint-azure: 216 84% 90%;
+    --tint-mint: 160 46% 86%;
+    --tint-coral: 12 92% 90%;
+    --action: 222 46% 15%;
+    --action-foreground: 45 100% 94%;
   }
   .dark {
     --onboarding-art: 42 88% 58%;
@@ -228,7 +243,14 @@
     --gold-3: 36 86% 40%;
     --gold-page: 48 96% 72%;
     --gold-track: 33 84% 32%;
-    --direction-idle: 45 100% 94%;
+    --brand-coral: 10 82% 66%;
+    --marker: 40 54% 27%;
+    --tint-gold: 40 48% 19%;
+    --tint-azure: 218 44% 21%;
+    --tint-mint: 168 36% 16%;
+    --tint-coral: 10 38% 21%;
+    --action: 42 92% 60%;
+    --action-foreground: 222 50% 10%;
   }
   /* ── Study mode · warm sepia + gold, easy on the eyes for long reading ── */
   .study {
@@ -283,7 +305,18 @@
     --gold-3: 30 75% 46%;
     --gold-page: 42 90% 80%;
     --gold-track: 28 66% 38%;
-    --direction-idle: 45 100% 94%;
+    --brand-coral: 12 58% 50%;
+    --tower-line: 28 40% 13%;
+    --tower-sky: 204 30% 70%;
+    --tower-gold: 38 80% 56%;
+    --tower-skin: 28 52% 78%;
+    --marker: 40 68% 70%;
+    --tint-gold: 41 66% 79%;
+    --tint-azure: 205 28% 81%;
+    --tint-mint: 150 20% 79%;
+    --tint-coral: 16 54% 82%;
+    --action: 28 34% 16%;
+    --action-foreground: 42 55% 94%;
   }
 
   * {
@@ -513,16 +546,178 @@
       0 12px 32px -20px hsl(0 0% 0% / 0.7);
   }
 
-  /* Hairlines between tiles; the 2×2 and 1×4 forms need different ones. */
-  .stat-strip > article + article {
-    border-inline-start: 1px solid hsl(var(--border));
+  /* A highlighter stroke under a title: leaning ends, a little short of the
+     line, drawn behind the words. */
+  .marker {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
   }
-  @media (max-width: 1023px) {
-    .stat-strip.grid-cols-2 > article:nth-child(odd) {
-      border-inline-start: 0;
+  .marker::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -0.375rem;
+    bottom: 0.125em;
+    left: -0.375rem;
+    height: 0.5em;
+    border-radius: 0.1875rem 0.5rem 0.25rem 0.625rem;
+    background: hsl(var(--marker));
+    transform: rotate(-1deg) skewX(-14deg);
+  }
+
+  /* One panel per page on the ink, with the same component tokens re-pointed so
+     anything placed on it reads light on dark in every theme. */
+  .ink-panel {
+    background-color: hsl(var(--ink));
+    background-image: radial-gradient(
+      26rem 20rem at 20% 20%,
+      hsl(var(--ink-raised)),
+      hsl(var(--ink-raised) / 0) 75%
+    );
+  }
+  .dark .ink-panel {
+    box-shadow: inset 0 0 0 1px hsl(var(--ink-line));
+  }
+  .on-ink {
+    --card: var(--ink);
+    --foreground: var(--ink-fg);
+    --muted: var(--ink-raised);
+    --muted-foreground: var(--ink-muted);
+    --border: var(--ink-line);
+    --accent-foreground: var(--ink-accent);
+    --primary: 42 92% 60%;
+    --brand-azure: 214 90% 74%;
+    --brand-mint: 162 54% 60%;
+    --warning: 20 92% 70%;
+    --brand-brain: 43 92% 64%;
+    --brand-brain-line: 34 80% 42%;
+    --marker: 40 42% 34%;
+    color: hsl(var(--ink-fg));
+  }
+  .on-ink .memory-halo {
+    --drift-out-min: 0.45;
+    --drift-out-max: 0.9;
+  }
+
+  /* The colour behind a cover, cut on the hero's slant. */
+  .slant-stage {
+    position: relative;
+    isolation: isolate;
+  }
+  .slant-stage-fill {
+    position: absolute;
+    z-index: -1;
+    top: -4rem;
+    right: 0;
+    bottom: 1.75rem;
+    left: 0;
+    border-radius: 0 0 1.5rem 1.5rem;
+    transform: skewY(-5deg);
+  }
+
+  /* Books: a rail you swipe on a phone, a grid from tablets up. */
+  .book-rail {
+    display: flex;
+    margin-inline: -0.5rem;
+    padding: 0.25rem 0.5rem 1rem;
+    overflow-x: auto;
+    gap: 0.875rem;
+    scroll-padding-inline: 0.5rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .book-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .book-rail > li {
+    width: 20rem;
+    max-width: 86%;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+  .book-rail[data-single="true"] > li {
+    width: 100%;
+    max-width: 100%;
+  }
+  @media (min-width: 768px) {
+    .book-rail {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      overflow: visible;
     }
-    .stat-strip.grid-cols-2 > article:nth-child(n + 3) {
-      border-top: 1px solid hsl(var(--border));
+    .book-rail > li,
+    .book-rail[data-single="true"] > li {
+      width: auto;
+      max-width: none;
+    }
+  }
+  @media (min-width: 1280px) {
+    .book-rail {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* The last week, a column of dots per day. */
+  .week-dots {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.4375rem;
+  }
+  .week-dots > li,
+  .week-dots-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  .week-dots-column {
+    flex-direction: column-reverse;
+  }
+  .week-dots-column > span {
+    width: 1.1875rem;
+    height: 1.1875rem;
+    border-radius: 50%;
+    background: hsl(var(--foreground) / 0.07);
+  }
+  .week-dots-column > span[data-filled="true"] {
+    background: hsl(var(--foreground));
+  }
+  .week-dots > li[data-today="true"] .week-dots-column > span {
+    background: hsl(var(--primary) / 0.25);
+  }
+  .week-dots
+    > li[data-today="true"]
+    .week-dots-column
+    > span[data-filled="true"] {
+    background: hsl(var(--primary));
+  }
+  .week-dots-day {
+    color: hsl(var(--muted-foreground));
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .week-dots > li[data-today="true"] .week-dots-day {
+    color: hsl(var(--foreground));
+    font-weight: 700;
+  }
+  @media (max-width: 359px) {
+    .week-dots {
+      gap: 0.25rem;
+    }
+    .week-dots-column > span {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+  @media (min-width: 640px) {
+    .week-dots {
+      gap: 0.75rem;
+    }
+    .week-dots-column > span {
+      width: 1.375rem;
+      height: 1.375rem;
     }
   }
 
@@ -868,69 +1063,97 @@
   }
 }
 /*
-  Mobile bottom-nav "cradle": the bar's surface with a curved notch cut out of
-  its top centre, holding the floating study button (.place-cap).
-  - The notch (SVG mask, 120px wide) is a 36px-radius circle centred on the
-    bar's top edge with 10px rounded shoulders; the two flat sides are plain
-    gradient masks that overlap it by 1px so no hairline seam shows.
-  - The masked surface is the ::before; the drop-shadow sits on the parent so
-    the hairline border and soft shadow follow the curve, not a straight line.
-  - The 56px button centred on the top edge leaves an 8px ring of page
-    showing around it (36 − 28).
+  Mobile dock: a floating ink bar with the study button standing proud of it.
+  The page fades out underneath, so text never collides with the bar.
 */
-.nav-cradle {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  filter: drop-shadow(0 -1px 0 hsl(var(--border)))
-    drop-shadow(0 -6px 10px rgb(0 0 0 / 0.07));
-}
-
-.nav-cradle::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: hsl(var(--card));
-  -webkit-mask:
-    linear-gradient(#000 0 0) left top / calc(50% - 59px) 100% no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='200'%3E%3Cpath d='M0 0H15.1A10 10 0 0 1 24.86 7.83A36 36 0 0 0 95.14 7.83A10 10 0 0 1 104.9 0H120V200H0Z'/%3E%3C/svg%3E")
-      center top / 120px 200px no-repeat,
-    linear-gradient(#000 0 0) right top / calc(50% - 59px) 100% no-repeat;
-  mask:
-    linear-gradient(#000 0 0) left top / calc(50% - 59px) 100% no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='200'%3E%3Cpath d='M0 0H15.1A10 10 0 0 1 24.86 7.83A36 36 0 0 0 95.14 7.83A10 10 0 0 1 104.9 0H120V200H0Z'/%3E%3C/svg%3E")
-      center top / 120px 200px no-repeat,
-    linear-gradient(#000 0 0) right top / calc(50% - 59px) 100% no-repeat;
-}
-
-/* Floating study button: brand gold with a soft top-light sheen. */
-.place-cap {
-  background-color: hsl(var(--primary));
-  background-image: linear-gradient(
-    160deg,
-    rgb(255 255 255 / 0.32) 0%,
-    rgb(255 255 255 / 0) 48%,
-    rgb(0 0 0 / 0.1) 100%
+.nav-dock {
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 1.75rem 0.75rem calc(0.75rem + var(--safe-bottom));
+  background: linear-gradient(
+    to top,
+    hsl(var(--background)) 35%,
+    hsl(var(--background) / 0)
   );
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.45),
-    inset 0 -2px 4px rgb(0 0 0 / 0.08),
-    0 8px 18px -6px hsl(var(--primary) / 0.65);
+  pointer-events: none;
 }
-
-/* On /study: a halo fills part of the notch's gap. */
-.place-cap[data-active="true"] {
+.nav-dock-bar {
+  display: grid;
+  height: 4.25rem;
+  max-width: 30rem;
+  margin-inline: auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-radius: 1.75rem;
+  padding-inline: 0.375rem;
+  background: hsl(var(--ink));
+  color: hsl(var(--ink-muted));
+  box-shadow: 0 18px 32px -14px hsl(222 50% 8% / 0.6);
+  pointer-events: auto;
+}
+.dark .nav-dock-bar {
+  background: hsl(var(--ink-raised));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.45),
-    inset 0 -2px 4px rgb(0 0 0 / 0.08),
-    0 0 0 4px hsl(var(--primary) / 0.22),
-    0 10px 22px -6px hsl(var(--primary) / 0.75);
+    inset 0 0 0 1px hsl(var(--ink-line)),
+    0 18px 32px -14px hsl(0 0% 0% / 0.8);
+}
+.nav-dock-tab {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: 1.25rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  transition: color 160ms;
+}
+.nav-dock-tab[data-active="true"] {
+  color: hsl(var(--ink-accent));
+}
+.nav-dock-tab:focus-visible {
+  outline: 2px solid hsl(var(--ink-accent));
+  outline-offset: -4px;
+}
+.nav-dock-study {
+  position: absolute;
+  top: -1.375rem;
+  left: 50%;
+  display: flex;
+  width: 3.75rem;
+  height: 3.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid hsl(var(--background));
+  border-radius: 1.375rem;
+  background: hsl(42 94% 58%);
+  color: hsl(222 50% 12%);
+  transform: translateX(-50%) rotate(-6deg);
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+.nav-dock-tab:active .nav-dock-study,
+.nav-dock-tab[data-active="true"] .nav-dock-study {
+  transform: translateX(-50%) rotate(0deg);
+}
+@media (min-width: 1024px) {
+  .nav-dock {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-dock-study {
+    transition: none;
+  }
 }
 
 /* ── Dashboard hero ─────────────────────────────────────────────
-   A gold field, one paper card. Number and deck share a row at every width; the
-   ruler underneath draws one tick per word of today's queue. */
+   A gold field cut on a slant. Today's count faces a reader on a pile of books;
+   the pile stands on the progress shelf and grows with it. */
 @layer components {
   .dashboard-page {
     min-width: 0;
@@ -995,9 +1218,6 @@
     --gradient-from: 28 30% 25%;
     --ring: 28 34% 16%;
   }
-  .on-gold .hero-ruler > span[data-next="true"] {
-    background: hsl(var(--sheet));
-  }
   .gold-field {
     background-color: hsl(var(--gold-2));
     background-image: linear-gradient(
@@ -1008,62 +1228,25 @@
     );
     color: hsl(var(--ink-fg));
   }
-  /*
-    A book falling open behind the card: big translucent leaves turning about
-    one spine. Where they overlap the gold brightens, so the card is lit from
-    behind without a separate glow.
-  */
-  .gold-leaves {
+  .dashboard-today-hero {
+    position: relative;
+    isolation: isolate;
+    padding-top: calc(4.25rem + var(--safe-top));
+    padding-bottom: 2.75rem;
+    color: hsl(var(--ink-fg));
+  }
+  /* The slant is a shear, so the rounded corners lean with the edge. It starts
+     above the screen because the shear also pulls the top edge down. */
+  .hero-ground {
     position: absolute;
-    top: 0;
+    z-index: -1;
+    top: -12rem;
     right: 0;
     bottom: 0;
     left: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-  .gold-leaves > span {
-    position: absolute;
-    bottom: -9rem;
-    left: 1rem;
-    width: 15rem;
-    height: 46rem;
-    border-radius: 2.5rem;
-    background: linear-gradient(
-      to top,
-      hsl(var(--gold-page) / 0.5),
-      hsl(var(--gold-page) / 0.16)
-    );
-    box-shadow: inset 0 0 0 1px hsl(var(--gold-page) / 0.45);
-    transform: rotate(var(--leaf));
-    transform-origin: 50% 88%;
-    animation: leaf-open 900ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
-  @keyframes leaf-open {
-    from {
-      opacity: 0;
-      transform: rotate(-40deg);
-    }
-  }
-  .on-gold .today-deck-back {
-    background: hsl(var(--gold-3));
-    border-color: hsl(var(--gold-page) / 0.6);
-  }
-  .on-gold .today-deck-mid {
-    background: hsl(var(--primary));
-  }
-  .on-gold .today-deck-top {
-    background: hsl(var(--sheet));
-    color: hsl(var(--sheet-fg));
-    box-shadow: 0 22px 36px -16px hsl(28 85% 16% / 0.6);
-  }
-  .on-gold .dashboard-hero-direction > button[aria-pressed="false"] {
-    color: hsl(var(--direction-idle));
-  }
-  .dashboard-today-hero {
-    position: relative;
-    padding-top: calc(4.5rem + var(--safe-top));
-    padding-bottom: 7.5rem;
+    border-radius: 0 0 2.75rem 2.75rem;
+    transform: skewY(-3.5deg);
+    transform-origin: 100% 100%;
   }
   /* The page slides over the hero as a sheet with rounded shoulders. */
   .dashboard-hero-lip {
@@ -1085,20 +1268,22 @@
     display: flex;
     min-height: 2.75rem;
     align-items: center;
-    padding-inline-end: 6.5rem;
+    padding-inline-end: 7rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     line-height: 1.6;
   }
   .dashboard-hero-main {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1.25rem 0.75rem;
-    margin-top: 0.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 11.75rem);
+    align-items: end;
+    column-gap: 0.5rem;
+    margin-top: -0.25rem;
   }
   .dashboard-hero-copy {
     min-width: 0;
+    align-self: start;
+    padding-bottom: 1.25rem;
   }
   .dashboard-hero-heading {
     font-size: 1.625rem;
@@ -1115,18 +1300,18 @@
   }
   .dashboard-hero-heading .dashboard-hero-workload {
     color: hsl(var(--ink-fg));
-    font-size: 6.5rem;
+    font-size: 6.75rem;
     font-weight: 900;
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
   .dashboard-hero-workload[data-digits="3"] {
-    font-size: 5rem !important;
+    font-size: 4.75rem !important;
   }
   .dashboard-hero-heading .dashboard-hero-workload-unit {
-    margin-top: 0.5rem;
+    margin-top: 0.25rem;
     color: hsl(var(--ink-fg));
-    font-size: 1.125rem;
+    font-size: 1.1875rem;
     font-weight: 700;
   }
   .dashboard-hero-description {
@@ -1139,24 +1324,201 @@
   .dashboard-hero-queue {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1rem;
+    gap: 0.375rem;
     margin-top: 0.625rem;
-    color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    color: hsl(var(--ink-fg));
+    font-size: 0.75rem;
   }
   .dashboard-hero-queue > div {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.375rem;
+    border: 1.5px solid hsl(var(--ink-fg) / 0.85);
+    border-radius: 999px;
+    padding: 0.125rem 0.75rem;
   }
   .dashboard-hero-queue dt {
     order: 2;
   }
   .dashboard-hero-queue dd {
-    color: hsl(var(--ink-accent));
     font-family: "Anjoman-bold", "Anjoman", sans-serif;
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: 700;
+  }
+
+  /* What the reader is asking, tail towards the pile. */
+  .hero-bubble {
+    position: relative;
+    display: block;
+    width: fit-content;
+    min-width: 8.5rem;
+    max-width: 100%;
+    margin-top: 1.125rem;
+    border: 2px solid hsl(var(--tower-line));
+    border-radius: 1.25rem;
+    padding: 0.625rem 0.875rem;
+    background: hsl(var(--sheet));
+    color: hsl(var(--sheet-fg));
+    text-align: center;
+    transition: transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  .hero-bubble::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -0.5rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-bottom: 2px solid hsl(var(--tower-line));
+    border-left: 2px solid hsl(var(--tower-line));
+    border-radius: 0 0 0 0.25rem;
+    background: hsl(var(--sheet));
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .hero-bubble:hover {
+    transform: translateY(-0.125rem);
+  }
+  .hero-bubble:active {
+    transform: scale(0.97);
+  }
+  .hero-bubble:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 4px;
+  }
+  .hero-bubble-word {
+    display: block;
+    font-size: 1.375rem;
+    font-weight: 800;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .hero-bubble-word[data-long="true"] {
+    font-size: 1rem;
+  }
+  .hero-bubble-ask {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.6875rem;
+    line-height: 1.6;
+  }
+
+  /* The pile and its reader: ink line, flat fills, one coral accent. */
+  .book-tower {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .tower-line,
+  .tower-line-only {
+    stroke: hsl(var(--tower-line));
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tower-line-only {
+    fill: none;
+  }
+  .tower-ink {
+    fill: hsl(var(--tower-line));
+  }
+  .tower-paper,
+  .tower-star {
+    fill: hsl(var(--sheet));
+  }
+  .tower-coral {
+    fill: hsl(var(--brand-coral));
+  }
+  .tower-sky {
+    fill: hsl(var(--tower-sky));
+  }
+  .tower-gold {
+    fill: hsl(var(--tower-gold));
+  }
+  .tower-skin {
+    fill: hsl(var(--tower-skin));
+  }
+  .tower-halo {
+    fill: hsl(var(--gold-page) / 0.6);
+  }
+  .tower-mark-ink,
+  .tower-mark-paper,
+  .tower-face,
+  .tower-glasses,
+  .tower-stripe,
+  .tower-crease,
+  .tower-spark,
+  .tower-trail {
+    fill: none;
+    stroke: hsl(var(--tower-line));
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+  .tower-mark-paper {
+    stroke: hsl(var(--sheet));
+  }
+  .tower-faint {
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+  .tower-stripe {
+    stroke: hsl(var(--brand-coral));
+    stroke-width: 3.5;
+    stroke-linecap: butt;
+  }
+  .tower-crease {
+    stroke: hsl(var(--sheet) / 0.7);
+    stroke-width: 1.25;
+  }
+  .tower-glasses {
+    stroke-width: 1.5;
+  }
+  .tower-trail {
+    stroke-width: 2;
+    stroke-dasharray: 0.1 7;
+  }
+  .tower-limb,
+  .tower-arm,
+  .tower-arm-edge {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tower-limb {
+    stroke: hsl(var(--tower-line));
+    stroke-width: 19;
+  }
+  .tower-arm-edge {
+    stroke: hsl(var(--tower-line));
+    stroke-width: 15;
+  }
+  .tower-arm {
+    stroke: hsl(var(--sheet));
+    stroke-width: 11;
+  }
+  .tower-seat {
+    transition: transform 700ms cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  .tower-drop {
+    animation: tower-drop 520ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  }
+  .tower-float {
+    animation: tower-float 3.6s ease-in-out infinite;
+  }
+  .tower-won {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes tower-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-2.25rem);
+    }
+  }
+  @keyframes tower-float {
+    50% {
+      transform: translateY(-5px) rotate(8deg);
+    }
   }
 
   /* Deck: navy sheet, paper sheet, gold card — the logo's leaning pages. */
@@ -1316,23 +1678,23 @@
   /* Direction switch: one track, two halves, a thumb that slides between them. */
   .dashboard-hero-controls {
     display: grid;
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
+    margin-top: 0.875rem;
   }
   .dashboard-hero-direction {
     position: relative;
     display: grid;
     width: 100%;
-    max-width: 24rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-radius: 1rem;
-    background: hsl(var(--ink-raised));
+    border-radius: 999px;
+    background: hsl(var(--ink-fg) / 0.1);
   }
   .dashboard-hero-direction > button {
     position: relative;
     min-height: 3rem;
     border-radius: inherit;
-    color: hsl(var(--ink-muted));
+    color: hsl(var(--ink-fg));
     font-size: 0.8125rem;
     line-height: 1.5;
     white-space: nowrap;
@@ -1353,7 +1715,7 @@
     bottom: 0.25rem;
     right: 0.25rem;
     width: calc(50% - 0.25rem);
-    border-radius: 0.75rem;
+    border-radius: 999px;
     background: hsl(var(--sheet));
     transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -1361,63 +1723,115 @@
     .dashboard-hero-direction-thumb {
     transform: translateX(-100%);
   }
-  .dashboard-today-hero .dashboard-hero-cta {
-    height: 3.5rem;
+  .dashboard-hero-cta {
+    display: flex;
+    min-height: 4.5rem;
     width: 100%;
-    justify-content: space-between;
-    border-radius: 1rem;
-    padding-inline: 1.5rem;
+    align-items: center;
+    gap: 1rem;
+    border-radius: 1.5rem;
+    padding: 0.75rem 1.5rem;
     background: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
     font-family: "Anjoman-bold", "Anjoman", sans-serif;
-    font-size: 1.0625rem;
+    font-size: 1.25rem;
     font-weight: 700;
+    line-height: 1.5;
+    text-align: start;
+    box-shadow: 0 16px 28px -16px hsl(28 85% 16% / 0.75);
     transition:
       background-color 160ms,
       transform 160ms;
   }
-  .dashboard-today-hero .dashboard-hero-cta:hover {
+  .dashboard-hero-cta:hover {
     background: hsl(var(--gradient-from));
   }
-  .dashboard-today-hero .dashboard-hero-cta:active {
+  .dashboard-hero-cta:active {
     transform: scale(0.98);
   }
-  .dashboard-hero-cta > svg {
-    transition: transform 200ms ease-out;
+  .dashboard-hero-cta:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
   }
-  .dashboard-hero-cta:hover > svg {
-    transform: translateX(-0.25rem);
+  .dashboard-hero-cta:disabled {
+    opacity: 0.6;
+  }
+  .hero-chevrons {
+    display: flex;
+    flex-shrink: 0;
+    direction: ltr;
+    color: hsl(var(--gold-2));
+  }
+  .hero-chevrons > svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-inline-start: -0.875rem;
+    stroke-width: 3;
+    animation: hero-chevron 1.8s ease-in-out infinite;
+  }
+  .hero-chevrons > svg:nth-child(1) {
+    animation-delay: 300ms;
+  }
+  .hero-chevrons > svg:nth-child(2) {
+    animation-delay: 150ms;
+  }
+  @keyframes hero-chevron {
+    0%,
+    60%,
+    100% {
+      opacity: 1;
+    }
+    30% {
+      opacity: 0.25;
+    }
   }
   .dashboard-hero-lesson {
-    max-width: 100%;
-    overflow: hidden;
-    color: hsl(var(--ink-muted));
+    display: block;
+    color: hsl(var(--primary-foreground) / 0.8);
+    font-family: "Anjoman", sans-serif;
     font-size: 0.75rem;
-    line-height: 1.75;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-weight: 400;
+    line-height: 1.7;
   }
 
-  /* Ruler: one tick per word of today's queue, filled as they are answered. */
-  .dashboard-hero-progress {
-    margin-top: 1.25rem;
+  /* Progress, as the shelf under the books. */
+  .hero-shelf {
+    position: relative;
+    height: 2.75rem;
+    overflow: hidden;
+    border: 2px solid hsl(var(--tower-line));
+    border-radius: 1.125rem;
+    background: hsl(var(--sheet));
+    color: hsl(var(--sheet-fg));
+    font-size: 0.8125rem;
   }
-  .dashboard-hero-progress-caption {
+  .hero-shelf-plain {
+    height: 0.875rem;
+  }
+  .hero-shelf-row {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.625rem;
-    color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
-    line-height: 1.75;
+    gap: 0.5rem;
+    padding-inline: 1rem;
   }
-  .dashboard-hero-progress-caption strong {
-    color: hsl(var(--ink-fg));
+  .hero-shelf-row strong {
     font-family: "Anjoman-bold", "Anjoman", sans-serif;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 700;
   }
+  .hero-shelf-fill {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    transition: clip-path 600ms cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  /* Ruler: one tick per word, filled as they are answered (landing page). */
   .hero-ruler {
     display: flex;
     height: 1.5rem;
@@ -1444,14 +1858,6 @@
     height: 1.5rem;
     background: hsl(var(--ink-muted));
   }
-  .dashboard-hero-rest {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
-    line-height: 1.75;
-  }
   .dashboard-today-hero .dashboard-hero-skeleton {
     background: hsl(var(--ink-raised));
   }
@@ -1473,12 +1879,8 @@
   }
 
   @media (max-width: 359px) {
-    .today-deck {
-      width: 7.75rem;
-      height: 10.25rem;
-    }
-    .today-deck-word {
-      font-size: 1.25rem;
+    .dashboard-hero-main {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 9.25rem);
     }
     .dashboard-hero-heading .dashboard-hero-workload {
       font-size: 5rem;
@@ -1486,42 +1888,37 @@
     .dashboard-hero-workload[data-digits="3"] {
       font-size: 3.75rem !important;
     }
+    .dashboard-hero-queue {
+      gap: 0.25rem;
+      font-size: 0.6875rem;
+    }
+    .dashboard-hero-queue > div {
+      gap: 0.25rem;
+      padding-inline: 0.5rem;
+    }
+    .hero-bubble {
+      min-width: 0;
+      padding-inline: 0.5rem;
+    }
+    .hero-bubble-word {
+      font-size: 1.125rem;
+    }
+    .dashboard-hero-direction > button {
+      font-size: 0.75rem;
+    }
   }
   @media (min-width: 640px) {
-    .gold-leaves > span {
-      bottom: -12rem;
-      left: 3rem;
-      width: 24rem;
-      height: 66rem;
-      border-radius: 4rem;
+    .dashboard-today-hero {
+      padding-bottom: 4.5rem;
     }
     .dashboard-hero-inner {
       padding-inline: 2rem;
     }
-    .today-deck {
-      width: 13rem;
-      height: 16.5rem;
-      margin-inline: 2rem;
+    .dashboard-hero-main {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
     }
-    .today-deck > span {
-      border-radius: 1.5rem;
-    }
-    .today-deck-top {
-      padding: 1.25rem;
-    }
-    .today-deck-word {
-      font-size: 2.125rem;
-    }
-    .today-deck-word[data-size="md"] {
-      font-size: 1.625rem;
-    }
-    .today-deck-word[data-size="sm"] {
-      font-size: 1.25rem;
-    }
-    .today-deck-label,
-    .today-deck-blank,
-    .today-deck-ipa {
-      font-size: 0.875rem;
+    .book-tower {
+      margin-inline-start: -2rem;
     }
     .dashboard-hero-heading {
       font-size: 2.5rem;
@@ -1531,20 +1928,30 @@
     }
     .dashboard-hero-heading .dashboard-hero-workload,
     .dashboard-hero-workload[data-digits="3"] {
-      font-size: 9.5rem !important;
+      font-size: 10rem !important;
     }
     .dashboard-hero-heading .dashboard-hero-workload-unit {
-      font-size: 1.625rem;
+      font-size: 1.75rem;
     }
     .dashboard-hero-queue {
       font-size: 0.9375rem;
     }
-    .dashboard-hero-controls {
-      grid-template-columns: 15rem minmax(0, 22rem);
-      align-items: center;
+    .hero-bubble {
+      padding: 0.875rem 1.5rem;
     }
-    .dashboard-hero-lesson {
-      grid-column: 1 / -1;
+    .hero-bubble-word {
+      font-size: 2rem;
+    }
+    .hero-bubble-word[data-long="true"] {
+      font-size: 1.5rem;
+    }
+    .hero-bubble-ask {
+      font-size: 0.875rem;
+    }
+    .dashboard-hero-controls {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 1.25rem;
     }
     .hero-ruler > span {
       margin-inline-end: 4px;
@@ -1552,43 +1959,51 @@
     }
   }
   @media (min-width: 1024px) {
+    .hero-ground {
+      border-bottom-right-radius: 0;
+      transform: skewY(-2deg);
+    }
     .dashboard-hero-main {
-      column-gap: 3rem;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
     }
-    .dashboard-hero-controls {
+    .book-tower {
+      margin-inline-start: -3rem;
+    }
+    /* Room enough for the question to sit right beside the reader. */
+    .dashboard-hero-copy {
+      display: grid;
+      align-self: stretch;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto 1fr;
+    }
+    .dashboard-hero-queue,
+    .dashboard-hero-description {
       grid-column: 1;
+      align-self: start;
     }
-    .today-deck {
+    .hero-bubble {
+      grid-row: 1 / -1;
       grid-column: 2;
-      grid-row: 1 / span 2;
-      width: 16rem;
-      height: 20rem;
-      margin-inline: 2rem 4rem;
-    }
-    .today-deck-word {
-      font-size: 2.75rem;
-    }
-    .today-deck-word[data-size="md"] {
-      font-size: 2rem;
-    }
-    .today-deck-word[data-size="sm"] {
-      font-size: 1.5rem;
-    }
-    .dashboard-hero-progress {
-      margin-top: 2.25rem;
+      align-self: end;
+      margin: 0 0 7rem;
+      margin-inline-end: 3.5rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .gold-leaves > span,
+    .tower-drop,
+    .tower-float,
+    .hero-chevrons > svg,
     .today-deck > span,
     .hero-ruler > span[data-filled="true"] {
       animation: none;
     }
+    .tower-seat,
+    .hero-bubble,
+    .hero-shelf-fill,
     .today-deck > span,
     .dashboard-hero-direction-thumb,
     .dashboard-hero-direction > button,
-    .dashboard-today-hero .dashboard-hero-cta,
-    .dashboard-hero-cta > svg {
+    .dashboard-hero-cta {
       transition: none;
     }
   }

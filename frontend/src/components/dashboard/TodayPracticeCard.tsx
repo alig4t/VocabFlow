@@ -35,7 +35,7 @@ function PracticeSection({
 export function TodayPracticeSkeleton() {
   return (
     <PracticeSection loading>
-      <Skeleton className="h-24 rounded-3xl" />
+      <Skeleton className="h-28 rounded-[2rem]" />
     </PracticeSection>
   );
 }
@@ -103,7 +103,7 @@ export function TodayPracticeCard({
       <PracticeSection>
         <div
           aria-disabled="true"
-          className="flex flex-col gap-3 rounded-3xl border-2 border-dashed border-border px-5 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-6"
+          className="flex flex-col gap-2.5 rounded-[2rem] border-2 border-dashed border-foreground/20 px-5 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-6"
         >
           <p className="flex items-center gap-2.5 text-sm font-bold text-foreground">
             <Lock
@@ -164,7 +164,7 @@ export function TodayPracticeCard({
             <div
               key={path}
               className={cn(
-                "surface flex flex-col gap-5 rounded-3xl p-5 sm:p-6",
+                "surface flex flex-col gap-5 rounded-[2rem] p-5 sm:p-6",
                 choices.length === 1 &&
                   "sm:flex-row sm:items-center sm:justify-between",
               )}
@@ -200,6 +200,7 @@ export function TodayPracticeCard({
 
               <Button
                 size="lg"
+                variant="ink"
                 disabled={isFetching}
                 className={cn(
                   "mt-auto w-full shrink-0 gap-2 text-base font-bold",

@@ -176,4 +176,4 @@ strings, **no foreign keys** (cascade by hand), plus a `meta` table and reminder
 
 Logo colors are navy `#18243C` + gold `#E4A824`, expressed as HSL tokens (gold `--primary`) in all three themes. Semantic
 greens (KNOWN) and destructive reds stay as they are; the admin sidebar accent is slate. Navy surfaces (sidebar, landing
-hero, auth panel) use the `--ink*` tokens; the dashboard hero is gold (`.gold-field` + `.on-gold`); English headwords and book titles use `font-latin` (Gabarito, bundled).
+hero, auth panel) use the `--ink*` tokens; the dashboard hero is gold (`.gold-field` + `.on-gold`), with `BookTower` (a pile of books that grows with the day); English headwords and book titles use `font-latin` (Gabarito, bundled).

@@ -25,12 +25,10 @@ import { DashboardSubscriptionBadge } from "../../components/subscription/Dashbo
 function DashboardSkeleton() {
   return (
     <div className="space-y-10">
-      <div className="surface grid grid-cols-2 gap-6 rounded-3xl p-5 lg:grid-cols-4">
-        {[...Array(4)].map((_, i) => (
-          <div key={i} className="space-y-2">
-            <Skeleton className="h-4 w-16" />
-            <Skeleton className="h-9 w-20" />
-          </div>
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4 lg:grid-cols-6">
+        <Skeleton className="col-span-3 h-48 rounded-[2rem]" />
+        {[...Array(3)].map((_, i) => (
+          <Skeleton key={i} className="h-32 rounded-[1.75rem] lg:h-48" />
         ))}
       </div>
       <TodayPracticeSkeleton />
@@ -54,18 +52,17 @@ export function DashboardPage() {
       <DashboardSubscriptionBadge />
       {/*
         ① امروز چه کار کنم؟ — the single primary action on the page. A
-        full-bleed ink field merged with the navbar (Layout renders the bar
+        full-bleed gold field merged with the navbar (Layout renders the bar
         inside <main> directly above it) and, on desktop, with the sidebar.
         Renders in every state (loading, no plans, done).
       */}
       <StudyTodayHero />
 
       {/*
-        Sections are ordered as questions: how am I doing overall → what have I
-        banked, what's coming → what am I reading → where am I stuck → history.
-        The first strip straddles the hero's lower edge.
+        Sections are ordered as questions: how am I doing overall → what am I
+        reading → what have I banked, what's coming → where am I stuck → history.
       */}
-      <div className="relative z-[1] mx-auto -mt-[5.5rem] max-w-6xl space-y-10 sm:space-y-14">
+      <div className="relative z-[1] mx-auto mt-7 max-w-6xl space-y-10 sm:mt-14 sm:space-y-14">
         {isLoading || study.isLoading ? (
           <DashboardSkeleton />
         ) : isError || !data ? (
@@ -82,28 +79,11 @@ export function DashboardPage() {
             {/* ② وضعیتم چطور است؟ — then practice, which unlocks once today's
                 session is finished */}
             <div className="space-y-5">
-              <GlobalStats stats={data.stats} />
+              <GlobalStats stats={data.stats} days={data.heatmap} />
               <TodayPracticeCard study={study} />
             </div>
 
-            {/* ③ چه به یاد دارم و چه در راه است؟ */}
-            <div className="grid gap-5 xl:grid-cols-3">
-              <div className="xl:col-span-2">
-                <MemoryOverview
-                  memory={data.memory}
-                  growth={data.growth}
-                  words={data.hardWords.map((w) => w.eng)}
-                />
-              </div>
-              <Reveal className="h-full">
-                <section className="surface flex h-full flex-col gap-5 rounded-3xl p-5 sm:p-7">
-                  <SectionHeading>مرورهای پیش رو</SectionHeading>
-                  <UpcomingReviews days={data.upcoming} />
-                </section>
-              </Reveal>
-            </div>
-
-            {/* ④ چه می‌خوانم؟ — with the per-book review queue as its lead-in */}
+            {/* ③ چه می‌خوانم؟ — with the per-book review queue as its lead-in */}
             <Reveal>
               <section className="space-y-5">
                 <SectionHeading
@@ -127,7 +107,7 @@ export function DashboardPage() {
                 <ContinueLearning queue={data.queue} />
 
                 {data.watchlist.length === 0 ? (
-                  <div className="surface flex flex-col items-center gap-4 rounded-3xl px-6 py-14 text-center">
+                  <div className="surface flex flex-col items-center gap-4 rounded-[2rem] px-6 py-14 text-center">
                     <Library
                       className="h-10 w-10 text-accent-foreground"
                       aria-hidden="true"
@@ -149,14 +129,36 @@ export function DashboardPage() {
                     </Button>
                   </div>
                 ) : (
-                  <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                    {data.watchlist.map((book) => (
-                      <WatchlistBookCard key={book.id} book={book} />
+                  <ul
+                    className="book-rail"
+                    data-single={data.watchlist.length === 1}
+                  >
+                    {data.watchlist.map((book, i) => (
+                      <li key={book.id}>
+                        <WatchlistBookCard book={book} index={i} />
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 )}
               </section>
             </Reveal>
+
+            {/* ④ چه به یاد دارم و چه در راه است؟ */}
+            <div className="grid gap-5 xl:grid-cols-3">
+              <div className="xl:col-span-2">
+                <MemoryOverview
+                  memory={data.memory}
+                  growth={data.growth}
+                  words={data.hardWords.map((w) => w.eng)}
+                />
+              </div>
+              <Reveal className="h-full">
+                <section className="surface flex h-full flex-col gap-5 rounded-[2rem] p-5 sm:p-7">
+                  <SectionHeading>مرورهای پیش رو</SectionHeading>
+                  <UpcomingReviews days={data.upcoming} />
+                </section>
+              </Reveal>
+            </div>
 
             {/* ⑤ کجا گیر کرده‌ام؟ */}
             <Reveal>
@@ -173,11 +175,11 @@ export function DashboardPage() {
               <section className="space-y-5">
                 <SectionHeading>فعالیت مطالعه</SectionHeading>
                 <div className="grid items-start gap-5 lg:grid-cols-3">
-                  <div className="surface rounded-3xl p-4 sm:p-7 lg:col-span-2">
+                  <div className="surface rounded-[2rem] p-4 sm:p-7 lg:col-span-2">
                     <ActivityHeatmap days={data.heatmap} />
                   </div>
 
-                  <div className="surface space-y-5 rounded-3xl p-5 sm:p-7">
+                  <div className="surface space-y-5 rounded-[2rem] p-5 sm:p-7">
                     <h3 className="text-base font-bold text-foreground">
                       مقایسه کتاب‌ها
                     </h3>

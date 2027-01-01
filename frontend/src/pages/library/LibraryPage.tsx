@@ -16,6 +16,9 @@ import {
 } from "@/lib/bookMeta";
 import type { DiscoveryBook } from "@/types";
 
+/** One stage colour per track, so a category reads as a shelf of its own. */
+const CATEGORY_STAGE = ["bg-tint-azure", "bg-tint-mint", "bg-tint-coral"];
+
 export function LibraryPage() {
   const { data: books, isLoading, isError } = useDiscoveryBooks();
   const [dialogBook, setDialogBook] = useState<DiscoveryBook | null>(null);
@@ -79,7 +82,7 @@ export function LibraryPage() {
     <div dir="rtl" className="font-persian mx-auto max-w-6xl space-y-8">
       <header>
         <h1 className="text-3xl font-black text-foreground sm:text-4xl">
-          کاوش کتاب‌ها
+          <span className="marker">کاوش کتاب‌ها</span>
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
           کتاب‌ها را بر اساس دسته‌بندی کاوش کن و جلد دلخواهت را به برنامه‌ی
@@ -157,7 +160,7 @@ export function LibraryPage() {
               </div>
             </section>
           )}
-          {CATEGORY_ORDER.map((cat) => {
+          {CATEGORY_ORDER.map((cat, section) => {
             const items = grouped.get(cat);
             if (!items || items.length === 0) return null;
             const info = CATEGORY_META[cat];
@@ -172,6 +175,7 @@ export function LibraryPage() {
                       key={book.id}
                       book={book}
                       onStartPlan={handleStartPlan}
+                      stage={CATEGORY_STAGE[section % CATEGORY_STAGE.length]}
                     />
                   ))}
                 </div>

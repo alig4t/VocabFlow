@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { NavLink, useLocation } from "react-router-dom";
 import {
@@ -107,6 +108,27 @@ function MoreLink({
   );
 }
 
+function DockTab({
+  to,
+  icon: Icon,
+  label,
+  end = false,
+}: {
+  to: string;
+  icon: LucideIcon;
+  label: string;
+  end?: boolean;
+}) {
+  const { pathname } = useLocation();
+  const active = pathname === to || (!end && pathname.startsWith(`${to}/`));
+  return (
+    <NavLink to={to} end={end} className="nav-dock-tab" data-active={active}>
+      <Icon className="h-[1.375rem] w-[1.375rem]" strokeWidth={2.1} />
+      {label}
+    </NavLink>
+  );
+}
+
 export function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const { user } = useAuthStore();
@@ -134,104 +156,47 @@ export function BottomNav() {
     (p) => pathname === p || pathname.startsWith(p + "/"),
   );
 
-  const tabClass = (active: boolean) =>
-    cn(
-      "group flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-bold transition-colors",
-      active
-        ? "text-foreground"
-        : "text-muted-foreground group-active:text-foreground",
-    );
-
-  // قرص رنگی پشت آیکون تب فعال
-  const iconWrap = (active: boolean, icon: React.ReactNode) => (
-    <span
-      className={cn(
-        "flex h-8 w-12 items-center justify-center rounded-full transition-colors",
-        active && "bg-primary text-primary-foreground",
-      )}
-    >
-      {icon}
-    </span>
-  );
-
   return (
     <>
       <nav
         dir="rtl"
-        className="font-persian fixed inset-x-0 bottom-0 z-20 grid h-[calc(4rem+var(--safe-bottom))] grid-cols-5 overflow-visible lg:hidden"
-        style={{ paddingBottom: "var(--safe-bottom)" }}
+        className="nav-dock font-persian"
         aria-label="ناوبری اصلی موبایل"
       >
-        {/* سطح نوار با فرورفتگی منحنی برای دکمه مطالعه (index.css → .nav-cradle) */}
-        <span aria-hidden className="nav-cradle" />
+        <div className="nav-dock-bar">
+          <DockTab to="/dashboard" end icon={Home} label="خانه" />
+          <DockTab to="/statistics" end icon={BarChart3} label="آمار" />
 
-        <NavLink
-          to="/dashboard"
-          end
-          className={({ isActive }) => tabClass(isActive)}
-        >
-          {({ isActive }) => (
-            <>
-              {iconWrap(isActive, <Home className="h-5 w-5" />)}
-              خانه
-            </>
-          )}
-        </NavLink>
+          {/* مطالعه امروز: برگه‌ی طلاییِ کج که از نوار بیرون زده */}
+          <NavLink
+            to="/study"
+            end
+            className="nav-dock-tab"
+            data-active={pathname === "/study"}
+            aria-label="مطالعه امروز"
+          >
+            <span className="nav-dock-study">
+              <GraduationCap className="h-7 w-7" strokeWidth={2.2} />
+            </span>
+            {/* جای خالی هم‌قد آیکون تا برچسب هم‌خط بقیه تب‌ها بنشیند */}
+            <span aria-hidden className="h-[1.375rem]" />
+            مطالعه
+          </NavLink>
 
-        <NavLink
-          to="/statistics"
-          end
-          className={({ isActive }) => tabClass(isActive)}
-        >
-          {({ isActive }) => (
-            <>
-              {iconWrap(isActive, <BarChart3 className="h-5 w-5" />)}
-              آمار
-            </>
-          )}
-        </NavLink>
+          <DockTab to="/library" icon={Compass} label="کتابخانه" />
 
-        {/* دکمه شناور مطالعه امروز، نشسته در فرورفتگی نوار */}
-        <NavLink
-          to="/study"
-          end
-          className={({ isActive }) => cn(tabClass(isActive), "relative")}
-          aria-label="مطالعه امروز"
-        >
-          {({ isActive }) => (
-            <>
-              <span
-                data-active={isActive}
-                className="place-cap absolute left-1/2 top-0 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-primary-foreground transition-[transform,box-shadow] duration-200 active:scale-95"
-              >
-                <GraduationCap className="h-6 w-6" strokeWidth={2.2} />
-              </span>
-              {/* جای خالی هم‌قد آیکون تا برچسب هم‌خط بقیه تب‌ها بنشیند */}
-              <span aria-hidden className="h-8" />
-              مطالعه
-            </>
-          )}
-        </NavLink>
-
-        <NavLink to="/library" className={({ isActive }) => tabClass(isActive)}>
-          {({ isActive }) => (
-            <>
-              {iconWrap(isActive, <Compass className="h-5 w-5" />)}
-              کتابخانه
-            </>
-          )}
-        </NavLink>
-
-        <button
-          type="button"
-          onClick={() => setMoreOpen(true)}
-          className={tabClass(moreActive)}
-          aria-label="صفحات بیشتر"
-          aria-expanded={moreOpen}
-        >
-          {iconWrap(moreActive, <Menu className="h-5 w-5" />)}
-          بیشتر
-        </button>
+          <button
+            type="button"
+            onClick={() => setMoreOpen(true)}
+            className="nav-dock-tab"
+            data-active={moreActive}
+            aria-label="صفحات بیشتر"
+            aria-expanded={moreOpen}
+          >
+            <Menu className="h-[1.375rem] w-[1.375rem]" strokeWidth={2.1} />
+            بیشتر
+          </button>
+        </div>
       </nav>
 
       {/* شیت «بیشتر» — از پریمیتیو‌های Dialog به صورت bottom-sheet */}

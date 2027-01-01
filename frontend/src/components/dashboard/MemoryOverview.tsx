@@ -81,7 +81,8 @@ function GrowthSparkline({ points }: { points: GrowthPoint[] }) {
     >
       <path
         d={`${path} L100,32 L0,32 Z`}
-        fill="hsl(var(--brand-mint) / 0.12)"
+        fill="hsl(var(--brand-mint))"
+        fillOpacity={0.12}
       />
       <path
         d={path}
@@ -118,7 +119,7 @@ export function MemoryOverview({
 
   return (
     <Reveal className="h-full">
-      <section className="surface h-full rounded-3xl p-5 sm:p-7">
+      <section className="ink-panel on-ink h-full rounded-[2rem] p-5 sm:p-7">
         <SectionHeading
           action={
             total > 0 && (
@@ -163,7 +164,7 @@ export function MemoryOverview({
                 word's life — fresh, learning, stable.
               */}
               <div
-                className="flex h-4 w-full overflow-hidden rounded-full"
+                className="flex h-5 w-full gap-1 overflow-hidden"
                 role="img"
                 aria-label={`تازه ${memory.fresh}، در حال یادگیری ${memory.learning}، پایدار ${memory.stable}`}
               >
@@ -173,8 +174,8 @@ export function MemoryOverview({
                   return (
                     <span
                       key={b.key}
-                      className={cn("h-full", b.bar)}
-                      style={{ width: `${(value / total) * 100}%` }}
+                      className={cn("h-full rounded-full", b.bar)}
+                      style={{ flex: `${value} 1 0%`, minWidth: "0.625rem" }}
                       title={`${b.label}: ${value}`}
                     />
                   );

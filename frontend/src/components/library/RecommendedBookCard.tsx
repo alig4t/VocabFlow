@@ -4,7 +4,7 @@ import { Card } from "../ui/card";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
 import { faNum } from "../../lib/format";
-import { getBookMeta, LEVEL_CLASS } from "../../lib/bookMeta";
+import { getBookMeta } from "../../lib/bookMeta";
 import type { DiscoveryBook } from "../../types";
 
 interface RecommendedBookCardProps {
@@ -27,7 +27,7 @@ export function RecommendedBookCard({
   const meta = getBookMeta(book.title);
 
   return (
-    <Card className="group flex flex-col gap-5 rounded-3xl border-transparent bg-accent p-5 shadow-none sm:p-6">
+    <Card className="group flex flex-col gap-5 h-full rounded-[2rem] border-transparent bg-tint-gold p-5 shadow-none sm:p-6">
       <header className="flex items-start gap-5">
         {book.coverImage ? (
           <img
@@ -51,13 +51,9 @@ export function RecommendedBookCard({
           >
             {book.title}
           </h3>
-          <p className="text-sm text-accent-foreground">
-            {faNum(book.totalWords)} واژه
-          </p>
+          <p className="text-sm opacity-80">{faNum(book.totalWords)} واژه</p>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={`inline-block whitespace-nowrap rounded-lg px-2 py-0.5 text-[11px] font-bold ${LEVEL_CLASS[meta.level]}`}
-            >
+            <span className="inline-block whitespace-nowrap rounded-full bg-card px-2.5 py-1 text-[11px] font-bold text-foreground">
               {meta.level}
             </span>
             {book.inWatchlist && (
@@ -74,8 +70,7 @@ export function RecommendedBookCard({
 
       <footer className="mt-auto flex items-center gap-2 pt-1">
         <Button
-          variant={book.inWatchlist ? "outline" : "default"}
-          size="sm"
+          variant={book.inWatchlist ? "outline" : "ink"}
           className="flex-1 gap-1.5"
           onClick={() => onStartPlan(book)}
         >
@@ -83,7 +78,6 @@ export function RecommendedBookCard({
           {book.inWatchlist ? "مدیریت برنامه" : "شروع یادگیری"}
         </Button>
         <Button
-          size="sm"
           variant="ghost"
           className="gap-1.5 hover:bg-card"
           onClick={() => navigate(`/library/${book.id}`)}

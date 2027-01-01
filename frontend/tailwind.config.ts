@@ -74,6 +74,19 @@ const config: Config = {
         /* Accents beside the gold — see the token comment in index.css. */
         azure: 'hsl(var(--brand-azure))',
         mint: 'hsl(var(--brand-mint))',
+        coral: 'hsl(var(--brand-coral))',
+        /* The solid action on light surfaces: ink, or gold in the dark theme. */
+        action: {
+          DEFAULT: 'hsl(var(--action) / <alpha-value>)',
+          foreground: 'hsl(var(--action-foreground) / <alpha-value>)',
+        },
+        /* Coloured stages behind covers, numbers and word cards. */
+        tint: {
+          gold: 'hsl(var(--tint-gold))',
+          azure: 'hsl(var(--tint-azure))',
+          mint: 'hsl(var(--tint-mint))',
+          coral: 'hsl(var(--tint-coral))',
+        },
         brain: {
           DEFAULT: 'hsl(var(--brand-brain))',
           line: 'hsl(var(--brand-brain-line))',

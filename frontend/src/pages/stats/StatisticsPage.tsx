@@ -156,9 +156,8 @@ export function StatisticsPage() {
     >
       <header className="ui-enter flex flex-col gap-3 pr-1.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground">
-            <BarChart3 className="h-6 w-6 text-primary" aria-hidden="true" />
-            آمار یادگیری
+          <h1 className="text-3xl font-black text-foreground sm:text-4xl">
+            <span className="marker">آمار یادگیری</span>
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             مسیری که تا اینجا آمده‌ای — بر پایه‌ی همه‌ی پاسخ‌های ثبت‌شده
@@ -240,7 +239,7 @@ function StatsContent({
       <Reveal>
         <section
           aria-label="خلاصه آمار"
-          className="statistics-headline surface grid grid-cols-2 gap-1 rounded-3xl p-2 sm:grid-cols-3 sm:p-3"
+          className="statistics-headline grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"
         >
           <StatTile
             icon={Flame}
@@ -274,7 +273,7 @@ function StatsContent({
       <Reveal>
         <section
           aria-label="کارنامه مطالعه"
-          className="surface grid grid-cols-2 gap-1 rounded-3xl p-2 sm:p-3 lg:grid-cols-4"
+          className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4"
         >
           <StatTile
             icon={Repeat2}

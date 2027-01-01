@@ -1,16 +1,16 @@
-import type { CSSProperties } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Link, useNavigate } from "react-router-dom";
+import { Check, ChevronLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { StudyDirectionSwitch } from "./StudyDirectionSwitch";
-import { TodayDeck } from "./TodayDeck";
+import { BookTower } from "./BookTower";
 import { useStudyToday } from "@/hooks/useStudy";
 import { useSettings, useUpdateSettings } from "@/hooks/useSettings";
 import { useAuthStore } from "@/store/authStore";
 import { faNum, faPercent } from "@/lib/format";
 import { isNative } from "@/lib/platform";
+import { cn } from "@/lib/utils";
+import type { ReviewMode, Word } from "@/types";
 
 /** The study day turns over at 06:00, so "today" before that is still yesterday. */
 const DAY_START_MS = 6 * 60 * 60 * 1000;
@@ -20,14 +20,8 @@ const todayFormatter = new Intl.DateTimeFormat("fa-IR", {
   month: "long",
 });
 
-/** Beyond this the ticks blur together, so each one stands for several words. */
-const MAX_TICKS = 60;
-
-/** Angles of the leaves fanned out behind the deck. */
-const LEAVES = [-30, -6, 18, 42, 66];
-
-/** One tick per word of today's queue; filled ticks are already answered. */
-function ProgressRuler({
+/** The shelf the books stand on: today's queue, filled as it is answered. */
+function ProgressShelf({
   reviewed,
   planned,
 }: {
@@ -35,75 +29,108 @@ function ProgressRuler({
   planned: number;
 }) {
   const progress = Math.min(100, Math.max(0, (reviewed / planned) * 100));
-  const ticks = Math.min(planned, MAX_TICKS);
-  // Never draw a finished ruler for an unfinished day, or an empty one after
-  // the first answer.
+  // Never draw a finished bar for an unfinished day, or an empty one after the
+  // first answer.
   const filled =
     reviewed >= planned
-      ? ticks
-      : Math.min(
-          ticks - 1,
-          Math.max(reviewed > 0 ? 1 : 0, Math.round((progress / 100) * ticks)),
-        );
+      ? 100
+      : Math.min(94, Math.max(reviewed > 0 ? 9 : 0, progress));
+  const caption = (
+    <>
+      <span>
+        <strong>{faNum(reviewed)}</strong> از {faNum(planned)} واژه‌ی امروز
+      </span>
+      <strong>{faPercent(progress)}</strong>
+    </>
+  );
 
   return (
-    <div className="dashboard-hero-progress">
-      <div className="dashboard-hero-progress-caption" aria-hidden="true">
-        <span>
-          <strong>{faNum(reviewed)}</strong> از {faNum(planned)} واژه‌ی امروز
-        </span>
-        <strong>{faPercent(progress)}</strong>
-      </div>
-      <div
-        className="hero-ruler"
-        role="progressbar"
-        aria-label="پیشرفت مطالعه امروز"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(progress)}
-        aria-valuetext={`${faNum(reviewed)} از ${faNum(planned)} واژه مرور شده`}
+    <div
+      className="hero-shelf"
+      role="progressbar"
+      aria-label="پیشرفت مطالعه امروز"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(progress)}
+      aria-valuetext={`${faNum(reviewed)} از ${faNum(planned)} واژه مرور شده`}
+    >
+      <span className="hero-shelf-row" aria-hidden="true">
+        {caption}
+      </span>
+      {/* The same words in reverse colours, uncovered as the day goes on. */}
+      <span
+        className="hero-shelf-row hero-shelf-fill"
+        style={{ clipPath: `inset(0 0 0 ${100 - filled}% round 0.75rem)` }}
+        aria-hidden="true"
       >
-        {Array.from({ length: ticks }, (_, i) => (
-          <span
-            key={i}
-            data-filled={i < filled}
-            data-next={i === filled}
-            style={
-              i < filled
-                ? { animationDelay: `${240 + Math.min(i, 40) * 14}ms` }
-                : undefined
-            }
-          />
-        ))}
-      </div>
+        {caption}
+      </span>
     </div>
+  );
+}
+
+/** First sense only — a bubble has room for one meaning, not the whole entry. */
+function firstSense(text: string): string {
+  return text.split(/[،,؛;]/)[0].trim() || text;
+}
+
+/** The reader asks a real word from today's queue; the answer waits in /study. */
+function WordBubble({
+  word,
+  direction,
+}: {
+  word: Word;
+  direction: ReviewMode;
+}) {
+  const fromEnglish = direction === "EN_TO_FA";
+  const text = fromEnglish ? word.eng : firstSense(word.per);
+  return (
+    <Link
+      to="/study"
+      className="hero-bubble"
+      aria-label={`شروع مطالعه؛ یکی از واژه‌های امروز: ${text}`}
+    >
+      <span
+        dir={fromEnglish ? "ltr" : "rtl"}
+        data-long={text.length > 13}
+        className={cn(
+          "hero-bubble-word",
+          fromEnglish ? "font-latin" : "font-display",
+        )}
+      >
+        {text}
+      </span>
+      <span className="hero-bubble-ask">
+        {fromEnglish ? "معنی‌اش یادت هست؟" : "به انگلیسی چه می‌شود؟"}
+      </span>
+    </Link>
   );
 }
 
 function HeroSkeleton() {
   return (
-    <div
-      className="dashboard-hero-main"
-      aria-label="در حال بارگذاری مطالعه امروز"
-      aria-busy="true"
-    >
-      <div className="dashboard-hero-copy">
-        <Skeleton className="dashboard-hero-skeleton h-24 w-32 rounded-2xl sm:h-36 sm:w-56" />
-        <Skeleton className="dashboard-hero-skeleton mt-4 h-6 w-36 sm:w-64" />
+    <div aria-label="در حال بارگذاری مطالعه امروز" aria-busy="true">
+      <div className="dashboard-hero-main">
+        <div className="dashboard-hero-copy pb-6">
+          <Skeleton className="dashboard-hero-skeleton h-24 w-28 rounded-3xl" />
+          <Skeleton className="dashboard-hero-skeleton mt-4 h-6 w-32 rounded-full" />
+          <Skeleton className="dashboard-hero-skeleton mt-4 h-16 w-40 max-w-full rounded-3xl" />
+        </div>
+        <BookTower progress={0} />
       </div>
-      <Skeleton className="dashboard-hero-skeleton mx-3 h-48 w-36 rounded-3xl sm:mx-8 sm:h-64 sm:w-52" />
+      <Skeleton className="dashboard-hero-skeleton h-12 w-full rounded-2xl" />
       <div className="dashboard-hero-controls">
-        <Skeleton className="dashboard-hero-skeleton h-14 w-full rounded-2xl" />
-        <Skeleton className="dashboard-hero-skeleton h-12 w-full rounded-2xl" />
+        <Skeleton className="dashboard-hero-skeleton h-[4.5rem] w-full rounded-3xl" />
+        <Skeleton className="dashboard-hero-skeleton h-12 w-full rounded-full" />
       </div>
     </div>
   );
 }
 
 /**
- * «امروز چه کار کنم؟» — the gold field running behind the merged navbar and the
- * transparent native status bar, with today's count on one side and the deck
- * it refers to on the other.
+ * «امروز چه کار کنم؟» — a gold field cut on a slant, running behind the merged
+ * navbar and the transparent native status bar. Today's count on one side; on
+ * the other a reader on a pile of books that grows with the day's progress.
  */
 export function StudyTodayHero() {
   const navigate = useNavigate();
@@ -128,27 +155,16 @@ export function StudyTodayHero() {
         ? "فقط مرورها باقی مانده‌اند"
         : null;
   const today = todayFormatter.format(new Date(Date.now() - DAY_START_MS));
+  const word = data?.due[0] ?? data?.new[0];
   const direction = meta?.direction ?? settings?.studyDirection ?? "EN_TO_FA";
 
   return (
     <section
       dir="rtl"
-      className="dashboard-today-hero page-bleed-under-nav on-gold gold-field"
+      className="dashboard-today-hero page-bleed-under-nav on-gold"
       aria-label="مطالعه امروز"
     >
-      <div className="gold-leaves" aria-hidden="true">
-        {LEAVES.map((angle, i) => (
-          <span
-            key={angle}
-            style={
-              {
-                "--leaf": `${angle}deg`,
-                animationDelay: `${i * 70}ms`,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </div>
+      <div className="hero-ground gold-field" aria-hidden="true" />
       <div className="dashboard-hero-inner">
         <p className="dashboard-hero-eyebrow">
           {/* The offline app has one unnamed local user. */}
@@ -158,77 +174,93 @@ export function StudyTodayHero() {
         {isLoading ? (
           <HeroSkeleton />
         ) : (
-          <div className="dashboard-hero-main">
-            <div className="dashboard-hero-copy">
-              <h2 className="dashboard-hero-heading ui-enter">
-                {failed ? (
-                  <>
-                    برنامه امروز
-                    <span>بارگذاری نشد.</span>
-                  </>
-                ) : !hasPlans ? (
-                  <>
-                    یک کتاب انتخاب کن
-                    <span>و مطالعه را شروع کن.</span>
-                  </>
-                ) : done ? (
-                  reviewed > 0 ? (
+          <>
+            <div className="dashboard-hero-main">
+              <div className="dashboard-hero-copy">
+                <h2 className="dashboard-hero-heading ui-enter">
+                  {failed ? (
                     <>
-                      مطالعه‌ی امروز تمام شد.
-                      <span>تبریک میگم!</span>
+                      برنامه امروز
+                      <span>بارگذاری نشد.</span>
                     </>
+                  ) : !hasPlans ? (
+                    <>
+                      یک کتاب انتخاب کن
+                      <span>و مطالعه را شروع کن.</span>
+                    </>
+                  ) : done ? (
+                    reviewed > 0 ? (
+                      <>
+                        مطالعه‌ی امروز تمام شد.
+                        <span>تبریک میگم!</span>
+                      </>
+                    ) : (
+                      <>
+                        امروز، خیالت راحت.
+                        <span>برای امروز کاری نمانده.</span>
+                      </>
+                    )
                   ) : (
                     <>
-                      امروز، خیالت راحت.
-                      <span>برای امروز کاری نمانده.</span>
+                      <span
+                        className="dashboard-hero-workload"
+                        data-digits={String(remaining).length}
+                      >
+                        <AnimatedNumber value={remaining} />
+                      </span>{" "}
+                      <span className="dashboard-hero-workload-unit">
+                        واژه برای امروز
+                      </span>
                     </>
-                  )
-                ) : (
-                  <>
-                    <span
-                      className="dashboard-hero-workload"
-                      data-digits={String(remaining).length}
-                    >
-                      <AnimatedNumber value={remaining} />
-                    </span>{" "}
-                    <span className="dashboard-hero-workload-unit">
-                      واژه برای امروز
-                    </span>
-                  </>
+                  )}
+                </h2>
+                {hasPlans && !done && !failed && (
+                  <dl className="dashboard-hero-queue">
+                    <div>
+                      <dt>مرور</dt>
+                      <dd>{faNum(meta?.dueCount ?? 0)}</dd>
+                    </div>
+                    <div>
+                      <dt>جدید</dt>
+                      <dd>{faNum(meta?.newCount ?? 0)}</dd>
+                    </div>
+                  </dl>
                 )}
-              </h2>
-              {hasPlans && !done && !failed && (
-                <dl className="dashboard-hero-queue">
-                  <div>
-                    <dt>مرور</dt>
-                    <dd>{faNum(meta?.dueCount ?? 0)}</dd>
-                  </div>
-                  <div>
-                    <dt>واژه جدید</dt>
-                    <dd>{faNum(meta?.newCount ?? 0)}</dd>
-                  </div>
-                </dl>
-              )}
-              {(failed || !hasPlans) && (
-                <p className="dashboard-hero-description">
-                  {failed
-                    ? "دوباره تلاش کن تا برنامه‌ات را ببینی."
-                    : "از کتابخانه انتخاب کن؛ برنامه روزانه‌ات را ما می‌چینیم."}
-                </p>
-              )}
-            </div>
+                {(failed || !hasPlans) && (
+                  <p className="dashboard-hero-description">
+                    {failed
+                      ? "دوباره تلاش کن تا برنامه‌ات را ببینی."
+                      : "از کتابخانه انتخاب کن؛ برنامه روزانه‌ات را ما می‌چینیم."}
+                  </p>
+                )}
+                {word && !failed && (
+                  <WordBubble word={word} direction={direction} />
+                )}
+              </div>
 
-            {!failed && (
-              <TodayDeck
-                word={data?.due[0] ?? data?.new[0]}
-                direction={direction}
-                done={hasPlans && done}
+              <BookTower
+                progress={planned > 0 ? reviewed / planned : 0}
+                done={hasPlans && done && !failed}
                 celebrate={reviewed > 0}
               />
+            </div>
+
+            {failed || !hasPlans ? (
+              <div className="hero-shelf hero-shelf-plain" aria-hidden="true" />
+            ) : planned > 0 ? (
+              <ProgressShelf reviewed={reviewed} planned={planned} />
+            ) : (
+              <p className="hero-shelf">
+                <span className="hero-shelf-row !justify-start">
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  برای امروز واژه‌ای باقی نمانده.
+                </span>
+              </p>
             )}
 
             <div className="dashboard-hero-controls">
-              <Button
+              <button
+                type="button"
                 className="dashboard-hero-cta"
                 // The queue on screen still belongs to the previous direction.
                 disabled={switching}
@@ -244,17 +276,30 @@ export function StudyTodayHero() {
                       )
                 }
               >
-                {failed
-                  ? "تلاش دوباره"
-                  : !hasPlans
-                    ? "انتخاب اولین کتاب"
-                    : done
-                      ? "مشاهده پیشرفت"
-                      : reviewed > 0
-                        ? "ادامه مطالعه"
-                        : "شروع مطالعه"}
-                <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-              </Button>
+                <span className="min-w-0 flex-1">
+                  <span className="block">
+                    {failed
+                      ? "تلاش دوباره"
+                      : !hasPlans
+                        ? "انتخاب اولین کتاب"
+                        : done
+                          ? "مشاهده پیشرفت"
+                          : reviewed > 0
+                            ? "ادامه مطالعه"
+                            : "شروع مطالعه"}
+                  </span>
+                  {lessonLabel && hasPlans && !done && !failed && (
+                    <span className="dashboard-hero-lesson" title={lessonLabel}>
+                      {lessonLabel}
+                    </span>
+                  )}
+                </span>
+                <span className="hero-chevrons" aria-hidden="true">
+                  <ChevronLeft />
+                  <ChevronLeft />
+                  <ChevronLeft />
+                </span>
+              </button>
               {meta && hasPlans && !failed && (
                 <StudyDirectionSwitch
                   value={settings?.studyDirection ?? meta.direction}
@@ -264,28 +309,10 @@ export function StudyTodayHero() {
                   }
                 />
               )}
-              {lessonLabel && hasPlans && !done && (
-                <p className="dashboard-hero-lesson" title={lessonLabel}>
-                  {lessonLabel}
-                </p>
-              )}
             </div>
-          </div>
+          </>
         )}
-
-        {!isLoading &&
-          !failed &&
-          hasPlans &&
-          (planned > 0 ? (
-            <ProgressRuler reviewed={reviewed} planned={planned} />
-          ) : (
-            <p className="dashboard-hero-rest dashboard-hero-progress">
-              <Check className="h-4 w-4 text-primary" aria-hidden="true" />
-              برای امروز واژه‌ای باقی نمانده.
-            </p>
-          ))}
       </div>
-      <div className="dashboard-hero-lip" aria-hidden="true" />
     </section>
   );
 }
