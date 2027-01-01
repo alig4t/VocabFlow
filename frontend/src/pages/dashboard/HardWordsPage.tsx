@@ -103,7 +103,7 @@ export function HardWordsPage() {
                       with the Persian meaning underneath in the RTL layout. */}
                   <p
                     dir="ltr"
-                    className="truncate text-right text-base font-bold text-foreground"
+                    className="truncate text-right font-latin text-lg font-bold text-foreground"
                   >
                     {w.eng}
                   </p>

@@ -93,7 +93,7 @@ export function SpeakButton({
         "group relative inline-flex flex-shrink-0 items-center justify-center rounded-full border transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:opacity-40 disabled:pointer-events-none",
         box,
         playing
-          ? "border-primary/40 bg-primary/15 text-primary"
+          ? "border-primary/40 bg-accent text-accent-foreground"
           : "border-border/70 bg-background/60 text-muted-foreground hover:border-primary/40 hover:bg-primary/10 hover:text-primary",
         className,
       )}

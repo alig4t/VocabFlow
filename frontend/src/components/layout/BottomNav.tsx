@@ -138,8 +138,8 @@ export function BottomNav() {
     cn(
       "group flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-bold transition-colors",
       active
-        ? "text-primary"
-        : "text-muted-foreground/80 group-active:text-foreground",
+        ? "text-foreground"
+        : "text-muted-foreground group-active:text-foreground",
     );
 
   // قرص رنگی پشت آیکون تب فعال
@@ -147,7 +147,7 @@ export function BottomNav() {
     <span
       className={cn(
         "flex h-8 w-12 items-center justify-center rounded-full transition-colors",
-        active && "bg-primary/12",
+        active && "bg-primary text-primary-foreground",
       )}
     >
       {icon}

@@ -415,7 +415,7 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
     >
       {/* Practice banner — gold identity, and an explicit "SM-2 untouched" promise. */}
       <div className="flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
-        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
           {hardPractice ? (
             <Brain className="h-5 w-5" />
           ) : (
@@ -489,7 +489,7 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
                 "flex h-8 w-8 items-center justify-center rounded-full border transition-colors",
                 muted
                   ? "border-border bg-muted text-muted-foreground"
-                  : "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20",
+                  : "border-primary/30 bg-accent text-accent-foreground hover:bg-primary/20",
               )}
             >
               {muted ? (
@@ -504,7 +504,7 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
         {/* Progress */}
         <div className="space-y-1 border-t border-border/60 px-3 py-2">
           <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2 py-0.5 font-medium text-accent-foreground">
               <Sparkles className="h-3 w-3" />
               {hardPractice ? "واژه‌های سخت امروز" : "واژه‌های جدید امروز"}
             </span>

@@ -6,7 +6,7 @@ export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
   value?: number;
   /** Visual height of the track. */
   size?: "sm" | "md" | "lg";
-  /** Use the brand indigo→violet gradient for the fill (default true). */
+  /** Use the brand gold gradient for the fill (default true). */
   gradient?: boolean;
   /** Accessible label describing what the progress represents. */
   label?: string;

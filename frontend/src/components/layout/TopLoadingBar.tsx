@@ -36,7 +36,7 @@ export function TopLoadingBar() {
       className="pointer-events-none fixed inset-x-0 top-0 z-[200] h-[3px]"
     >
       <div
-        className="h-full bg-gradient-to-r from-amber-400 to-yellow-500 shadow-[0_0_10px_rgba(228,168,36,0.75)] transition-all duration-300 ease-out"
+        className="h-full bg-primary transition-all duration-300 ease-out"
         style={{ width: `${progress}%`, opacity: visible ? 1 : 0 }}
       />
     </div>

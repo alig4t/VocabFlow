@@ -126,7 +126,7 @@ export function SessionSummaryScreen({
       <div className="rounded-2xl border border-border bg-card px-6 py-6">
         {/* A session of only new-word reads has nothing to score — show a dash
             instead of a discouraging 0٪. */}
-        <div className="text-5xl font-extrabold tabular-nums text-primary">
+        <div className="font-display text-6xl font-black tabular-nums text-foreground">
           {answered > 0 ? `${successPercent}٪` : "—"}
         </div>
         <div className="mt-1 text-sm text-muted-foreground">
@@ -160,7 +160,7 @@ export function SessionSummaryScreen({
           label="سخت"
           value={stats.hardCount}
           unit="واژه"
-          tone="text-amber-500"
+          tone="text-accent-foreground"
         />
         <StatTile
           icon={<SkipForward className="h-5 w-5" />}

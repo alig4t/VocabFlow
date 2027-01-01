@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { faNum } from "../../lib/format";
+import { useInViewOnce } from "../../hooks/useInViewOnce";
 import { cn } from "../../lib/utils";
 import type { UpcomingDay } from "../../types";
 
@@ -7,26 +8,25 @@ interface UpcomingReviewsProps {
   days: UpcomingDay[];
 }
 
-/** امروز / فردا / پس‌فردا, then the Persian weekday name. */
-function dayLabel(iso: string, index: number): string {
-  if (index === 0) return "امروز";
-  if (index === 1) return "فردا";
+/** امروز / فردا, then the calendar's one-letter weekday with its full name. */
+function dayLabel(iso: string, index: number): { short: string; full: string } {
+  if (index === 0) return { short: "امروز", full: "امروز" };
+  if (index === 1) return { short: "فردا", full: "فردا" };
   const d = new Date(`${iso}T12:00:00`);
-  return new Intl.DateTimeFormat("fa-IR", { weekday: "short" }).format(d);
+  const name = (weekday: "narrow" | "long") =>
+    new Intl.DateTimeFormat("fa-IR", { weekday }).format(d);
+  return { short: name("narrow"), full: name("long") };
 }
 
 /**
  * Seven-day review forecast straight out of SM-2's `next_review_at`.
  * Day 0 folds in everything overdue — it is exactly what today's queue serves.
- *
- * Drawn as a timeline rather than a bar chart: the seven days are a sequence
- * you move along, and a row of connected nodes says that where seven vertical
- * bars only said "compare these". Node size tracks the load, so a heavy day is
- * still visible at a glance, and today is filled rather than outlined.
+ * Columns on one baseline, today in gold, so a heavy day shows at a glance.
  */
 export function UpcomingReviews({ days }: UpcomingReviewsProps) {
   const max = useMemo(() => Math.max(1, ...days.map((d) => d.count)), [days]);
   const total = useMemo(() => days.reduce((s, d) => s + d.count, 0), [days]);
+  const { ref, entered } = useInViewOnce<HTMLOListElement>();
 
   if (total === 0) {
     return (
@@ -37,73 +37,67 @@ export function UpcomingReviews({ days }: UpcomingReviewsProps) {
   }
 
   return (
-    <figure className="m-0 space-y-5">
-      <figcaption className="text-xs text-muted-foreground">
-        مجموع {faNum(total)} مرور در ۷ روز آینده
+    <figure className="m-0 flex flex-1 flex-col gap-5">
+      <figcaption className="text-sm leading-relaxed text-muted-foreground">
+        <span className="font-display text-3xl font-bold tabular-nums text-foreground">
+          {faNum(total)}
+        </span>{" "}
+        مرور در ۷ روز آینده
         {days[0].count > 0 && (
-          <span className="block pt-0.5 text-[11px]">
+          <span className="block text-xs">
             «امروز» مرورهای عقب‌افتاده را هم در خود دارد.
           </span>
         )}
       </figcaption>
 
-      {/* The connecting rail sits behind the nodes; RTL puts "امروز" at the right. */}
-      <div className="relative">
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-4 top-[2.35rem] h-px bg-border"
-        />
-
-        <ol className="relative flex justify-between gap-1">
-          {days.map((day, i) => {
-            const isToday = i === 0;
-            const load = day.count / max;
-            // 26px empty → 46px at the busiest day; enough spread to read,
-            // never so large that two neighbours collide on a narrow phone.
-            const size = day.count === 0 ? 26 : 26 + load * 20;
-            return (
-              <li
-                key={day.date}
-                className="flex min-w-0 flex-1 flex-col items-center gap-2"
-              >
-                <span className="text-[11px] font-bold tabular-nums text-foreground">
+      {/* RTL puts "امروز" at the right. */}
+      <ol ref={ref} className="flex min-h-[11rem] flex-1 items-stretch gap-2">
+        {days.map((day, i) => {
+          const isToday = i === 0;
+          const label = dayLabel(day.date, i);
+          return (
+            <li
+              key={day.date}
+              className="flex min-w-0 flex-1 flex-col items-center gap-2"
+              title={`${label.full}: ${faNum(day.count)} مرور`}
+            >
+              <span className="flex w-full flex-1 flex-col items-center justify-end gap-1.5">
+                <span className="text-xs font-bold tabular-nums text-foreground">
                   {day.count > 0 ? faNum(day.count) : "—"}
                 </span>
-
-                <span className="flex h-12 items-center justify-center">
-                  <span
-                    className={cn(
-                      "flex items-center justify-center rounded-full ring-4 ring-card transition-transform",
-                      day.count === 0
-                        ? "border border-dashed border-border bg-card"
-                        : isToday
-                          ? "bg-primary"
-                          : "bg-violet/25",
-                    )}
-                    style={{ width: size, height: size }}
-                    title={`${day.date} — ${day.count} مرور`}
-                  >
-                    {isToday && day.count > 0 && (
-                      <span className="h-2 w-2 rounded-full bg-primary-foreground" />
-                    )}
-                  </span>
-                </span>
-
                 <span
+                  data-entered={entered}
                   className={cn(
-                    "w-full truncate text-center text-[11px]",
-                    isToday
-                      ? "font-bold text-foreground"
-                      : "text-muted-foreground",
+                    "chart-review-fill max-w-[2.25rem] !rounded-lg",
+                    day.count === 0
+                      ? "bg-muted"
+                      : isToday
+                        ? "bg-primary"
+                        : "upcoming-day",
                   )}
-                >
-                  {dayLabel(day.date, i)}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+                  style={{
+                    height:
+                      day.count === 0
+                        ? "4px"
+                        : `${Math.max(8, (day.count / max) * 82)}%`,
+                  }}
+                />
+              </span>
+              <span
+                className={cn(
+                  "w-full text-center text-xs",
+                  isToday
+                    ? "font-bold text-foreground"
+                    : "text-muted-foreground",
+                )}
+              >
+                <span aria-hidden="true">{label.short}</span>
+                <span className="sr-only">{label.full}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
     </figure>
   );
 }

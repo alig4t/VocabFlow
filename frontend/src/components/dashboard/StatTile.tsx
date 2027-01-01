@@ -13,23 +13,20 @@ export interface StatTileProps {
    */
   empty?: boolean;
   emptyLabel?: string;
-  /** Accent color token for the icon, e.g. 'primary' | 'success'. */
-  accent?: "primary" | "mint" | "warning" | "violet";
+  /** Accent color token for the icon. */
+  accent?: "primary" | "mint" | "warning" | "azure";
 }
 
 const accentMap: Record<NonNullable<StatTileProps["accent"]>, string> = {
-  primary: "text-accent-foreground bg-accent",
-  mint: "text-mint bg-mint/10",
-  warning: "text-warning bg-warning/15",
-  violet: "text-violet bg-violet/10",
+  primary: "text-accent-foreground",
+  mint: "text-mint",
+  warning: "text-warning",
+  azure: "text-azure",
 };
 
 /**
- * One "how am I doing" number.
- *
- * No border and no card fill — four outlined boxes in a row read as a control
- * panel, which is the opposite of what this strip is for. The icon and the
- * numeral carry it; the surface stays out of the way.
+ * One "how am I doing" number: a small labelled line, then the numeral.
+ * The numeral carries the tile; the icon is only a colour cue beside its name.
  */
 export function StatTile({
   icon: Icon,
@@ -41,38 +38,28 @@ export function StatTile({
   accent = "primary",
 }: StatTileProps) {
   return (
-    <article className="flex items-center gap-3 rounded-2xl px-3 py-3 sm:gap-4 sm:px-4">
-      <span
-        className={cn(
-          "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12",
-          accentMap[accent],
-        )}
-        aria-hidden="true"
-      >
-        <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
-      </span>
-
-      <div className="min-w-0">
-        {empty ? (
-          <>
-            <p className="truncate text-xs font-medium text-muted-foreground">
-              {label}
-            </p>
-            <p className="mt-1 text-xs leading-tight text-muted-foreground/70">
-              {emptyLabel}
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="text-2xl font-black tabular-nums leading-none text-foreground">
-              {value}
-            </p>
-            <p className="mt-1.5 truncate text-xs font-medium text-muted-foreground">
-              {hint ?? label}
-            </p>
-          </>
-        )}
-      </div>
+    <article className="min-w-0 px-4 py-4 sm:px-6 sm:py-5">
+      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <Icon
+          className={cn("h-4 w-4 shrink-0", accentMap[accent])}
+          aria-hidden="true"
+        />
+        <span className="truncate">{label}</span>
+      </p>
+      {empty ? (
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          {emptyLabel}
+        </p>
+      ) : (
+        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
+          <span className="font-display text-3xl font-black leading-tight tabular-nums text-foreground sm:text-4xl">
+            {value}
+          </span>
+          {hint && hint !== label && (
+            <span className="text-xs text-muted-foreground">{hint}</span>
+          )}
+        </p>
+      )}
     </article>
   );
 }

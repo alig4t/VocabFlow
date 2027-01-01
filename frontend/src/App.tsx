@@ -7,7 +7,10 @@ import { PageLoader } from "./components/layout/PageLoader";
 import { SeedLoader } from "./components/layout/SeedLoader";
 import { TopLoadingBar } from "./components/layout/TopLoadingBar";
 import { NativeBackButton } from "./components/layout/NativeBackButton";
-import { StatusBarSync } from "./components/layout/StatusBarSync";
+import {
+  RoutedStatusBarSync,
+  StatusBarSync,
+} from "./components/layout/StatusBarSync";
 import { Toaster } from "./components/ui/toast";
 import { isNative } from "./lib/platform";
 import { isOnboardingCompleted } from "./lib/onboarding";
@@ -284,7 +287,7 @@ export default function App() {
     <ThemeProvider defaultTheme="system" storageKey="eng-theme">
       <BrowserRouter>
         <NativeBackButton />
-        <StatusBarSync />
+        <RoutedStatusBarSync />
         <TopLoadingBar />
         <Toaster />
         <Suspense fallback={<PageLoader />}>

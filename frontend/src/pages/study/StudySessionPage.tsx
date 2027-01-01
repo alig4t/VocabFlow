@@ -189,7 +189,7 @@ function ReadBar({ onAnswer }: { onAnswer: (a: StudyAnswer) => void }) {
           onClick={() => onAnswer("AGAIN")}
           className={cn(
             btn,
-            "w-full border-primary/40 bg-primary/5 text-primary hover:bg-primary/10 focus-visible:ring-primary/40",
+            "w-full border-primary/60 bg-accent/60 text-accent-foreground hover:bg-accent focus-visible:ring-primary/40",
           )}
         >
           خواندم
@@ -759,7 +759,8 @@ export function StudySessionPage() {
     const p = plans[0];
     const lesson = p.currentLesson != null ? `درس ${p.currentLesson}` : "";
     const verb = p.continueLesson ? "ادامه‌ی" : "شروع";
-    return `${p.bookTitle} — ${p.volumeTitle}${lesson ? ` · ${verb} ${lesson}` : ""}`;
+    // Isolates keep a title that starts with a number in its own order.
+    return `\u2068${p.bookTitle}\u2069 — \u2068${p.volumeTitle}\u2069${lesson ? ` · ${verb} ${lesson}` : ""}`;
   }, [today]);
 
   // ── Render states ──────────────────────────────────────────────────────────
@@ -894,7 +895,7 @@ export function StudySessionPage() {
             "flex h-8 w-8 items-center justify-center rounded-full border transition-colors",
             muted
               ? "border-border bg-muted text-muted-foreground"
-              : "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20",
+              : "border-primary/30 bg-accent text-accent-foreground hover:bg-primary/20",
           )}
         >
           {muted ? (
@@ -912,7 +913,7 @@ export function StudySessionPage() {
             <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-blue-600 dark:text-blue-400">
               مرور {today?.meta.dueCount ?? 0}
             </span>
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-primary">
+            <span className="rounded-full bg-accent px-2 py-0.5 text-accent-foreground">
               جدید {today?.meta.newCount ?? 0}
             </span>
             {current?.isNew && (

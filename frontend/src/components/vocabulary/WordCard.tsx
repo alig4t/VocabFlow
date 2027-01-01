@@ -110,7 +110,7 @@ export function WordCard({ word, mode, showBook = true }: WordCardProps) {
                 dir={mode === "FA_TO_EN" ? "rtl" : "ltr"}
                 className={cn(
                   "text-xl font-bold text-foreground break-words [overflow-wrap:anywhere]",
-                  mode === "FA_TO_EN" ? "rtl" : "tracking-tight",
+                  mode === "FA_TO_EN" ? "rtl" : "font-latin",
                 )}
               >
                 {mode === "FA_TO_EN" ? word.per : word.eng}
@@ -143,7 +143,7 @@ export function WordCard({ word, mode, showBook = true }: WordCardProps) {
                 dir={mode === "FA_TO_EN" ? "ltr" : "rtl"}
                 className={cn(
                   "text-base text-foreground/80 font-medium break-words [overflow-wrap:anywhere]",
-                  mode === "FA_TO_EN" ? "" : "rtl",
+                  mode === "FA_TO_EN" ? "font-latin" : "rtl",
                 )}
               >
                 {mode === "FA_TO_EN" ? word.eng : word.per}

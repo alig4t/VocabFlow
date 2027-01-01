@@ -9,9 +9,9 @@ interface GlobalStatsProps {
 }
 
 /**
- * Four "how am I doing" tiles. Deliberately *not* six: the learned-words count
- * now lives (with far more meaning) in the memory breakdown, and the book count
- * is already obvious from the "کتاب‌های من" section below.
+ * Four "how am I doing" tiles, straddling the hero's lower edge. Deliberately
+ * *not* six: the learned-words count lives (with far more meaning) in the memory
+ * breakdown, and the book count is obvious from the "کتاب‌های من" section.
  *
  * Units live in the hint line so the numeral itself can be the loud part, and
  * every tile has a written zero state — four «۰» in a row reads as a broken
@@ -26,7 +26,7 @@ export function GlobalStats({ stats }: GlobalStatsProps) {
     <Reveal>
       <section
         aria-label="آمار کلی"
-        className="surface grid grid-cols-2 gap-1 rounded-3xl p-2 sm:gap-2 sm:p-3 lg:grid-cols-4"
+        className="stat-strip surface grid grid-cols-2 rounded-3xl lg:grid-cols-4"
       >
         <StatTile
           icon={Flame}
@@ -57,7 +57,7 @@ export function GlobalStats({ stats }: GlobalStatsProps) {
         />
         <StatTile
           icon={Clock}
-          accent="violet"
+          accent="azure"
           label="میانگین مطالعه"
           value={<AnimatedNumber value={stats.avgStudyMinutes} />}
           hint="دقیقه در هر جلسه"

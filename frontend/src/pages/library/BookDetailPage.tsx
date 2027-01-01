@@ -112,16 +112,19 @@ export function BookDetailPage() {
                 className="h-48 w-36 shrink-0 self-center rounded-xl object-cover shadow-md ring-1 ring-border sm:self-start"
               />
             ) : (
-              <span className="flex h-48 w-36 shrink-0 items-center justify-center self-center rounded-xl bg-primary/10 text-primary sm:self-start">
+              <span className="flex h-48 w-36 shrink-0 items-center justify-center self-center rounded-xl bg-accent text-accent-foreground sm:self-start">
                 <BookText className="h-12 w-12" aria-hidden="true" />
               </span>
             )}
 
             <div className="min-w-0 flex-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">
                 {category.title}
               </span>
-              <h1 className="mt-3 text-2xl font-bold leading-tight text-foreground">
+              <h1
+                dir="auto"
+                className="mt-3 text-right font-latin text-3xl font-bold leading-tight text-foreground"
+              >
                 {book.title}
               </h1>
 
@@ -172,7 +175,7 @@ export function BookDetailPage() {
       {/* Volumes */}
       <section className="space-y-4">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
             <Layers className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
@@ -221,7 +224,7 @@ export function BookDetailPage() {
                           className="book3d__cover"
                         />
                       ) : (
-                        <span className="book3d__cover flex items-center justify-center bg-primary/10 text-primary">
+                        <span className="book3d__cover flex items-center justify-center bg-accent text-accent-foreground">
                           <BookText className="h-10 w-10" aria-hidden="true" />
                         </span>
                       )}

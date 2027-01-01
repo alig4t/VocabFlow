@@ -42,7 +42,7 @@ function StatCard({
   return (
     <Card>
       <CardContent className="flex items-center gap-4 p-6">
-        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-accent text-accent-foreground shrink-0">
           <Icon className="h-6 w-6" />
         </div>
         <div>

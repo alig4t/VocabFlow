@@ -115,7 +115,7 @@ function LessonRow({
         <Button
           size="sm"
           variant="outline"
-          className="gap-1.5 text-primary border-primary/40 hover:bg-primary/5 hover:border-primary"
+          className="gap-1.5 text-accent-foreground border-primary/40 hover:bg-primary/5 hover:border-primary"
           onClick={onAddWord}
         >
           <PenLine className="h-3.5 w-3.5" />

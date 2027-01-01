@@ -13,6 +13,10 @@ const config: Config = {
     extend: {
       fontFamily: {
         persian: ['Anjoman', 'system-ui', 'sans-serif'],
+        /* Drawn Bold/Black cuts for titles and big numerals. */
+        display: ['Anjoman-bold', 'Anjoman', 'system-ui', 'sans-serif'],
+        /* English being learned: headwords and book titles. */
+        latin: ['Gabarito', 'Anjoman', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: 'hsl(var(--border))',
@@ -59,27 +63,20 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        /* Dashboard hero surface — the one dark, full-bleed panel per page. */
-        hero: {
-          DEFAULT: 'hsl(var(--hero))',
-          foreground: 'hsl(var(--hero-foreground))',
-          muted: 'hsl(var(--hero-muted))',
+        /* The always-dark navy frame: sidebar, dashboard hero, landing hero. */
+        ink: {
+          DEFAULT: 'hsl(var(--ink) / <alpha-value>)',
+          raised: 'hsl(var(--ink-raised) / <alpha-value>)',
+          line: 'hsl(var(--ink-line) / <alpha-value>)',
+          foreground: 'hsl(var(--ink-fg) / <alpha-value>)',
+          muted: 'hsl(var(--ink-muted) / <alpha-value>)',
         },
-        /*
-          The hero card's fixed navy + its own text colours. Constant across
-          themes by design — see the token comment in index.css.
-        */
-        deep: {
-          foreground: 'hsl(var(--deep-fg))',
-          muted: 'hsl(var(--deep-muted))',
-          track: 'hsl(var(--deep-track))',
-        },
-        /* Secondary accents beside the gold — see the token comment in index.css. */
-        violet: 'hsl(var(--brand-violet))',
+        /* Accents beside the gold — see the token comment in index.css. */
+        azure: 'hsl(var(--brand-azure))',
         mint: 'hsl(var(--brand-mint))',
-        pink: {
-          DEFAULT: 'hsl(var(--brand-pink))',
-          deep: 'hsl(var(--brand-pink-deep))',
+        brain: {
+          DEFAULT: 'hsl(var(--brand-brain))',
+          line: 'hsl(var(--brand-brain-line))',
         },
       },
       borderRadius: {

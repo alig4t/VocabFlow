@@ -1,43 +1,29 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 interface SectionHeadingProps {
-  icon: LucideIcon;
-  /** First word, printed in the brand gold. */
-  accent: string;
-  /** The rest of the title, in ink. */
   children: ReactNode;
-  /** Optional right-aligned control, e.g. a "see all" link. */
+  /** Short supporting line under the title. */
+  hint?: string;
+  /** Optional control at the end of the row, e.g. a "see all" link. */
   action?: ReactNode;
 }
 
-/**
- * Section titles across the dashboard: one gold word, then ink. It gives the
- * page a repeating rhythm without adding another card or divider.
- */
+/** Section titles across the dashboard, marked with the logo's leaning sheets. */
 export function SectionHeading({
-  icon: Icon,
-  accent,
   children,
+  hint,
   action,
 }: SectionHeadingProps) {
   return (
-    <div className="flex items-center gap-3 px-0.5">
-      {/*
-        `accent`/`accent-foreground`, not `primary`: raw brand gold on a light
-        surface sits near 2:1 contrast. The accent pair is the readable gold in
-        all three themes.
-      */}
-      <span
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground"
-        aria-hidden="true"
-      >
-        <Icon className="h-4 w-4" />
-      </span>
-      <h2 className="text-lg font-bold text-foreground">
-        <span className="text-accent-foreground">{accent}</span> {children}
-      </h2>
-      {action && <div className="mr-auto">{action}</div>}
+    <div className="flex items-center gap-3 pe-1 ps-2">
+      <span className="sheet-mark" aria-hidden="true" />
+      <div className="min-w-0">
+        <h2 className="text-xl font-black leading-snug text-foreground sm:text-2xl">
+          {children}
+        </h2>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      </div>
+      {action && <div className="ms-auto shrink-0">{action}</div>}
     </div>
   );
 }

@@ -152,7 +152,7 @@ export function StatisticsPage() {
   return (
     <div
       dir="rtl"
-      className="statistics-page page-atmosphere font-persian mx-auto max-w-5xl space-y-6"
+      className="statistics-page font-persian mx-auto max-w-5xl space-y-6"
     >
       <header className="ui-enter flex flex-col gap-3 pr-1.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -261,7 +261,7 @@ function StatsContent({
           />
           <StatTile
             icon={AlarmClock}
-            accent="violet"
+            accent="azure"
             label="موعد مرور امروز"
             value={<AnimatedNumber value={dueNow} />}
             hint={dueNow > 0 ? "آماده‌ی مرور" : undefined}
@@ -290,7 +290,7 @@ function StatsContent({
           />
           <StatTile
             icon={Clock}
-            accent="violet"
+            accent="azure"
             label="زمان مطالعه"
             value={
               totals.studyMinutes >= 60
@@ -535,7 +535,7 @@ function StatsContent({
                       <span className="min-w-0 flex-1">
                         <span
                           dir="ltr"
-                          className="block truncate text-right text-sm font-semibold text-foreground"
+                          className="block truncate text-right font-latin text-base font-semibold text-foreground"
                         >
                           {w.eng}
                         </span>

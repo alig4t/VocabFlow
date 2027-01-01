@@ -21,44 +21,45 @@ export function DiscoveryBookCard({
   const meta = getBookMeta(book.title);
 
   return (
-    <Card className="flex flex-col gap-4 p-5 shadow-soft transition-shadow hover:shadow-md">
-      <header className="flex items-start gap-3">
+    <Card className="group flex flex-col gap-5 rounded-3xl p-5">
+      <header className="flex items-start gap-5">
         {book.coverImage ? (
           <img
             src={book.coverImage}
-            alt={book.title}
+            alt=""
             loading="lazy"
-            className="h-16 w-12 shrink-0 rounded-lg object-cover ring-1 ring-border bg-muted"
+            className="book-cover h-32 w-[5.5rem] shrink-0 bg-muted object-cover"
           />
         ) : (
           <span
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
+            className="book-cover flex h-32 w-[5.5rem] shrink-0 items-center justify-center bg-accent text-accent-foreground"
             aria-hidden="true"
           >
-            <BookText className="h-6 w-6" />
+            <BookText className="h-8 w-8" />
           </span>
         )}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="text-base font-bold leading-snug text-foreground">
-              {book.title}
-            </h3>
+        <div className="min-w-0 flex-1 space-y-2">
+          <h3
+            dir="auto"
+            className="text-right font-latin text-lg font-bold leading-tight text-foreground"
+          >
+            {book.title}
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            {faNum(book.totalWords)} واژه
+          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={`inline-block whitespace-nowrap rounded-lg px-2 py-0.5 text-[11px] font-bold ${LEVEL_CLASS[meta.level]}`}
+            >
+              {meta.level}
+            </span>
             {book.inWatchlist && (
               <Badge variant="success" className="shrink-0 gap-1">
                 <Check className="h-3 w-3" aria-hidden="true" />
                 در حال یادگیری
               </Badge>
             )}
-          </div>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            <span
-              className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold ${LEVEL_CLASS[meta.level]}`}
-            >
-              {meta.level}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {faNum(book.totalWords)} واژه
-            </span>
           </div>
         </div>
       </header>

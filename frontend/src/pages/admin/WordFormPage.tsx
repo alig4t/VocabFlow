@@ -526,7 +526,7 @@ export function WordFormPage() {
                     </span>
                   )}
                   {selectedLesson && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/30 px-2.5 py-0.5 text-xs text-primary font-semibold">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-accent border border-primary/30 px-2.5 py-0.5 text-xs text-accent-foreground font-semibold">
                       درس {selectedLesson.lessonNumber}
                       {selectedLesson.title ? ` — ${selectedLesson.title}` : ""}
                     </span>

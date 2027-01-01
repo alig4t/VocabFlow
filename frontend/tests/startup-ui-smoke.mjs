@@ -95,7 +95,8 @@ const bundle = await build({
             app: "export const App={addListener:async()=>({remove:async()=>{}})};",
             Layout: "export const Layout=({children})=>children;",
             NativeBackButton: "export const NativeBackButton=()=>null;",
-            StatusBarSync: "export const StatusBarSync=()=>null;",
+            StatusBarSync:
+              "export const StatusBarSync=()=>null; export const RoutedStatusBarSync=()=>null;",
             dashboard: `import React from 'react'; export const DashboardPage=()=>{
             window.fixture.routeRenders++;
             return React.createElement('p',{id:'ready-route'},'داشبورد آماده است');

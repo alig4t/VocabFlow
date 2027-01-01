@@ -52,7 +52,10 @@ are documented in `docs/ANDROID.md` §8.
 
 **Brand: navy `#18243C` + gold `#E4A824`** (sampled from the logo). Implemented as HSL theme tokens in
 `src/index.css` across light, dark and study modes. Semantic greens (KNOWN) and destructive reds kept on purpose. The admin
-sidebar accent is slate to stay distinct from the gold primary.
+sidebar accent is slate to stay distinct from the gold primary. Since the 2027-01-01 redesign navy is a real surface, not
+just text: the `--ink*` tokens paint the sidebar, the dashboard and landing heroes and the auth panel as one field, and
+English being learned is set in Gabarito (`font-latin`, bundled). Gold is too light for small text on light surfaces; use
+`text-accent-foreground` there and `--ink-accent` on ink.
 
 ---
 

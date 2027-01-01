@@ -10,7 +10,7 @@ interface NavbarProps {
   onMenuClick: () => void;
   /**
    * On the dashboard the navbar merges into the hero band: transparent over
-   * the violet gradient (which slides up behind it), white icons, glass
+   * the navy ink (which slides up behind it), light icons, raised-ink
    * hovers. Every other page keeps the solid bar.
    */
   hero?: boolean;
@@ -56,9 +56,7 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
       dir="rtl"
       className={cn(
         "font-persian relative z-10 flex h-[calc(4rem+var(--safe-top))] shrink-0 items-center justify-between pt-[var(--safe-top)] px-4 md:px-6",
-        hero
-          ? "text-[hsl(45_60%_12%)]"
-          : "border-b border-border bg-background/95 text-foreground backdrop-blur",
+        hero ? "text-ink-foreground" : "bg-background text-foreground",
       )}
     >
       {/* راست: دکمه منو + لوگو — فقط وقتی سایدبار مخفی است (موبایل/عرض کم) */}
@@ -69,7 +67,7 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
           className={cn(
             "lg:hidden",
             hero &&
-              "text-[hsl(45_60%_12%)] hover:bg-black/10 hover:text-[hsl(45_60%_12%)]",
+              "text-ink-foreground hover:bg-ink-raised hover:text-ink-foreground",
           )}
           onClick={onMenuClick}
           aria-label="باز کردن منو"
@@ -90,7 +88,7 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
               <p
                 className={cn(
                   "text-sm font-bold",
-                  hero ? "text-[hsl(45_60%_12%)]" : "text-foreground",
+                  hero ? "text-ink-foreground" : "text-foreground",
                 )}
               >
                 وکب فلو{" "}
@@ -98,7 +96,7 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
               <p
                 className={cn(
                   "text-xs",
-                  hero ? "text-[hsl(40_50%_26%)]" : "text-muted-foreground",
+                  hero ? "text-ink-muted" : "text-muted-foreground",
                 )}
               >
                 یادگیری زبان
@@ -117,8 +115,8 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
               className={cn(
                 "flex h-8 w-8 items-center justify-center rounded-full",
                 hero
-                  ? "bg-black/10 text-[hsl(45_60%_12%)] ring-1 ring-black/10"
-                  : "bg-primary/10 text-primary",
+                  ? "bg-ink-raised text-primary"
+                  : "bg-accent text-accent-foreground",
               )}
             >
               <User className="h-4 w-4" />
@@ -127,7 +125,7 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
               <p
                 className={cn(
                   "text-sm font-medium",
-                  hero ? "text-[hsl(45_60%_12%)]" : "text-foreground",
+                  hero ? "text-ink-foreground" : "text-foreground",
                 )}
               >
                 {user.name}
@@ -135,7 +133,7 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
               <p
                 className={cn(
                   "text-xs",
-                  hero ? "text-[hsl(40_50%_26%)]" : "text-muted-foreground",
+                  hero ? "text-ink-muted" : "text-muted-foreground",
                 )}
               >
                 {user.email}
@@ -150,7 +148,7 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
           size="icon"
           className={cn(
             hero &&
-              "text-[hsl(45_60%_12%)] hover:bg-black/10 hover:text-[hsl(45_60%_12%)]",
+              "text-ink-foreground hover:bg-ink-raised hover:text-ink-foreground",
           )}
           onClick={toggleTheme}
           title={`${themeLabel} — تغییر به ${nextLabel}`}
@@ -169,7 +167,7 @@ export function Navbar({ onMenuClick, hero = false }: NavbarProps) {
           className={cn(
             "text-muted-foreground hover:text-destructive",
             hero &&
-              "text-[hsl(45_60%_12%)]/70 hover:bg-black/10 hover:text-[hsl(45_60%_12%)]",
+              "text-ink-muted hover:bg-ink-raised hover:text-ink-foreground",
           )}
         >
           {native ? (

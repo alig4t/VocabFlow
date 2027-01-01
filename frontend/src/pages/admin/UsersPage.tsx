@@ -31,7 +31,7 @@ function UserRow({ user }: { user: AdminUser }) {
               "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold " +
               (isAdmin
                 ? "bg-amber-500/15 text-amber-600 dark:text-amber-500"
-                : "bg-primary/10 text-primary")
+                : "bg-accent text-accent-foreground")
             }
             aria-hidden="true"
           >

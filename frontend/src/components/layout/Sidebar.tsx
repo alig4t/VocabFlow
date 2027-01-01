@@ -117,12 +117,12 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           onClick={onClose}
           className={({ isActive }) =>
             cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+              "flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
               isActive
                 ? accent === "admin"
-                  ? "bg-slate-700 text-white shadow-sm dark:bg-slate-600"
-                  : "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                  ? "bg-slate-200 text-slate-900"
+                  : "bg-primary font-bold text-primary-foreground"
+                : "text-ink-muted hover:bg-ink-raised hover:text-ink-foreground",
             )
           }
         >
@@ -145,7 +145,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         }
       }}
       className={cn(
-        "font-persian fixed inset-y-0 right-0 z-30 flex w-64 flex-col border-l border-border bg-card transition-transform duration-300 ease-in-out",
+        "font-persian fixed inset-y-0 right-0 z-30 flex w-64 flex-col bg-ink text-ink-foreground transition-transform duration-300 ease-in-out",
         "lg:relative lg:translate-x-0",
         open ? "translate-x-0" : "translate-x-full",
       )}
@@ -156,7 +156,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       <div className="flex h-[calc(4rem+var(--safe-top))] shrink-0 items-center justify-between pt-[var(--safe-top)] px-4">
         <Link to={"/"}>
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-border">
+            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white">
               <img
                 src="/logo/logo-flow-192.png"
                 alt="وکب فلو"
@@ -165,8 +165,8 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               />
             </div>
             <div className="leading-tight">
-              <p className="text-sm font-bold text-foreground">وکب فلو</p>
-              <p className="text-xs text-muted-foreground">یادگیری زبان</p>
+              <p className="text-base font-bold text-ink-foreground">وکب فلو</p>
+              <p className="text-xs text-ink-muted">یادگیری زبان</p>
             </div>
           </div>
         </Link>
@@ -175,7 +175,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         <Button
           variant="ghost"
           size="icon"
-          className="lg:hidden"
+          className="text-ink-muted hover:bg-ink-raised hover:text-ink-foreground lg:hidden"
           onClick={onClose}
           aria-label="بستن منو"
         >
@@ -185,15 +185,12 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-4">
-        <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-          عمومی
-        </p>
         <ul className="space-y-1">
           {primaryItems.map((item) => renderLink(item, "primary"))}
         </ul>
 
         {/* Guide / settings / about — divided off from the main nav */}
-        <hr className="my-3 border-border" />
+        <hr className="my-4 border-ink-line" />
         <ul className="space-y-1">
           {secondaryItems.map((item) => renderLink(item, "primary"))}
         </ul>
@@ -201,16 +198,16 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         {/* Admin-only management area — web only; the offline app has no server */}
         {!native && isAdmin && (
           <div className="mt-5">
-            <div className="mb-3 border-t border-dashed border-border" />
-            <div className="rounded-xl border border-slate-400/30 bg-slate-500/[0.06] p-2.5">
+            <div className="mb-3 border-t border-dashed border-ink-line" />
+            <div className="rounded-xl bg-ink-raised/60 p-2.5">
               <div className="mb-2 flex items-center gap-2 px-1.5">
-                <ShieldCheck className="h-4 w-4 text-slate-600 dark:text-slate-300" />
-                <span className="text-xs font-bold tracking-wide text-slate-700 dark:text-slate-300">
+                <ShieldCheck className="h-4 w-4 text-ink-muted" />
+                <span className="text-xs font-bold tracking-wide text-ink-foreground">
                   بخش مدیریت
                 </span>
                 <Badge
                   variant="secondary"
-                  className="mr-auto bg-slate-500/15 px-1.5 py-0 text-[10px] font-bold text-slate-700 dark:text-slate-300"
+                  className="mr-auto bg-ink-line px-1.5 py-0 text-[10px] font-bold text-ink-foreground"
                 >
                   ADMIN
                 </Badge>
@@ -225,17 +222,20 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
       {/* Footer: user role badge */}
       {user && (
-        <div className="shrink-0 border-t border-border px-4 py-3">
+        <div className="shrink-0 border-t border-ink-line px-4 py-3">
           <div className="flex items-center gap-2">
             <div className="flex-1 overflow-hidden">
-              <p className="truncate text-sm font-medium text-foreground">
+              <p className="truncate text-sm font-medium text-ink-foreground">
                 {user.name}
               </p>
             </div>
             {!native && (
               <Badge
                 variant={isAdmin ? "default" : "secondary"}
-                className="shrink-0 text-xs"
+                className={cn(
+                  "shrink-0 text-xs",
+                  !isAdmin && "bg-ink-raised text-ink-muted",
+                )}
               >
                 {user.role}
               </Badge>

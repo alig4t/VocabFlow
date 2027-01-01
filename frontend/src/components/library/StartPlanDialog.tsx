@@ -147,7 +147,7 @@ export function StartPlanDialog({
                           className="h-[215px] md:h-[180px] w-full rounded-lg object-cover ring-1 ring-border"
                         />
                       ) : (
-                        <span className="flex h-34 w-full items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <span className="flex h-34 w-full items-center justify-center rounded-lg bg-accent text-accent-foreground">
                           <BookText className="h-[215px] md:h-[180px] w-7" />
                         </span>
                       )}

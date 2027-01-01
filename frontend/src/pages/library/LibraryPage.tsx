@@ -1,16 +1,8 @@
 import { useMemo, useState } from "react";
-import {
-  Compass,
-  BookOpen,
-  Search,
-  X,
-  BookText,
-  Combine,
-  MessagesSquare,
-  Sparkles,
-} from "lucide-react";
+import { BookOpen, Search, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { DiscoveryBookCard } from "@/components/library/DiscoveryBookCard";
 import { RecommendedBookCard } from "@/components/library/RecommendedBookCard";
 import { StartPlanDialog } from "@/components/library/StartPlanDialog";
@@ -23,12 +15,6 @@ import {
   type BookCategory,
 } from "@/lib/bookMeta";
 import type { DiscoveryBook } from "@/types";
-
-const CATEGORY_ICON: Record<BookCategory, React.ReactNode> = {
-  words: <BookText className="h-5 w-5" aria-hidden="true" />,
-  collocations: <Combine className="h-5 w-5" aria-hidden="true" />,
-  phrasal: <MessagesSquare className="h-5 w-5" aria-hidden="true" />,
-};
 
 export function LibraryPage() {
   const { data: books, isLoading, isError } = useDiscoveryBooks();
@@ -92,11 +78,10 @@ export function LibraryPage() {
   return (
     <div dir="rtl" className="font-persian mx-auto max-w-6xl space-y-8">
       <header>
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground">
-          <Compass className="h-6 w-6 text-primary" aria-hidden="true" />
+        <h1 className="text-3xl font-black text-foreground sm:text-4xl">
           کاوش کتاب‌ها
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
           کتاب‌ها را بر اساس دسته‌بندی کاوش کن و جلد دلخواهت را به برنامه‌ی
           روزانه اضافه کن.
         </p>
@@ -105,7 +90,7 @@ export function LibraryPage() {
       {/* Search — quiet, understated, elevates on focus */}
       <div className="relative">
         <Search
-          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60"
+          className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
         <input
@@ -114,14 +99,14 @@ export function LibraryPage() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="جستجوی کتاب، نویسنده یا موضوع…"
           aria-label="جستجوی کتاب‌ها"
-          className="h-11 w-full rounded-xl border border-border/70 bg-muted/30 pr-10 pl-10 text-sm text-foreground shadow-soft outline-none transition-all placeholder:text-muted-foreground/60 focus:border-primary/40 focus:bg-background focus:ring-2 focus:ring-primary/15"
+          className="h-14 w-full rounded-2xl border border-border bg-card pr-12 pl-12 text-sm text-foreground shadow-soft outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/30"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
             aria-label="پاک کردن جستجو"
-            className="absolute left-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground"
+            className="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -129,9 +114,9 @@ export function LibraryPage() {
       </div>
 
       {isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {[...Array(6)].map((_, i) => (
-            <Skeleton key={i} className="h-52 rounded-xl" />
+            <Skeleton key={i} className="h-64 rounded-3xl" />
           ))}
         </div>
       ) : isError || !books ? (
@@ -154,24 +139,13 @@ export function LibraryPage() {
           </p>
         </Card>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-14">
           {recommended.length > 0 && (
-            <section className="space-y-4" aria-label="کتاب‌های پیشنهادی">
-              <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-                  <Sparkles className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-lg font-bold text-foreground">
-                    کتاب‌های پیشنهادی
-                  </h2>
-                  <p className="mt-0.5 text-sm leading-6 text-muted-foreground">
-                    نمی‌دانی از کجا شروع کنی؟ این سه کتاب مسیرِ مطمئنی برای
-                    شروع هستند.
-                  </p>
-                </div>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <section className="space-y-5" aria-label="کتاب‌های پیشنهادی">
+              <SectionHeading hint="نمی‌دانی از کجا شروع کنی؟ این سه کتاب مسیرِ مطمئنی برای شروع هستند.">
+                کتاب‌های پیشنهادی
+              </SectionHeading>
+              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                 {recommended.map(({ book, reason }) => (
                   <RecommendedBookCard
                     key={book.id}
@@ -188,21 +162,11 @@ export function LibraryPage() {
             if (!items || items.length === 0) return null;
             const info = CATEGORY_META[cat];
             return (
-              <section key={cat} className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    {CATEGORY_ICON[cat]}
-                  </span>
-                  <div className="min-w-0">
-                    <h2 className="text-lg font-bold text-foreground">
-                      {info.title}
-                    </h2>
-                    <p className="mt-0.5 text-sm leading-6 text-muted-foreground">
-                      {info.subtitle}
-                    </p>
-                  </div>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <section key={cat} className="space-y-5">
+                <SectionHeading hint={info.subtitle}>
+                  {info.title}
+                </SectionHeading>
+                <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                   {items.map((book) => (
                     <DiscoveryBookCard
                       key={book.id}

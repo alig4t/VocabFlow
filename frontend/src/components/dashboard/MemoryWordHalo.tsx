@@ -7,16 +7,15 @@ import { cn } from "../../lib/utils";
  * particle count keeps the repeating stream bounded on mobile.
  */
 const SLOTS = [5, 14, 23, 33, 44, 56, 67, 78, 88, 97].flatMap((y, row) =>
-  [8, 25, 42, 58, 75, 92].flatMap((x, column) => {
-    if (y >= 23 && y <= 78 && Math.abs(x - 50) < 15) return [];
-    if (y >= 33 && y <= 67 && Math.abs(x - 50) < 28) return [];
+  [6, 28, 50, 72, 94].flatMap((x, column) => {
+    if (y >= 23 && y <= 78 && Math.abs(x - 50) < 25) return [];
     const depth = (row + column) % 3;
     const dur = 8 + ((row * 3 + column) % 7);
     return [
       {
-        x: 50 + (x - 50) * 0.72 + (row % 2 ? 1 : -1),
+        x: 50 + (x - 50) * 0.84 + (row % 2 ? 1 : -1),
         y: 52 + (y - 52) * 0.82,
-        width: 16,
+        width: 21,
         dur,
         delay: -((row * 2.3 + column * 1.7) % dur),
         scale: 0.85 + depth * 0.1,
@@ -29,7 +28,7 @@ const SLOTS = [5, 14, 23, 33, 44, 56, 67, 78, 88, 97].flatMap((y, row) =>
 /**
  * Decorative colours echo the card; they do not represent these words' progress.
  */
-const TONES = ["text-violet", "text-warning", "text-mint"] as const;
+const TONES = ["text-azure", "text-warning", "text-mint"] as const;
 
 /** Used before the account has vocabulary of its own. */
 const FALLBACK = [
@@ -130,7 +129,7 @@ export function MemoryWordHalo({ words = [], className }: MemoryWordHaloProps) {
           cy="124"
           rx="144"
           ry="85"
-          className="stroke-pink/20"
+          className="stroke-brain/20"
           transform="rotate(-12 200 124)"
         />
         <ellipse
@@ -138,7 +137,7 @@ export function MemoryWordHalo({ words = [], className }: MemoryWordHaloProps) {
           cy="124"
           rx="165"
           ry="68"
-          className="stroke-violet/15"
+          className="stroke-azure/15"
           transform="rotate(20 200 124)"
         />
         <ellipse
@@ -149,9 +148,9 @@ export function MemoryWordHalo({ words = [], className }: MemoryWordHaloProps) {
           className="stroke-mint/15"
           strokeDasharray="2 7"
         />
-        <circle cx="60" cy="145" r="3" className="fill-violet/60" />
+        <circle cx="60" cy="145" r="3" className="fill-azure/60" />
         <circle cx="320" cy="62" r="3" className="fill-mint/60" />
-        <circle cx="294" cy="185" r="2.5" className="fill-pink-deep/60" />
+        <circle cx="294" cy="185" r="2.5" className="fill-brain-line/60" />
       </svg>
       <span className="memory-halo-shadow" />
       <span className="memory-halo-brain">

@@ -1,12 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import {
-  CalendarDays,
-  Library,
-  Compass,
-  CalendarClock,
-  AlertTriangle,
-  Activity,
-} from "lucide-react";
+import { Library, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Reveal } from "@/components/ui/reveal";
@@ -32,11 +25,19 @@ import { DashboardSubscriptionBadge } from "../../components/subscription/Dashbo
 function DashboardSkeleton() {
   return (
     <div className="space-y-10">
+      <div className="surface grid grid-cols-2 gap-6 rounded-3xl p-5 lg:grid-cols-4">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="space-y-2">
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="h-9 w-20" />
+          </div>
+        ))}
+      </div>
       <TodayPracticeSkeleton />
       <Skeleton className="h-80 rounded-3xl" />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {[...Array(3)].map((_, i) => (
-          <Skeleton key={i} className="h-80 rounded-3xl" />
+          <Skeleton key={i} className="h-72 rounded-3xl" />
         ))}
       </div>
     </div>
@@ -49,32 +50,22 @@ export function DashboardPage() {
   const study = useStudyToday();
 
   return (
-    <div
-      dir="rtl"
-      className="dashboard-page page-atmosphere relative font-persian"
-    >
+    <div dir="rtl" className="dashboard-page relative font-persian">
       <DashboardSubscriptionBadge />
       {/*
         ① امروز چه کار کنم؟ — the single primary action on the page. A
-        full-bleed gold band merged with the navbar (Layout renders the bar
-        inside <main> directly above it). Renders in every state (loading, no
-        plans, done) because it carries the greeting.
+        full-bleed ink field merged with the navbar (Layout renders the bar
+        inside <main> directly above it) and, on desktop, with the sidebar.
+        Renders in every state (loading, no plans, done).
       */}
-      <StudyTodayHero
-        streak={data?.stats.currentStreak ?? 0}
-        accuracy={data?.stats.accuracyRate ?? 0}
-        wordsInMemory={data?.memory.total ?? 0}
-        loadingStats={isLoading}
-      />
+      <StudyTodayHero />
 
       {/*
         Sections are ordered as questions: how am I doing overall → what have I
-        banked → what am I reading → where am I stuck → what's coming → history.
-        Rhythm is `space-y-10`: the cards no longer carry borders, so the gap
-        between sections is what separates them. The band closes on a pale-gold
-        wave that dissolves into the page — the first card starts below it.
+        banked, what's coming → what am I reading → where am I stuck → history.
+        The first strip straddles the hero's lower edge.
       */}
-      <div className="mx-auto max-w-6xl space-y-10 pt-6">
+      <div className="relative z-[1] mx-auto -mt-[5.5rem] max-w-6xl space-y-10 sm:space-y-14">
         {isLoading || study.isLoading ? (
           <DashboardSkeleton />
         ) : isError || !data ? (
@@ -88,36 +79,61 @@ export function DashboardPage() {
           </div>
         ) : (
           <>
-            {/* Practice — unlocks once today's session is finished */}
-            <TodayPracticeCard study={study} />
+            {/* ② وضعیتم چطور است؟ — then practice, which unlocks once today's
+                session is finished */}
+            <div className="space-y-5">
+              <GlobalStats stats={data.stats} />
+              <TodayPracticeCard study={study} />
+            </div>
 
-            {/* ② چقدر پیشرفت کرده‌ام؟ — this card carries its own accent heading */}
-            <MemoryOverview
-              memory={data.memory}
-              growth={data.growth}
-              words={data.hardWords.map((w) => w.eng)}
-            />
-
-            {/* ③ وضعیتم چطور است؟ — a quiet strip, not four competing cards */}
-            <GlobalStats stats={data.stats} />
+            {/* ③ چه به یاد دارم و چه در راه است؟ */}
+            <div className="grid gap-5 xl:grid-cols-3">
+              <div className="xl:col-span-2">
+                <MemoryOverview
+                  memory={data.memory}
+                  growth={data.growth}
+                  words={data.hardWords.map((w) => w.eng)}
+                />
+              </div>
+              <Reveal className="h-full">
+                <section className="surface flex h-full flex-col gap-5 rounded-3xl p-5 sm:p-7">
+                  <SectionHeading>مرورهای پیش رو</SectionHeading>
+                  <UpcomingReviews days={data.upcoming} />
+                </section>
+              </Reveal>
+            </div>
 
             {/* ④ چه می‌خوانم؟ — with the per-book review queue as its lead-in */}
             <Reveal>
-              <section className="space-y-4">
-                <SectionHeading icon={Library} accent="کتاب‌های">
-                  من
+              <section className="space-y-5">
+                <SectionHeading
+                  action={
+                    data.watchlist.length > 0 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="gap-2"
+                        onClick={() => navigate("/library")}
+                      >
+                        <Compass className="h-4 w-4" aria-hidden="true" />
+                        کتابخانه
+                      </Button>
+                    )
+                  }
+                >
+                  کتاب‌های من
                 </SectionHeading>
 
                 <ContinueLearning queue={data.queue} />
 
                 {data.watchlist.length === 0 ? (
-                  <div className="surface flex flex-col items-center gap-3 rounded-3xl px-6 py-14 text-center">
+                  <div className="surface flex flex-col items-center gap-4 rounded-3xl px-6 py-14 text-center">
                     <Library
-                      className="h-10 w-10 text-muted-foreground opacity-40"
+                      className="h-10 w-10 text-accent-foreground"
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="text-base font-medium text-foreground">
+                      <p className="text-base font-bold text-foreground">
                         هنوز کتابی اضافه نکرده‌اید
                       </p>
                       <p className="mt-1 text-sm text-muted-foreground">
@@ -133,7 +149,7 @@ export function DashboardPage() {
                     </Button>
                   </div>
                 ) : (
-                  <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {data.watchlist.map((book) => (
                       <WatchlistBookCard key={book.id} book={book} />
                     ))}
@@ -144,49 +160,27 @@ export function DashboardPage() {
 
             {/* ⑤ کجا گیر کرده‌ام؟ */}
             <Reveal>
-              <section className="space-y-4">
-                <SectionHeading icon={AlertTriangle} accent="واژه‌های">
-                  دردسرساز
-                </SectionHeading>
-                <div className="surface rounded-3xl p-4 sm:p-5">
-                  <PremiumContent>
-                    <HardWords words={data.hardWords} />
-                  </PremiumContent>
-                </div>
+              <section className="space-y-5">
+                <SectionHeading>واژه‌های دردسرساز</SectionHeading>
+                <PremiumContent>
+                  <HardWords words={data.hardWords} />
+                </PremiumContent>
               </section>
             </Reveal>
 
-            {/* ⑥ چه چیزی در راه است؟ */}
+            {/* ⑥ سابقه‌ام چیست؟ */}
             <Reveal>
-              <section className="space-y-4">
-                <SectionHeading icon={CalendarClock} accent="مرورهای">
-                  پیش رو
-                </SectionHeading>
-                <div className="surface rounded-3xl p-5 sm:p-6">
-                  <UpcomingReviews days={data.upcoming} />
-                </div>
-              </section>
-            </Reveal>
-
-            {/* ⑦ سابقه‌ام چیست؟ */}
-            <Reveal>
-              <section className="space-y-4">
-                <SectionHeading icon={Activity} accent="فعالیت">
-                  مطالعه
-                </SectionHeading>
-                <div className="grid gap-4 lg:grid-cols-3">
-                  <div className="surface rounded-3xl p-3 pl-3 pr-4 sm:p-6 lg:col-span-2">
+              <section className="space-y-5">
+                <SectionHeading>فعالیت مطالعه</SectionHeading>
+                <div className="grid items-start gap-5 lg:grid-cols-3">
+                  <div className="surface rounded-3xl p-4 sm:p-7 lg:col-span-2">
                     <ActivityHeatmap days={data.heatmap} />
                   </div>
 
-                  <div className="surface space-y-3 rounded-3xl p-5 sm:p-6">
-                    <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                      <CalendarDays
-                        className="h-4 w-4 text-accent-foreground"
-                        aria-hidden="true"
-                      />
+                  <div className="surface space-y-5 rounded-3xl p-5 sm:p-7">
+                    <h3 className="text-base font-bold text-foreground">
                       مقایسه کتاب‌ها
-                    </p>
+                    </h3>
                     <BookComparison books={data.watchlist} />
                   </div>
                 </div>

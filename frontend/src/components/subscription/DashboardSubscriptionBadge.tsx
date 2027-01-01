@@ -40,7 +40,7 @@ function NativeSubscriptionBadge() {
         label: "اشتراک ویژه فعال",
         shortLabel: "ویژه فعال",
         detail: "دسترسی ویژه شما با تأیید بازار فعال است",
-        tone: "text-success",
+        tone: "text-[hsl(var(--ink-accent))]",
       };
     if (access.source === "developer")
       return {
@@ -49,7 +49,7 @@ function NativeSubscriptionBadge() {
         label: "دسترسی توسعه‌دهنده",
         shortLabel: "توسعه‌دهنده",
         detail: "دسترسی ویژه توسعه‌دهنده فعال است",
-        tone: "text-success",
+        tone: "text-[hsl(var(--ink-accent))]",
       };
     if (access.bazaarStatus === "needs_verification" || access.clockSuspicious)
       return {
@@ -58,7 +58,7 @@ function NativeSubscriptionBadge() {
         label: "اشتراک نیاز به تأیید دارد",
         shortLabel: "نیاز به تأیید",
         detail: "برای تأیید دوباره اشتراک، صفحه اشتراک من را باز کنید",
-        tone: "text-foreground",
+        tone: "text-ink-foreground",
       };
     if (access.source === "trial")
       return {
@@ -70,7 +70,7 @@ function NativeSubscriptionBadge() {
           access.trialRemainingDays === 0 && access.trialDayActive
             ? "آخرین روز آزمایشی تا ساعت ۶ صبح بعدی فعال است"
             : `${faNum(access.trialRemainingDays)} روز مطالعه آزمایشی باقی مانده`,
-        tone: "text-foreground",
+        tone: "text-ink-foreground",
       };
     return {
       id: "inactive",
@@ -79,7 +79,7 @@ function NativeSubscriptionBadge() {
       shortLabel: "غیرفعال",
       detail:
         "برای تهیه اشتراک یا بازیابی خرید قبلی، صفحه اشتراک من را باز کنید",
-      tone: "text-muted-foreground",
+      tone: "text-ink-muted",
     };
   })();
   const { Icon } = status;

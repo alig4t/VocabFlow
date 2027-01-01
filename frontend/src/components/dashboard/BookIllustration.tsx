@@ -24,7 +24,7 @@ export function BookIllustration({ className }: BookIllustrationProps) {
       className={cn("pointer-events-none", className)}
     >
       {/* Letters rising out of the spine, fading as they climb. */}
-      <g className="fill-violet">
+      <g className="fill-azure">
         <text x="96" y="30" fontSize="19" fontWeight="900" opacity="0.75">
           A
         </text>

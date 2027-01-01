@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Brain, Sprout, Leaf, TreeDeciduous, TrendingUp } from "lucide-react";
+import { Sprout, Leaf, TreeDeciduous, TrendingUp } from "lucide-react";
+import { SectionHeading } from "./SectionHeading";
 import { MemoryWordHalo } from "./MemoryWordHalo";
 import { PremiumContent } from "../subscription/PremiumGate";
 import { AnimatedNumber } from "../ui/animated-number";
@@ -29,16 +30,16 @@ const BUCKETS = [
     icon: Sprout,
     label: "تازه",
     hint: "تازه وارد چرخه مرور شده",
-    bar: "bg-violet",
-    chip: "bg-violet/10 text-violet",
+    bar: "bg-azure",
+    tone: "text-azure",
   },
   {
     key: "learning" as const,
     icon: Leaf,
     label: "در حال یادگیری",
     hint: "هنوز به فاصله مرور بلند نرسیده",
-    bar: "bg-warning",
-    chip: "bg-warning/15 text-warning",
+    bar: "bg-primary",
+    tone: "text-accent-foreground",
   },
   {
     key: "stable" as const,
@@ -46,7 +47,7 @@ const BUCKETS = [
     label: "پایدار",
     hint: "فاصله مرور بیش از ۲۱ روز",
     bar: "bg-mint",
-    chip: "bg-mint/10 text-mint",
+    tone: "text-mint",
   },
 ];
 
@@ -75,17 +76,19 @@ function GrowthSparkline({ points }: { points: GrowthPoint[] }) {
       ref={ref}
       viewBox="0 0 100 32"
       preserveAspectRatio="none"
-      className="h-12 w-full"
+      className="h-16 w-full"
       aria-hidden="true"
     >
-      <path d={`${path} L100,32 L0,32 Z`} className="fill-mint/10" />
+      <path
+        d={`${path} L100,32 L0,32 Z`}
+        fill="hsl(var(--brand-mint) / 0.12)"
+      />
       <path
         d={path}
         fill="none"
         className="chart-growth-line stroke-mint"
         data-entered={entered}
-        pathLength={1}
-        strokeWidth={1.5}
+        strokeWidth={2.5}
         strokeLinecap="round"
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
@@ -114,131 +117,101 @@ export function MemoryOverview({
     growth.length > 1 ? growth[growth.length - 1].count - growth[0].count : 0;
 
   return (
-    <Reveal>
-      <section className="surface rounded-3xl p-5 sm:p-6">
-        <header className="pb-5">
-          <div className="flex items-center gap-3">
-            <span
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground"
-              aria-hidden="true"
-            >
-              <Brain className="h-4 w-4" />
-            </span>
-            <span className="text-lg font-bold">
-              <span className="text-accent-foreground">وضعیت</span> حافظه
-            </span>
-            <span className="mr-auto text-xs font-normal text-muted-foreground">
-              {faNum(Math.round((memory.stable / Math.max(1, total)) * 100))}٪
-              پایدار
-            </span>
-          </div>
-        </header>
+    <Reveal className="h-full">
+      <section className="surface h-full rounded-3xl p-5 sm:p-7">
+        <SectionHeading
+          action={
+            total > 0 && (
+              <span className="text-sm text-muted-foreground">
+                <span className="font-display text-base font-bold text-mint">
+                  {faNum(Math.round((memory.stable / total) * 100))}٪
+                </span>{" "}
+                پایدار
+              </span>
+            )
+          }
+        >
+          وضعیت حافظه
+        </SectionHeading>
 
-        <div className="space-y-6">
-          <PremiumContent hideWhenLocked>
-            <MemoryWordHalo words={words} />
-          </PremiumContent>
+        <div className="mt-4 grid items-center gap-6 md:grid-cols-5">
+          <div className="empty:hidden md:col-span-2">
+            <PremiumContent hideWhenLocked>
+              <MemoryWordHalo words={words} />
+            </PremiumContent>
+          </div>
 
           {total === 0 ? (
-            <p className="py-4 text-center text-sm text-muted-foreground">
+            <p className="py-4 text-center text-sm leading-relaxed text-muted-foreground md:col-span-3">
               هنوز واژه‌ای وارد چرخه مرور نشده — با شروع مطالعه امروز اینجا پر
               می‌شود.
             </p>
           ) : (
-            <>
+            <div className="min-w-0 space-y-5 md:col-span-3">
+              <p className="flex items-baseline gap-2.5">
+                <span className="font-display text-5xl font-black leading-none tabular-nums text-foreground sm:text-6xl">
+                  <AnimatedNumber value={total} />
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  واژه در حافظه
+                </span>
+              </p>
+
               {/*
-              The split as a strength bar, not a donut.
-
-              A ring here sat directly under the brain and echoed its shape, so
-              the card read as two circles stacked. A bar also does the job
-              better: comparing three lengths on a shared baseline is easier
-              than comparing three arcs, and it leaves room for the total to be
-              stated plainly instead of squeezed into a hole in the middle.
-            */}
-              <div className="space-y-3">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-black tabular-nums leading-none text-foreground">
-                    <AnimatedNumber value={total} />
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    واژه در حافظه
-                  </span>
-                </div>
-
-                {/*
-                One pill, flat segments: the radius lives on the container, so
-                adjacent colors merge cleanly instead of leaving two rounded
-                ends butting into each other.
+                One pill, flat segments: three lengths on a shared baseline
+                compare more easily than three arcs, and the order follows a
+                word's life — fresh, learning, stable.
               */}
-                <div
-                  className="flex h-2.5 w-full overflow-hidden rounded-full"
-                  role="img"
-                  aria-label={`تازه ${memory.fresh}، در حال یادگیری ${memory.learning}، پایدار ${memory.stable}`}
-                >
-                  {BUCKETS.map((b) => {
-                    const value = memory[b.key];
-                    if (value === 0) return null;
-                    return (
-                      <span
-                        key={b.key}
-                        className={cn("h-full", b.bar)}
-                        style={{ width: `${(value / total) * 100}%` }}
-                        title={`${b.label}: ${value}`}
-                      />
-                    );
-                  })}
-                </div>
+              <div
+                className="flex h-4 w-full overflow-hidden rounded-full"
+                role="img"
+                aria-label={`تازه ${memory.fresh}، در حال یادگیری ${memory.learning}، پایدار ${memory.stable}`}
+              >
+                {BUCKETS.map((b) => {
+                  const value = memory[b.key];
+                  if (value === 0) return null;
+                  return (
+                    <span
+                      key={b.key}
+                      className={cn("h-full", b.bar)}
+                      style={{ width: `${(value / total) * 100}%` }}
+                      title={`${b.label}: ${value}`}
+                    />
+                  );
+                })}
               </div>
 
-              {/*
-              The legend reads across, not down: three numbers side by side
-              compare at a glance, where three stacked rows read as a table.
-            */}
-              <ul className="grid w-full grid-cols-3 gap-2">
+              <ul className="grid grid-cols-3 gap-3">
                 {BUCKETS.map((b) => {
                   const Icon = b.icon;
                   const value = memory[b.key];
-                  const share = Math.round((value / total) * 100);
                   return (
-                    <li
-                      key={b.key}
-                      className="surface-sunken flex flex-col items-center gap-1.5 rounded-2xl px-2 py-4 text-center"
-                    >
-                      <span
-                        className={cn(
-                          "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
-                          b.chip,
-                        )}
-                        aria-hidden="true"
-                      >
-                        <Icon className="h-4 w-4" />
-                      </span>
+                    <li key={b.key} className="min-w-0" title={b.hint}>
+                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <Icon
+                          className={cn("h-4 w-4 shrink-0", b.tone)}
+                          aria-hidden="true"
+                        />
+                        <span className="leading-tight">{b.label}</span>
+                      </p>
                       {/*
-                        An empty bucket says so in words. Three tiles reading
-                        «۰ / ۰٪» is the shape of a broken dashboard, not of an
-                        account that simply hasn't got there yet.
+                        An empty bucket says so in words; «۰ / ۰٪» is the shape
+                        of a broken dashboard, not of an account that simply
+                        hasn't got there yet.
                       */}
                       {value === 0 ? (
-                        <>
-                          <p className="text-[11px] font-medium leading-tight text-foreground">
-                            {b.label}
-                          </p>
-                          <p className="text-[11px] leading-tight text-muted-foreground/80">
-                            هنوز نرسیده
-                          </p>
-                        </>
+                        <p className="mt-1.5 text-xs text-muted-foreground">
+                          هنوز نرسیده
+                        </p>
                       ) : (
-                        <>
-                          <p className="text-xl font-black tabular-nums leading-none text-foreground">
+                        <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+                          <span className="font-display text-2xl font-bold tabular-nums text-foreground">
                             <AnimatedNumber value={value} />
-                          </p>
-                          <p className="text-[11px] font-medium leading-tight text-foreground">
-                            {b.label}
-                          </p>
-                          <p className="text-[11px] tabular-nums text-muted-foreground">
-                            {faNum(share)}٪
-                          </p>
-                        </>
+                          </span>
+                          <span className="text-xs tabular-nums text-muted-foreground">
+                            {faNum(Math.round((value / total) * 100))}٪
+                          </span>
+                        </p>
                       )}
                     </li>
                   );
@@ -246,18 +219,17 @@ export function MemoryOverview({
               </ul>
 
               {/*
-              30-day growth of the stable set. Skipped entirely until a word
-              has actually reached the stable interval — a curve pinned flat at
-              zero looks like a broken chart, not an honest one.
-            */}
+                Skipped until a word has actually reached the stable interval —
+                a curve pinned flat at zero looks like a broken chart.
+              */}
               {memory.stable === 0 ? (
-                <p className="surface-sunken rounded-2xl px-4 py-3 text-center text-xs text-muted-foreground">
+                <p className="surface-sunken rounded-2xl px-4 py-3 text-center text-xs leading-relaxed text-muted-foreground">
                   وقتی اولین واژه‌ها به فاصله مرور بلند برسند، روند رشدشان اینجا
                   رسم می‌شود.
                 </p>
               ) : (
-                <div className="surface-sunken space-y-1.5 rounded-2xl p-4">
-                  <div className="flex items-center gap-2 text-xs">
+                <div className="space-y-2 border-t border-border pt-4">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                     <TrendingUp
                       className="h-4 w-4 text-mint"
                       aria-hidden="true"
@@ -268,17 +240,17 @@ export function MemoryOverview({
                     </span>
                     <span
                       className={cn(
-                        "mr-auto font-bold tabular-nums",
+                        "ms-auto font-bold tabular-nums",
                         gained > 0 ? "text-mint" : "text-muted-foreground",
                       )}
                     >
-                      {gained > 0 ? `+${faNum(gained)}` : faNum(gained)} واژه
+                      {gained > 0 ? `${faNum(gained)}+` : faNum(gained)} واژه
                     </span>
                   </div>
                   <GrowthSparkline points={growth} />
                 </div>
               )}
-            </>
+            </div>
           )}
         </div>
       </section>

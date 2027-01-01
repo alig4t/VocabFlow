@@ -620,7 +620,7 @@ export function ReviewPage() {
               "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               muted
                 ? "border-border bg-muted text-muted-foreground"
-                : "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20",
+                : "border-primary/30 bg-accent text-accent-foreground hover:bg-primary/20",
             )}
           >
             {muted ? (

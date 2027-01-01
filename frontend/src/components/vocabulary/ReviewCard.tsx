@@ -101,7 +101,7 @@ export function ReviewCard({
             data-review-face="front"
             aria-hidden={flipped}
             className={cn(
-              "absolute inset-0 flex flex-col overflow-y-auto rounded-2xl border border-border bg-card shadow-lg",
+              "absolute inset-0 flex flex-col overflow-y-auto rounded-3xl border border-border bg-card shadow-lg",
               compact ? "p-4" : "p-6",
             )}
             style={{
@@ -116,7 +116,9 @@ export function ReviewCard({
                 className={cn(
                   "max-w-full break-words text-center font-bold leading-tight",
                   compact ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl",
-                  frontContent.dir === "rtl" ? "rtl" : "tracking-tight",
+                  frontContent.dir === "rtl"
+                    ? "rtl font-display"
+                    : "font-latin",
                 )}
               >
                 {frontContent.text}
@@ -148,7 +150,7 @@ export function ReviewCard({
             data-review-face="back"
             aria-hidden={!flipped}
             className={cn(
-              "absolute inset-0 flex flex-col overflow-y-auto rounded-2xl border border-border bg-card shadow-lg",
+              "absolute inset-0 flex flex-col overflow-y-auto rounded-3xl border border-border bg-card shadow-lg",
               compact ? "p-4" : "p-6",
               // Sticky offsets count from inside the scroller's padding, which
               // would push the edit row down over the word.

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, AlertTriangle } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "../ui/button";
 import { faNum } from "../../lib/format";
 import { cn } from "../../lib/utils";
@@ -23,7 +23,7 @@ const MAX_STRIKES = 4;
  *
  * A vertical list read as a table of rows; these are individual words the user
  * is going to work on, so each gets its own card with the English large, the
- * Persian under it, and a dot meter for how often it has gone wrong. The whole
+ * Persian under it, and a tally for how often it has gone wrong. The whole
  * list lives on `/hard-words`, reachable from the button below.
  */
 export function HardWords({ words }: HardWordsProps) {
@@ -31,7 +31,7 @@ export function HardWords({ words }: HardWordsProps) {
 
   if (words.length === 0) {
     return (
-      <p className="py-8 text-center text-sm text-muted-foreground">
+      <p className="surface rounded-3xl px-6 py-10 text-center text-sm text-muted-foreground">
         فعلاً واژه‌ی دردسرسازی نداری
       </p>
     );
@@ -40,10 +40,10 @@ export function HardWords({ words }: HardWordsProps) {
   return (
     <div className="space-y-4">
       {/*
-        Negative margins let the row bleed to the card's padding edge, so a card
-        is clipped mid-way at the end — the standard cue that this scrolls.
+        Negative margins let the row bleed towards the screen edge, so a card is
+        clipped mid-way at the end — the standard cue that this scrolls.
       */}
-      <ul className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2">
+      <ul className="-mx-2 flex snap-x snap-mandatory gap-4 overflow-x-auto px-2 pb-3 pt-1">
         {words.map((w) => {
           const strikes = Math.min(
             MAX_STRIKES,
@@ -54,45 +54,36 @@ export function HardWords({ words }: HardWordsProps) {
               key={w.wordId}
               // Fixed width on a phone so the row scrolls; on wider screens the
               // cards share the space instead of leaving a gap at the end.
-              className="surface-sunken flex w-40 shrink-0 snap-start flex-col gap-2 rounded-2xl p-3.5 sm:w-auto sm:min-w-0 sm:flex-1"
+              className="surface flex w-44 shrink-0 snap-start flex-col rounded-2xl p-5 lg:w-auto lg:min-w-0 lg:flex-1"
             >
-              <div className="flex items-start justify-between gap-2">
-                {/* dir=ltr keeps the English readable; text-right aligns it with
-                    the Persian meaning underneath in the RTL layout. */}
-                <span
-                  dir="ltr"
-                  className="min-w-0 flex-1 truncate text-right text-base font-bold text-foreground"
-                >
-                  {w.eng}
-                </span>
-                <AlertTriangle
-                  className="h-4 w-4 shrink-0 text-warning"
-                  aria-hidden="true"
-                />
-              </div>
-
-              <span className="truncate text-xs text-muted-foreground">
+              {/* dir=ltr keeps the English readable; text-right aligns it with
+                  the Persian meaning underneath in the RTL layout. */}
+              <span
+                dir="ltr"
+                className="truncate pb-1 text-right font-latin text-2xl font-bold leading-tight text-foreground"
+                title={w.eng}
+              >
+                {w.eng}
+              </span>
+              <span className="truncate text-sm text-muted-foreground">
                 {w.per}
               </span>
 
-              <span
-                className="flex gap-1 pt-1"
-                role="img"
-                aria-label={struggleLabel(w)}
-              >
-                {Array.from({ length: MAX_STRIKES }, (_, i) => (
-                  <span
-                    key={i}
-                    className={cn(
-                      "h-1.5 w-1.5 rounded-full",
-                      i < strikes ? "bg-warning" : "bg-warning/20",
-                    )}
-                  />
-                ))}
-              </span>
-
-              <span className="text-[11px] tabular-nums text-muted-foreground">
-                {struggleLabel(w)}
+              <span className="mt-5 flex items-center justify-between gap-2">
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {struggleLabel(w)}
+                </span>
+                <span className="flex gap-1" aria-hidden="true">
+                  {Array.from({ length: MAX_STRIKES }, (_, i) => (
+                    <span
+                      key={i}
+                      className={cn(
+                        "h-4 w-1 rotate-12 rounded-full",
+                        i < strikes ? "bg-warning" : "bg-muted",
+                      )}
+                    />
+                  ))}
+                </span>
               </span>
             </li>
           );
@@ -101,8 +92,7 @@ export function HardWords({ words }: HardWordsProps) {
 
       <Button
         variant="outline"
-        size="sm"
-        className="w-full gap-2"
+        className="w-full gap-2 sm:w-auto"
         onClick={() => navigate("/hard-words")}
       >
         مرور واژه‌های سخت
