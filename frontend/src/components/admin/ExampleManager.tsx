@@ -67,9 +67,21 @@ function ExampleForm({
     defaultValues: defaultValues ?? { engSentence: "", perTranslation: "" },
   });
 
+  const save = handleSubmit(onSave);
+
   return (
-    <form
-      onSubmit={handleSubmit(onSave)}
+    // Not a <form>: this sits inside the word form, and Chromium never lets a
+    // nested form's submit event reach React. It navigated natively instead,
+    // reloading the page and losing both the example and the unsaved word.
+    <div
+      role="group"
+      aria-label="Example"
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" || !(e.target instanceof HTMLInputElement))
+          return;
+        e.preventDefault(); // would submit the word form
+        if (!isSaving) void save();
+      }}
       className="border border-border rounded-md p-3 space-y-3 bg-muted/30"
     >
       <div className="space-y-1">
@@ -110,12 +122,17 @@ function ExampleForm({
           <X className="h-4 w-4 mr-1" />
           Cancel
         </Button>
-        <Button type="submit" size="sm" disabled={isSaving}>
+        <Button
+          type="button"
+          size="sm"
+          disabled={isSaving}
+          onClick={() => void save()}
+        >
           <Check className="h-4 w-4 mr-1" />
           {isSaving ? "Saving..." : "Save"}
         </Button>
       </div>
-    </form>
+    </div>
   );
 }
 

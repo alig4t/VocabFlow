@@ -6,6 +6,10 @@ import {
   type CreateExampleData,
   type UpdateExampleData,
 } from "@/services/vocabulary.service";
+import {
+  isWordInPersistedSession,
+  replaceWordInPersistedSession,
+} from "@/lib/studySession";
 import type {
   Word,
   WordFilters,
@@ -51,14 +55,34 @@ export function useCreateWord() {
   });
 }
 
-export function useUpdateWord() {
+/**
+ * After a word's content changes, refresh everything that shows it. An
+ * unfinished daily session keeps its own copy of each card, so that copy is
+ * updated too; returning this promise from `onSuccess` makes the mutation wait
+ * for it, and the card is already right when the editor goes back.
+ */
+function useRefreshWordViews() {
   const queryClient = useQueryClient();
+  return async (wordId: string) => {
+    queryClient.invalidateQueries({ queryKey: ["words"] });
+    queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    queryClient.invalidateQueries({ queryKey: ["stats"] });
+    if (!isWordInPersistedSession(wordId)) return;
+    try {
+      replaceWordInPersistedSession(await vocabularyService.getWord(wordId));
+    } catch (e) {
+      // The edit itself is saved; only the resumed card stays outdated.
+      console.error("refresh word in study session failed", e);
+    }
+  };
+}
+
+export function useUpdateWord() {
+  const refresh = useRefreshWordViews();
 
   return useMutation<Word, Error, { id: string; data: UpdateWordData }>({
     mutationFn: ({ id, data }) => vocabularyService.updateWord(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["words"] });
-    },
+    onSuccess: (_word, { id }) => refresh(id),
   });
 }
 
@@ -74,6 +98,7 @@ export function useDeleteWord() {
 }
 
 export function useAddExample() {
+  const refresh = useRefreshWordViews();
   return useMutation<
     WordExample,
     Error,
@@ -81,17 +106,21 @@ export function useAddExample() {
   >({
     mutationFn: ({ wordId, data }) =>
       vocabularyService.addExample(wordId, data),
+    onSuccess: (_example, { wordId }) => refresh(wordId),
   });
 }
 
 export function useDeleteExample() {
+  const refresh = useRefreshWordViews();
   return useMutation<void, Error, { wordId: string; exampleId: string }>({
     mutationFn: ({ wordId, exampleId }) =>
       vocabularyService.deleteExample(wordId, exampleId),
+    onSuccess: (_result, { wordId }) => refresh(wordId),
   });
 }
 
 export function useUpdateExample() {
+  const refresh = useRefreshWordViews();
   return useMutation<
     WordExample,
     Error,
@@ -99,5 +128,6 @@ export function useUpdateExample() {
   >({
     mutationFn: ({ wordId, exampleId, data }) =>
       vocabularyService.updateExample(wordId, exampleId, data),
+    onSuccess: (_example, { wordId }) => refresh(wordId),
   });
 }

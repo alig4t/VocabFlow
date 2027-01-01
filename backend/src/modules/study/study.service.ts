@@ -84,6 +84,10 @@ export class StudyService {
     // Due reviews are capped per volume by that plan's own dailyGoal (oldest-due
     // first, so a cap only ever defers the least-urgent words). Without this cap
     // a large backlog would show as one giant, unbounded list every day.
+    // The cap is for the whole DAY: reviews already started today use it up,
+    // otherwise every fetch would refill the queue from the backlog and "today"
+    // could never be finished. Words answered today that are still due (AGAIN /
+    // "خواندم") stay in the queue regardless — they must come back today.
     const dueWords: unknown[] = []
     const newWords: unknown[] = []
     const planMeta: StudyPlanMeta[] = []
@@ -91,14 +95,16 @@ export class StudyService {
 
     for (const plan of plans) {
       const volumeId = plan.volume.id
-      const dueInVolume = await this.repo.getDueWords(
-        userId,
-        mode,
-        [volumeId],
-        dayEnd,
-        plan.dailyGoal,
+      const reviewsStarted = await this.repo.countReviewsStartedToday(
+        userId, mode, volumeId, dayStart, dayEnd,
       )
-      dueWords.push(...dueInVolume)
+      const reviewCapacity = Math.max(0, plan.dailyGoal - reviewsStarted)
+      dueWords.push(
+        ...(await this.repo.getBacklogWords(
+          userId, mode, volumeId, dayStart, dayEnd, reviewCapacity,
+        )),
+        ...(await this.repo.getRepeatTodayWords(userId, mode, volumeId, dayStart, dayEnd)),
+      )
 
       const introducedToday = await this.repo.countIntroducedToday(userId, mode, volumeId, dayStart)
       introducedTodayTotal += introducedToday
@@ -192,12 +198,23 @@ export class StudyService {
     return { words, count: words.length, direction: meta.direction, available }
   }
 
-  /** Apply an answer to a word and return the new schedule (or a skip marker). */
-  async answer(userId: string, wordId: string, answer: StudyAnswer, now = new Date()) {
+  /**
+   * Apply an answer to a word and return the new schedule (or a skip marker).
+   * `reviewMode` is the direction the card was shown in: the setting can change
+   * (another tab or device) while a session is open, and the two directions are
+   * separate progress rows. Without it, the current setting is used.
+   */
+  async answer(
+    userId: string,
+    wordId: string,
+    answer: StudyAnswer,
+    reviewMode?: ReviewMode,
+    now = new Date(),
+  ) {
     const exists = await this.repo.wordExists(wordId)
     if (!exists) throw new NotFoundError('Word')
 
-    const { mode } = await this.resolveSettings(userId)
+    const mode = reviewMode ?? (await this.resolveSettings(userId)).mode
     const existing = await this.repo.getProgressRow(userId, wordId, mode)
 
     const result = schedule(existing, answer, now)
@@ -248,14 +265,15 @@ export class StudyService {
 
   /**
    * Persist this visit's session, then return the running total for the whole
-   * day (`[dayStart, dayEnd]` of `input.endedAt`) — the user may visit
-   * `/study` more than once a day, and the summary screen shows the day's
-   * total, not just the visit that just finished.
+   * study day it started in — the user may visit `/study` more than once a
+   * day, and the summary screen shows the day's total, not just the visit that
+   * just finished. Sessions are bucketed by `startedAt` everywhere, so using
+   * `endedAt` here would lose one that runs past the 06:00 boundary.
    */
   async recordSession(userId: string, input: SessionInput) {
     const session = await this.repo.createSession(userId, input)
-    const dayStart = startOfDay(input.endedAt)
-    const dayEnd = endOfDay(input.endedAt)
+    const dayStart = startOfDay(input.startedAt)
+    const dayEnd = endOfDay(input.startedAt)
     const today = await this.repo.getTodaySessionTotals(userId, dayStart, dayEnd)
     return { id: session.id, today }
   }

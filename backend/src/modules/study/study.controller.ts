@@ -1,4 +1,5 @@
 import { Request, Response } from 'express'
+import { ReviewMode } from '@prisma/client'
 import { z } from 'zod'
 import { StudyService } from './study.service'
 import { ValidationError } from '../../shared/errors'
@@ -6,6 +7,8 @@ import { ValidationError } from '../../shared/errors'
 const answerSchema = z.object({
   wordId: z.string().min(1),
   answer: z.enum(['EASY', 'HARD', 'AGAIN', 'SKIP']),
+  // Direction the card was shown in; defaults to the current setting.
+  reviewMode: z.nativeEnum(ReviewMode).optional(),
 })
 
 const sessionSchema = z.object({
@@ -48,8 +51,8 @@ export class StudyController {
   }
 
   answer = async (req: Request, res: Response): Promise<void> => {
-    const { wordId, answer } = parseOrThrow(answerSchema, req.body)
-    const result = await this.service.answer(req.user!.sub, wordId, answer)
+    const { wordId, answer, reviewMode } = parseOrThrow(answerSchema, req.body)
+    const result = await this.service.answer(req.user!.sub, wordId, answer, reviewMode)
     res.json({ success: true, data: result })
   }
 

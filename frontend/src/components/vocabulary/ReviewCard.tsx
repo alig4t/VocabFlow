@@ -1,3 +1,4 @@
+import { SquarePen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { collectExamples } from "@/lib/word-examples";
 import { SpeakButton } from "./SpeakButton";
@@ -19,6 +20,8 @@ interface ReviewCardProps {
   muted?: boolean;
   /** Use compact content spacing and a shorter card for free review. */
   compact?: boolean;
+  /** Opens the word editor. Omit it when the user may not edit words. */
+  onEdit?: () => void;
 }
 
 export function ReviewCard({
@@ -30,6 +33,7 @@ export function ReviewCard({
   showExamples = true,
   muted = false,
   compact = false,
+  onEdit,
 }: ReviewCardProps) {
   const frontContent =
     mode === "EN_TO_FA"
@@ -48,12 +52,12 @@ export function ReviewCard({
   // phrases[].examples, which is the only example source many words have.
   const examples = collectExamples(word).slice(0, 3);
 
-  const Pos = () =>
+  const Pos = ({ className }: { className?: string }) =>
     pos ? (
       <span
         className={cn(
           "rounded-full border border-border px-2 py-0.5 text-[10px] font-medium text-muted-foreground/70",
-          compact ? "mb-2" : "mb-3",
+          className,
         )}
       >
         {pos}
@@ -106,7 +110,7 @@ export function ReviewCard({
             }}
           >
             <div className="my-auto flex w-full flex-col items-center">
-              <Pos />
+              <Pos className={compact ? "mb-2" : "mb-3"} />
               <p
                 dir={frontContent.dir}
                 className={cn(
@@ -146,6 +150,9 @@ export function ReviewCard({
             className={cn(
               "absolute inset-0 flex flex-col overflow-y-auto rounded-2xl border border-border bg-card shadow-lg",
               compact ? "p-4" : "p-6",
+              // Sticky offsets count from inside the scroller's padding, which
+              // would push the edit row down over the word.
+              onEdit && "pt-0",
             )}
             style={{
               backfaceVisibility: "hidden",
@@ -153,8 +160,32 @@ export function ReviewCard({
               transform: "rotateY(180deg)",
             }}
           >
+            {/* Stays in view while long examples scroll beneath it. Reversed so
+                the control sits at the far corner but comes first in the tab
+                order; the word type moves up here to cost no extra height. */}
+            {onEdit && (
+              <div
+                className={cn(
+                  "sticky top-0 z-10 flex shrink-0 flex-row-reverse items-center justify-between bg-card px-2 pt-2",
+                  compact ? "-mx-4" : "-mx-6",
+                )}
+              >
+                <button
+                  type="button"
+                  onClick={onEdit}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <SquarePen className="h-4 w-4" aria-hidden="true" />
+                  ویرایش معنی
+                </button>
+                <span className="px-2">
+                  <Pos />
+                </span>
+              </div>
+            )}
+
             <div className="my-auto flex w-full flex-col items-center">
-              <Pos />
+              {!onEdit && <Pos className={compact ? "mb-2" : "mb-3"} />}
               <p
                 dir={backContent.dir}
                 className={cn(

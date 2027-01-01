@@ -147,6 +147,7 @@ Enumها: `Role` (USER/ADMIN)، `ReviewMode` (EN_TO_FA/FA_TO_EN)، `WordStatus` 
 ### `GET /api/words` — فیلترها و تله‌ها (`word.repository.ts`)
 - پارامترها: `page, limit, chapter, unit, lessonId, volumeId, bookId, bookIds (CSV), status, mode, sort, order, search`.
 - `bookId`/`bookIds` و `volumeId` باید داخل **یک** فیلتر تو در توی `lesson` ادغام شوند؛ دو spread جدا روی کلید `lesson` همدیگر را بی‌صدا overwrite می‌کنند.
+- مرتب‌سازی همیشه با `createdAt` و `id` کامل می‌شود؛ بدون آن، ترتیب واژه‌های هم‌فصل در Postgres بعد از هر ویرایش عوض می‌شود.
 - `status=NOT_READ` نمی‌تواند `progress: { some }` باشد (لغات بدون ردیف را از قلم می‌اندازد)؛ از شکل منفی استفاده می‌شود: `NOT: { progress: { some: { userId, reviewMode: mode, manualStatus: { in: ['KNOWN','NOT_KNOWN'] } } } }`.
 
 ---
@@ -182,16 +183,16 @@ Enumها: `Role` (USER/ADMIN)، `ReviewMode` (EN_TO_FA/FA_TO_EN)، `WordStatus` 
 - فاصله برای قبول: `1 → 6 → round(interval × ease_قبلی)`، `repetitions++`، `KNOWN`.
 - ease روی همه‌ی پاسخ‌ها (حتی لغزش): `max(1.3, ease + (0.1 − (5−q)(0.08 + (5−q)·0.02)))`.
 - **روز ساعت 06:00 محلی شروع می‌شود** (`DAY_START_HOUR = 6`)، نه نیمه‌شب.
-- جهت مطالعه یک تنظیم است (`user_settings.study_direction`، پیش‌فرض `EN_TO_FA`)؛ چون progress per-mode است دو جهت مستقل زمان‌بندی می‌شوند.
+- جهت مطالعه یک تنظیم است (`user_settings.study_direction`، پیش‌فرض `EN_TO_FA`)؛ چون progress per-mode است دو جهت مستقل زمان‌بندی می‌شوند. `POST /study/answer` فیلد اختیاری `reviewMode` (جهتی که کارت با آن نشان داده شده) می‌گیرد تا تغییر تنظیم وسط جلسه، پاسخ را در جهت دیگر ثبت نکند؛ بدون آن جهت فعلی تنظیمات استفاده می‌شود. `repo.answerStudy` همین رفتار را دارد.
 
 **ساخت صف امروز** (`study.service.getToday`): برای هر plan فعال (قدیمی‌ترین اول):
-1. سررسیدها: `introduced_at` غیر null و `next_review_at ≤ پایان امروز`، با سقف `daily_goal` آن plan.
+1. سررسیدها: `introduced_at` غیر null و `next_review_at ≤ پایان امروز`، با سقف `daily_goal` آن plan **برای کل روز**، نه هر بار دریافت صف: واژه‌های مروری که امروز پاسخ گرفته‌اند (تمام‌شده یا نه) از سقف کم می‌شوند، پس مرورهای عقب‌افتاده صف تمام‌شده را دوباره پر نمی‌کنند. واژه‌ای که امروز پاسخ گرفته و هنوز سررسید امروز دارد (AGAIN/«خواندم») مستقل از سقف در صف می‌ماند؛ واژه‌های واردشده‌ی امروز از این سقف کم نمی‌کنند. آینه‌ی آفلاین: `repo.getStudyToday`.
 2. لغات جدید: ظرفیت `daily_new_words − introducedToday`، به ترتیب درس (lesson, chapter, createdAt, id).
 3. با `card_order = RANDOM` هر گروه جدا shuffle می‌شود.
 
 **قوانین plan** (`plan.service.ts`): `daily_new_words ∈ {10,20,30,40,50}`؛ `5 ≤ daily_goal ≤ 500` و `daily_goal ≥ daily_new_words`؛ جمع planهای فعال ≤ 200. اگر `dailyGoal` ارسال نشود controller آن را `dailyNewWords × 3` می‌گذارد (پیش‌فرض 30ِ اسکیما عملاً استفاده نمی‌شود).
 
-**جریان:** `GET /study/today` → برای هر کارت `POST /study/answer` (→ `saveSchedule` + `review_events`) → در پایان `POST /study/session` (یک ردیف `study_sessions`).
+**جریان:** `GET /study/today` → برای هر کارت `POST /study/answer` (→ `saveSchedule` + `review_events`) → در پایان `POST /study/session` (یک ردیف `study_sessions`). مجموع روزِ پاسخ این endpoint بر اساس روز **شروع** جلسه است، پس جلسه‌ای که از ۰۶:۰۰ رد شود از آن جا نمی‌ماند.
 
 **پیشرفت زنده امروز (2026-10-13):** `meta.reviewedToday` تعداد واژه‌های متمایزِ تکمیل‌شده در برنامه‌های فعال و جهت فعلی است، نه مجموع جلسه‌های پایان‌یافته. واژه باید در `review_events` بازه‌ی روزِ ساعت ۰۶:۰۰ پاسخ داشته باشد و در پیشرفت فعلی، وارد چرخه شده و `next_review_at` آن بعد از پایان امروز باشد. بنابراین خروج وسط جلسه، پیشرفت را صفر نمی‌کند؛ پاسخ تکراری واژه را دوباره نمی‌شمارد و AGAIN/«خواندم» تا وقتی واژه هنوز سررسید امروز دارد، فقط در صف باقی‌مانده حساب می‌شود. SKIP و مرور دستی پیشرفت روزانه اضافه نمی‌کنند. آمار خلاصه، زمان و دقت همچنان از `study_sessions` خوانده می‌شوند.
 

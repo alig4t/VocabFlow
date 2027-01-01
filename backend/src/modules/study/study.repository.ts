@@ -69,26 +69,82 @@ export class StudyRepository {
   }
 
   /**
-   * Words already due for review (introduced, nextReviewAt in the past/today),
-   * oldest-due first. `take` caps how many are returned (e.g. a volume's
-   * `dailyGoal`) — the oldest-due-first order means a cap always drops the
-   * *least* overdue words, never the most urgent ones.
+   * Due words not answered yet today, oldest-due first. `take` is what is left
+   * of the volume's `dailyGoal` today — the oldest-due-first order means a cap
+   * always drops the *least* overdue words, never the most urgent ones.
    */
-  async getDueWords(
+  async getBacklogWords(
     userId: string,
     mode: ReviewMode,
-    volumeIds: string[],
+    volumeId: string,
+    dayStart: Date,
+    dayEnd: Date,
+    take: number,
+  ) {
+    if (take <= 0) return []
+    return this.findDueWords(userId, mode, dayEnd, {
+      lesson: { volumeId },
+      reviewEvents: { none: this.answeredToday(userId, mode, dayStart, dayEnd) },
+    }, take)
+  }
+
+  /** Words answered today that are due again today (AGAIN / first read). */
+  async getRepeatTodayWords(
+    userId: string,
+    mode: ReviewMode,
+    volumeId: string,
+    dayStart: Date,
+    dayEnd: Date,
+  ) {
+    return this.findDueWords(userId, mode, dayEnd, {
+      lesson: { volumeId },
+      reviewEvents: { some: this.answeredToday(userId, mode, dayStart, dayEnd) },
+    })
+  }
+
+  /**
+   * Distinct words of a volume whose review was started today, finished or not.
+   * Words introduced today are left out: they belong to the new-word quota.
+   */
+  async countReviewsStartedToday(
+    userId: string,
+    mode: ReviewMode,
+    volumeId: string,
+    dayStart: Date,
+    dayEnd: Date,
+  ): Promise<number> {
+    return prisma.word.count({
+      where: {
+        lesson: { volumeId },
+        progress: { some: { userId, reviewMode: mode, introducedAt: { lt: dayStart } } },
+        reviewEvents: { some: this.answeredToday(userId, mode, dayStart, dayEnd) },
+      },
+    })
+  }
+
+  private answeredToday(
+    userId: string,
+    mode: ReviewMode,
+    dayStart: Date,
+    dayEnd: Date,
+  ): Prisma.ReviewEventWhereInput {
+    return { userId, reviewMode: mode, reviewedAt: { gte: dayStart, lte: dayEnd } }
+  }
+
+  private async findDueWords(
+    userId: string,
+    mode: ReviewMode,
     dueBefore: Date,
+    word: Prisma.WordWhereInput,
     take?: number,
   ) {
-    if (volumeIds.length === 0) return []
     const rows = await prisma.userWordProgress.findMany({
       where: {
         userId,
         reviewMode: mode,
         introducedAt: { not: null },
         nextReviewAt: { lte: dueBefore },
-        word: { lesson: { volumeId: { in: volumeIds } } },
+        word,
       },
       orderBy: { nextReviewAt: 'asc' },
       ...(take !== undefined ? { take } : {}),

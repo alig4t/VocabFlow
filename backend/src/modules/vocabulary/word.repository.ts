@@ -73,9 +73,13 @@ export class WordRepository {
             })),
     }
 
-    const orderBy: Prisma.WordOrderByWithRelationInput = {
-      [sort]: order,
-    }
+    // Many words share a chapter, and Postgres returns ties in an arbitrary order
+    // that changes when a row is edited — so pages could repeat or skip words.
+    const orderBy: Prisma.WordOrderByWithRelationInput[] = [
+      { [sort]: order },
+      { createdAt: 'asc' },
+      { id: 'asc' },
+    ]
 
     const [words, total] = await prisma.$transaction([
       prisma.word.findMany({

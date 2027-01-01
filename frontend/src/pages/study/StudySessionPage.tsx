@@ -17,6 +17,8 @@ import {
 import { useStudyToday } from "@/hooks/useStudy";
 import { usePlans } from "@/hooks/usePlans";
 import { useSettings } from "@/hooks/useSettings";
+import { useCardPronunciation } from "@/hooks/useCardPronunciation";
+import { useEditWord } from "@/hooks/useEditWord";
 import { studyService } from "@/services/study.service";
 import { cn } from "@/lib/utils";
 import { isNative } from "@/lib/platform";
@@ -25,17 +27,16 @@ import {
   endStudySession,
   rescheduleNotifications,
 } from "@/lib/notifications";
+import { playPronunciation, stopPronunciation } from "@/lib/pronounce";
 import {
-  playPronunciation,
-  stopPronunciation,
-  warmUpPronunciation,
-} from "@/lib/pronounce";
-import type { ReviewMode, StudyAnswer, Word } from "@/types";
-
-interface QueueItem {
-  word: Word;
-  isNew: boolean;
-}
+  clearPersistedSession,
+  loadPersistedSession,
+  planSignature,
+  savePersistedSession,
+  type QueueItem,
+  type SessionOutcomes,
+} from "@/lib/studySession";
+import type { ReviewMode, StudyAnswer } from "@/types";
 
 const MUTE_KEY = "vocab_review_muted";
 
@@ -55,27 +56,6 @@ function loadMuted(): boolean {
   }
 }
 
-// Persist the in-progress session (queue, position, tallies) so leaving the
-// page (back button, accidental nav, phone lock) and returning resumes at the
-// exact same card instead of re-fetching and losing position. Cleared on
-// finish.
-// v2: the tally switched from button presses to per-word outcomes, so a session
-// persisted by the old build can't be resumed — bumping the key drops it.
-const SESSION_KEY = "vocab_study_session_v2";
-
-/**
- * Native: `localStorage`, so the in-progress session survives the app being
- * fully closed (Android can kill the WebView process while backgrounded,
- * wiping `sessionStorage` mid-session) — otherwise the day's timer and tallies
- * silently reset on reopen. Web: `sessionStorage`, unchanged — closing the tab
- * is a clearer "I'm done" signal there, and `localStorage` would leak the
- * session across separate tabs of the same origin.
- * Staleness (see the `stale` check below) still bounds how long either can live.
- */
-function sessionStore(): Storage {
-  return isNative() ? localStorage : sessionStorage;
-}
-
 /**
  * Mirrors `DAY_START_HOUR` in `backend/src/modules/study/srs.ts` and
  * `frontend/src/offline/srs.ts` — the study day rolls over at 06:00 local,
@@ -92,104 +72,11 @@ function startOfStudyDay(d: Date): Date {
 }
 
 /**
- * Per-word outcome sets. The summary counts WORDS, not button presses:
- * - a word answered wrong and then right later is ONE wrong word (not one wrong
- *   + one correct), so درست + نادرست always equals the words studied;
- * - the first "خواندم" on a brand-new word is not an outcome at all — it sends
- *   AGAIN to the SM-2 scheduler (the word must return today) but the user was
- *   never asked to recall it, so it must not count as a mistake.
- */
-interface SessionOutcomes {
-  /** Answered EASY or HARD at least once. */
-  rated: string[];
-  /** Got a real "بلد نیستم" — a first-exposure read does NOT land here. */
-  wrong: string[];
-  /** Answered HARD at least once (overlaps `rated`). */
-  hard: string[];
-  /** Skipped at least once. */
-  skipped: string[];
-}
-
-interface PersistedSession {
-  queue: QueueItem[];
-  index: number;
-  outcomes: SessionOutcomes;
-  introducedNew: string[];
-  seenNewOnce: string[];
-  startedAt: string;
-  /**
-   * Accumulated ACTIVE study time in ms (app foregrounded). Backgrounded/
-   minimized time is excluded — see the tracking refs in the component.
-   * Optional so an older persisted session (pre-dating this field) still
-   * resumes/flushes with the legacy wall-clock fallback.
-   */
-  activeMs?: number;
-  /**
-   * Timestamp of the last answer recorded into this session (updated on every
-   * `persist()` call). Used only when this session turns out to be stale and
-   * gets flushed instead of resumed — it bounds that flushed session's
-   * `endedAt`/duration to when the user was actually last active, not to
-   * whenever the app happens to notice the staleness (which could be much
-   * later). Optional so an older persisted session (pre-dating this field)
-   * still flushes, just falling back to `startedAt`.
-   */
-  lastActivityAt?: string;
-  /**
-   * Active learning-PLAN ids at the moment this queue was built (sorted).
-   * Compared against the CURRENT plan list before resuming. Deliberately
-   * plan-level, not book-level: `useWatchlistBooks()` dedupes by book, so two
-   * volumes of the SAME book (e.g. "4000 Essential Words" vol 1 + vol 2) show
-   * up as one watchlist entry — adding/removing one of those volumes leaves
-   * the book-id set unchanged and would go undetected. Plan ids are 1:1 with
-   * volumes, so this also catches "book added" (contributes nothing to the
-   * queue yet, so nothing in it looks stale on its own).
-   */
-  planIds?: string[];
-}
-
-function loadPersistedSession(): PersistedSession | null {
-  try {
-    const raw = sessionStore().getItem(SESSION_KEY);
-    return raw ? (JSON.parse(raw) as PersistedSession) : null;
-  } catch {
-    return null;
-  }
-}
-
-function savePersistedSession(s: PersistedSession) {
-  try {
-    sessionStore().setItem(SESSION_KEY, JSON.stringify(s));
-  } catch {
-    /* ignore (quota / private mode) */
-  }
-}
-
-function clearPersistedSession() {
-  // Clear both unconditionally — cheap, and drops any leftover key in the
-  // storage `sessionStore()` isn't currently pointing at.
-  try {
-    localStorage.removeItem(SESSION_KEY);
-  } catch {
-    /* ignore */
-  }
-  try {
-    sessionStorage.removeItem(SESSION_KEY);
-  } catch {
-    /* ignore */
-  }
-}
-
-/**
  * Word-outcome stats shared by `finish()` (live `Set` refs) and the
  * stale-session flush path (persisted arrays) — see `SessionOutcomes`.
  */
 function computeSessionStats(
-  outcomes: {
-    rated: string[];
-    wrong: string[];
-    hard: string[];
-    skipped: string[];
-  },
+  outcomes: SessionOutcomes,
   newCount: number,
   durationSec: number,
 ): SessionStats {
@@ -333,11 +220,23 @@ export function StudySessionPage() {
     isFetching,
     refetch,
   } = useStudyToday();
-  const { data: settings } = useSettings();
-  const { data: plans, isFetching: isPlansFetching } = usePlans();
+  const { data: settings, isLoading: isSettingsLoading } = useSettings();
+  const {
+    data: plans,
+    isFetching: isPlansFetching,
+    isError: isPlansError,
+    refetch: refetchPlans,
+  } = usePlans();
+  const editWord = useEditWord();
 
+  // Frozen with the queue: a refetch after the setting changed elsewhere must
+  // not turn the cards around (or file their answers under the other direction).
+  const [sessionMode, setSessionMode] = useState<ReviewMode | null>(null);
   const mode: ReviewMode =
-    today?.meta.direction ?? settings?.studyDirection ?? "EN_TO_FA";
+    sessionMode ??
+    today?.meta.direction ??
+    settings?.studyDirection ??
+    "EN_TO_FA";
   const autoPlay = settings?.autoPlayAudio ?? true;
   const showPhonetics = settings?.showPhonetics ?? true;
   const showExamples = settings?.showExamples ?? true;
@@ -449,21 +348,23 @@ export function StudySessionPage() {
   // by Read/Again), it uses the standard AnswerBar.
   const seenNewOnce = useRef<Set<string>>(new Set());
 
-  // Mirrors `plans` (current active plan ids, sorted) into a ref so `persist`
+  // Mirrors `plans` (see `planSignature`) into a ref so `persist`
   // can snapshot it without depending on `plans` directly — `persist`'s
   // identity is used as a dep elsewhere and doesn't need to change every time
   // the plans query refetches.
-  const planIdsRef = useRef<string[]>([]);
+  const plansRef = useRef("");
   useEffect(() => {
-    if (plans) planIdsRef.current = plans.map((p) => p.id).sort();
+    if (plans) plansRef.current = planSignature(plans);
   }, [plans]);
 
   /** Snapshot the live session (queue position + every outcome set) to storage. */
   const persist = useCallback(
-    (q: QueueItem[], i: number) => {
+    (q: QueueItem[], i: number, direction: ReviewMode, showAnswer = false) => {
       savePersistedSession({
         queue: q,
         index: i,
+        flipped: showAnswer,
+        direction,
         outcomes: {
           rated: [...ratedWords.current],
           wrong: [...wrongWords.current],
@@ -475,7 +376,7 @@ export function StudySessionPage() {
         startedAt: startedAtRef.current.toISOString(),
         activeMs: totalActiveMs(),
         lastActivityAt: new Date().toISOString(),
-        planIds: planIdsRef.current,
+        plans: plansRef.current,
       });
     },
     [totalActiveMs],
@@ -494,11 +395,14 @@ export function StudySessionPage() {
     // is still in flight. Once resumed there's no second chance to catch it
     // (the guard above short-circuits on every later run).
     if (plans === undefined || isPlansFetching) return;
+    // Same for today's data: it says which direction is being studied now, and
+    // a cached copy may predate a switch made on Home a moment ago.
+    if (!today || isFetching) return;
 
-    const currentIds = plans.map((p) => p.id).sort();
+    const direction = today.meta.direction;
+    plansRef.current = planSignature(plans);
     const persisted = loadPersistedSession();
     if (persisted && persisted.queue.length > 0) {
-      const persistedIds = persisted.planIds;
       const persistedStart = new Date(persisted.startedAt);
       // The study day rolled over (06:00 boundary) while this session sat
       // unfinished — today's queue is for a new day now, so the old one can't
@@ -506,19 +410,22 @@ export function StudySessionPage() {
       const crossedStudyDay =
         startOfStudyDay(persistedStart).getTime() !==
         startOfStudyDay(new Date()).getTime();
-      // Compare the FULL plan id set, not just "did a queued word's plan get
+      // Compare the FULL plan set, not just "did a queued word's plan get
       // removed" — a plan ADDED after the queue was built contributes no
       // words to it, so nothing in the queue looks stale even though "امروز"
       // should now include more. A missing snapshot (older persisted session,
       // pre-dating this field) is treated as stale too, so it self-heals once.
+      // The direction matters just as much: resuming an EN→FA queue after the
+      // user switched would write its answers to the FA→EN schedule.
       const stale =
         crossedStudyDay ||
-        !persistedIds ||
-        persistedIds.length !== currentIds.length ||
-        persistedIds.some((id, i) => id !== currentIds[i]);
+        persisted.direction !== direction ||
+        persisted.plans !== plansRef.current;
       if (!stale) {
         setQueue(persisted.queue);
         setIndex(persisted.index);
+        setFlipped(persisted.flipped ?? false);
+        setSessionMode(direction);
         ratedWords.current = new Set(persisted.outcomes?.rated ?? []);
         wrongWords.current = new Set(persisted.outcomes?.wrong ?? []);
         hardWords.current = new Set(persisted.outcomes?.hard ?? []);
@@ -536,7 +443,7 @@ export function StudySessionPage() {
         segmentStartRef.current = Date.now();
         return;
       }
-      // Discarding progress that was never recorded (plan set changed
+      // Discarding progress that was never recorded (plans or direction changed
       // mid-session, or the study day rolled over while the app sat closed) —
       // flush it as its own session first so the time/words already spent
       // aren't silently lost. Bounded by `lastActivityAt`, not "now": the app
@@ -591,18 +498,17 @@ export function StudySessionPage() {
       clearPersistedSession();
     }
 
-    if (today && !isFetching) {
-      const initial = [
-        ...today.due.map((w) => ({ word: w, isNew: false })),
-        ...today.new.map((w) => ({ word: w, isNew: true })),
-      ];
-      setQueue(initial);
-      startedAtRef.current = new Date();
-      activeMsRef.current = 0;
-      lastActiveRef.current = Date.now();
-      segmentStartRef.current = Date.now();
-      if (initial.length > 0) persist(initial, 0);
-    }
+    const initial = [
+      ...today.due.map((w) => ({ word: w, isNew: false })),
+      ...today.new.map((w) => ({ word: w, isNew: true })),
+    ];
+    setQueue(initial);
+    setSessionMode(direction);
+    startedAtRef.current = new Date();
+    activeMsRef.current = 0;
+    lastActiveRef.current = Date.now();
+    segmentStartRef.current = Date.now();
+    if (initial.length > 0) persist(initial, 0, direction);
   }, [today, queue, isFetching, persist, plans, isPlansFetching, queryClient]);
 
   // Leaving the session (even mid-way) → refresh the dashboard + today counts so
@@ -694,7 +600,7 @@ export function StudySessionPage() {
           answerInFlight.current = true;
           setAnswerSaving(true);
           setAnswerError("");
-          const pending = studyService.answer(cur.word.id, a);
+          const pending = studyService.answer(cur.word.id, a, mode);
           const settled = pending.catch(() => undefined);
           pendingAnswers.current.add(settled);
           try {
@@ -716,7 +622,7 @@ export function StudySessionPage() {
           }
         } else {
           const pending = studyService
-            .answer(cur.word.id, a)
+            .answer(cur.word.id, a, mode)
             .catch((e) => console.error("answer failed", e));
           pendingAnswers.current.add(pending);
           void pending.finally(() => pendingAnswers.current.delete(pending));
@@ -755,10 +661,10 @@ export function StudySessionPage() {
       } else {
         setIndex(nextIndex);
         setFlipped(false);
-        persist(nextQueue, nextIndex);
+        persist(nextQueue, nextIndex, mode);
       }
     },
-    [current, queue, index, finish, persist, queryClient],
+    [current, queue, index, mode, finish, persist, queryClient],
   );
 
   const toggleFlip = useCallback(() => {
@@ -779,18 +685,22 @@ export function StudySessionPage() {
     });
   }, []);
 
-  // Auto-play the English word when entering a new card (EN→FA, unmuted, enabled).
-  useEffect(() => {
-    if (!muted && autoPlay && mode === "EN_TO_FA" && current && !summary) {
-      playPronunciation(current.word);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current?.word.id, summary]);
+  // Keyed by position, not word: a requeued word can directly follow itself.
+  useCardPronunciation({
+    word: summary || isSettingsLoading ? null : (current?.word ?? null),
+    cardKey: index,
+    mode,
+    flipped,
+    enabled: !muted && autoPlay,
+  });
 
-  useEffect(() => {
-    warmUpPronunciation();
-    return () => stopPronunciation();
-  }, []);
+  // Save the exact spot (answer showing) so the editor's back button returns to
+  // this card; the edited text is written into the saved queue on save.
+  const handleEdit = useCallback(() => {
+    if (!editWord || !current || !queue || answerInFlight.current) return;
+    persist(queue, index, mode, true);
+    editWord(current.word.id);
+  }, [editWord, current, queue, index, mode, persist]);
 
   // Keyboard: Space flips; once flipped, 1=Again 2=Hard 3=Easy S=Skip; P pronounce.
   useEffect(() => {
@@ -802,6 +712,15 @@ export function StudySessionPage() {
       )
         return;
       if (summary || !current) return;
+      // Leave browser shortcuts (Ctrl+P, Ctrl+S…) alone.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Enter on a focused control activates that control, not "خواندم".
+      if (
+        e.key === "Enter" &&
+        e.target instanceof HTMLElement &&
+        e.target.closest("button, a")
+      )
+        return;
       if (e.key === " " || e.code === "Space") {
         e.preventDefault();
         toggleFlip();
@@ -859,7 +778,13 @@ export function StudySessionPage() {
     );
   }
 
-  if (isLoading || (today && queue === null)) {
+  // Only while there is no session yet — a failed background refetch must not
+  // replace the card the user is studying.
+  const loadFailed =
+    queue === null &&
+    ((isError && !today) || (isPlansError && plans === undefined));
+
+  if (!loadFailed && (isLoading || (today && queue === null))) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-6">
         <div className="h-[420px] animate-pulse rounded-2xl bg-muted" />
@@ -867,7 +792,7 @@ export function StudySessionPage() {
     );
   }
 
-  if (isError) {
+  if (loadFailed) {
     return (
       <div
         dir="rtl"
@@ -876,7 +801,14 @@ export function StudySessionPage() {
         <p className="text-sm font-medium text-destructive">
           خطا در بارگذاری مطالعه امروز.
         </p>
-        <Button variant="outline" className="mt-4" onClick={() => refetch()}>
+        <Button
+          variant="outline"
+          className="mt-4"
+          onClick={() => {
+            void refetch();
+            if (isPlansError) void refetchPlans();
+          }}
+        >
           تلاش دوباره
         </Button>
       </div>
@@ -1016,6 +948,8 @@ export function StudySessionPage() {
             onToggle={toggleFlip}
             showPhonetics={showPhonetics}
             showExamples={showExamples}
+            muted={muted}
+            onEdit={editWord && handleEdit}
           />
 
           <fieldset

@@ -13,7 +13,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { HeroBlob } from "./HeroBlob";
 import { HeroPattern } from "./HeroPattern";
+import { StudyDirectionSwitch } from "./StudyDirectionSwitch";
 import { useStudyToday } from "@/hooks/useStudy";
+import { useSettings, useUpdateSettings } from "@/hooks/useSettings";
 import { faNum, faPercent } from "@/lib/format";
 
 interface StudyTodayHeroProps {
@@ -138,6 +140,9 @@ export function StudyTodayHero({
 }: StudyTodayHeroProps) {
   const navigate = useNavigate();
   const { data, isLoading, isError, refetch } = useStudyToday();
+  const { data: settings } = useSettings();
+  const updateSettings = useUpdateSettings();
+  const switching = updateSettings.isPending;
   const meta = data?.meta;
   const remaining = (meta?.dueCount ?? 0) + (meta?.newCount ?? 0);
   const reviewed = meta?.reviewedToday ?? 0;
@@ -170,7 +175,17 @@ export function StudyTodayHero({
       <div className="dashboard-hero-inner">
         <div className="dashboard-hero-main">
           <div className="dashboard-hero-copy">
-            <p className="dashboard-hero-eyebrow">برنامه‌ی امروز</p>
+            {meta && hasPlans && !failed ? (
+              <StudyDirectionSwitch
+                value={settings?.studyDirection ?? meta.direction}
+                disabled={switching}
+                onChange={(studyDirection) =>
+                  updateSettings.mutateAsync({ studyDirection })
+                }
+              />
+            ) : (
+              <p className="dashboard-hero-eyebrow">برنامه‌ی امروز</p>
+            )}
             {isLoading ? (
               <div className="flex flex-col items-center" aria-hidden="true">
                 <Skeleton className="dashboard-hero-skeleton mt-3 h-14 w-44" />
@@ -327,6 +342,8 @@ export function StudyTodayHero({
             <>
               <Button
                 className="dashboard-hero-cta"
+                // The queue on screen still belongs to the previous direction.
+                disabled={switching}
                 onClick={() =>
                   failed
                     ? void refetch()

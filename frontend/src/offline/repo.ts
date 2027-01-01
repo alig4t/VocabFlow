@@ -1,3 +1,4 @@
+import type { SQLiteDBConnection } from "@capacitor-community/sqlite";
 import { query, run, uid, withTransaction } from "./db";
 import { consumeTrialDay } from "../lib/entitlement";
 import {
@@ -655,6 +656,42 @@ export async function removeFromWatchlist(
 }
 
 // ── Word editing ─────────────────────────────────────────────────────────────
+type PhraseInput = {
+  patternEng: string;
+  patternPer?: string;
+  order?: number;
+  examples?: { engSentence: string; perTranslation: string; order?: number }[];
+};
+
+/** Replace a word's phrases, like the API does when `phrases` is provided. */
+async function replacePhrases(
+  tx: SQLiteDBConnection,
+  wordId: string,
+  phrases: PhraseInput[],
+): Promise<void> {
+  await tx.run(
+    "DELETE FROM word_phrase_examples WHERE phrase_id IN (SELECT id FROM word_phrases WHERE word_id = ?)",
+    [wordId],
+    false,
+  );
+  await tx.run("DELETE FROM word_phrases WHERE word_id = ?", [wordId], false);
+  for (const [i, p] of phrases.entries()) {
+    const phraseId = uid();
+    await tx.run(
+      "INSERT INTO word_phrases (id, word_id, pattern_eng, pattern_per, ord) VALUES (?, ?, ?, ?, ?)",
+      [phraseId, wordId, p.patternEng, p.patternPer ?? "", p.order ?? i],
+      false,
+    );
+    for (const [j, ex] of (p.examples ?? []).entries()) {
+      await tx.run(
+        "INSERT INTO word_phrase_examples (id, phrase_id, eng_sentence, per_translation, ord) VALUES (?, ?, ?, ?, ?)",
+        [uid(), phraseId, ex.engSentence, ex.perTranslation, ex.order ?? j],
+        false,
+      );
+    }
+  }
+}
+
 export async function updateWord(
   id: string,
   data: Record<string, unknown>,
@@ -669,6 +706,7 @@ export async function updateWord(
     pronunciationAudio: "pronunciation_audio",
     pronunciation: "pronunciation",
     partOfSpeech: "part_of_speech",
+    wordForms: "word_forms",
     chapter: "chapter",
     unit: "unit",
     lessonId: "lesson_id",
@@ -681,36 +719,59 @@ export async function updateWord(
       vals.push(data[k] ?? null);
     }
   }
+  for (const k of ["synonyms", "antonyms"] as const) {
+    if (data[k] !== undefined) {
+      sets.push(`${k} = ?`);
+      vals.push(JSON.stringify(data[k]));
+    }
+  }
   sets.push("updated_at = ?");
   vals.push(now());
   vals.push(id);
-  if (sets.length > 1)
-    await run(`UPDATE words SET ${sets.join(", ")} WHERE id = ?`, vals);
+  await withTransaction(async (tx) => {
+    await tx.run(
+      `UPDATE words SET ${sets.join(", ")} WHERE id = ?`,
+      vals as never[],
+      false,
+    );
+    if (data.phrases !== undefined)
+      await replacePhrases(tx, id, data.phrases as PhraseInput[]);
+  });
   return getWord(id);
 }
 
 export async function createWord(data: Record<string, unknown>): Promise<Word> {
   const id = uid();
   const ts = now();
-  await run(
-    `INSERT INTO words (id, eng, per, description, description_per, primary_example, primary_example_trs, pronunciation_audio, chapter, unit, lesson_id, synonyms, antonyms, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', '[]', ?, ?)`,
-    [
-      id,
-      data.eng ?? "",
-      data.per ?? "",
-      data.description ?? null,
-      data.descriptionPer ?? null,
-      data.primaryExample ?? null,
-      data.primaryExampleTrs ?? null,
-      data.pronunciationAudio ?? null,
-      data.chapter ?? null,
-      data.unit ?? null,
-      data.lessonId ?? null,
-      ts,
-      ts,
-    ],
-  );
+  const values = [
+    id,
+    data.eng ?? "",
+    data.per ?? "",
+    data.description ?? null,
+    data.descriptionPer ?? null,
+    data.pronunciation ?? null,
+    data.partOfSpeech ?? null,
+    data.wordForms ?? null,
+    JSON.stringify(data.synonyms ?? []),
+    JSON.stringify(data.antonyms ?? []),
+    data.primaryExample ?? null,
+    data.primaryExampleTrs ?? null,
+    data.pronunciationAudio ?? null,
+    data.chapter ?? null,
+    data.unit ?? null,
+    data.lessonId ?? null,
+    ts,
+    ts,
+  ];
+  await withTransaction(async (tx) => {
+    await tx.run(
+      `INSERT INTO words (id, eng, per, description, description_per, pronunciation, part_of_speech, word_forms, synonyms, antonyms, primary_example, primary_example_trs, pronunciation_audio, chapter, unit, lesson_id, created_at, updated_at)
+       VALUES (${values.map(() => "?").join(", ")})`,
+      values as never[],
+      false,
+    );
+    await replacePhrases(tx, id, (data.phrases as PhraseInput[]) ?? []);
+  });
   return getWord(id);
 }
 
@@ -745,7 +806,7 @@ export async function addExample(
 export async function updateExample(
   _wordId: string,
   exampleId: string,
-  data: { engSentence?: string; perTranslation?: string },
+  data: { engSentence?: string; perTranslation?: string; order?: number },
 ): Promise<WordExample> {
   const sets: string[] = [];
   const vals: unknown[] = [];
@@ -756,6 +817,10 @@ export async function updateExample(
   if (data.perTranslation !== undefined) {
     sets.push("per_translation = ?");
     vals.push(data.perTranslation);
+  }
+  if (data.order !== undefined) {
+    sets.push("ord = ?");
+    vals.push(data.order);
   }
   if (sets.length) {
     vals.push(exampleId);
@@ -1571,20 +1636,41 @@ export async function getStudyToday(now = new Date()): Promise<StudyToday> {
 
   // Due reviews, capped per volume by that plan's own dailyGoal (oldest-due
   // first, so a cap only ever defers the least-urgent words) — mirrors the
-  // backend's per-plan cap in study.service.ts.
-  const dueIds: string[] = [];
-  for (const p of plans) {
-    const dueRows = await query<{ word_id: string }>(
-      `SELECT p.word_id FROM progress p
+  // backend's per-plan cap in study.service.ts. The cap is for the whole DAY:
+  // reviews already started today use it up, otherwise every fetch would refill
+  // the queue from the backlog. Words answered today that are still due (AGAIN /
+  // "خواندم") stay in the queue regardless.
+  const answeredToday = `SELECT word_id FROM review_events
+         WHERE review_mode=? AND reviewed_at>=? AND reviewed_at<=?`;
+  const todayBinds = [mode, dayStartIso, dayEndIso];
+  const dueFrom = `SELECT p.word_id FROM progress p
        JOIN words w ON p.word_id=w.id JOIN lessons l ON w.lesson_id=l.id
        WHERE p.review_mode=? AND p.introduced_at IS NOT NULL
          AND p.next_review_at IS NOT NULL AND p.next_review_at<=?
-         AND l.volume_id=?
+         AND l.volume_id=?`;
+  const dueIds: string[] = [];
+  for (const p of plans) {
+    // Words introduced today are left out: they belong to the new-word quota.
+    const started = await query<{ c: number }>(
+      `SELECT COUNT(*) AS c FROM progress p
+       JOIN words w ON p.word_id=w.id JOIN lessons l ON w.lesson_id=l.id
+       WHERE p.review_mode=? AND p.introduced_at<? AND l.volume_id=?
+         AND p.word_id IN (${answeredToday})`,
+      [mode, dayStartIso, p.volume_id, ...todayBinds],
+    );
+    const reviewCapacity = Math.max(0, p.daily_goal - (started[0]?.c ?? 0));
+    const backlog = await query<{ word_id: string }>(
+      `${dueFrom} AND p.word_id NOT IN (${answeredToday})
        ORDER BY p.next_review_at ASC
        LIMIT ?`,
-      [mode, dayEndIso, p.volume_id, p.daily_goal],
+      [mode, dayEndIso, p.volume_id, ...todayBinds, reviewCapacity],
     );
-    dueIds.push(...dueRows.map((r) => r.word_id));
+    const repeats = await query<{ word_id: string }>(
+      `${dueFrom} AND p.word_id IN (${answeredToday})
+       ORDER BY p.next_review_at ASC`,
+      [mode, dayEndIso, p.volume_id, ...todayBinds],
+    );
+    dueIds.push(...[...backlog, ...repeats].map((r) => r.word_id));
   }
 
   // New words per plan.
@@ -1782,9 +1868,9 @@ export async function getTodayHardWords(
 export async function answerStudy(
   wordId: string,
   answer: StudyAnswer,
+  reviewMode?: ReviewMode,
 ): Promise<StudyAnswerResult> {
-  const settings = await getSettings();
-  const mode = settings.studyDirection;
+  const mode = reviewMode ?? (await getSettings()).studyDirection;
   let trialChanged = false;
   const result = await withTransaction(async (tx) => {
     const query = async <T>(
@@ -1939,10 +2025,12 @@ export async function recordStudySession(
       now(),
     ],
   );
-  const endedAt = new Date(summary.endedAt);
+  // Sessions belong to the study day they started in, so one that runs past
+  // 06:00 must be totalled there or its own numbers would be missing.
+  const startedAt = new Date(summary.startedAt);
   const today = await sessionTotalsBetween(
-    startOfDay(endedAt).toISOString(),
-    endOfDay(endedAt).toISOString(),
+    startOfDay(startedAt).toISOString(),
+    endOfDay(startedAt).toISOString(),
   );
   return { id, today };
 }

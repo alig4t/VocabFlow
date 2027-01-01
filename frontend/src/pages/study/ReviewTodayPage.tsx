@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   ChevronLeft,
@@ -19,13 +19,11 @@ import { ReviewActions } from "@/components/vocabulary/ReviewActions";
 import { useTodayNewWords, useTodayHardWords } from "@/hooks/useStudy";
 import { useSettings } from "@/hooks/useSettings";
 import { useUpdateWordStatus } from "@/hooks/useProgress";
+import { useCardPronunciation } from "@/hooks/useCardPronunciation";
+import { useEditWord } from "@/hooks/useEditWord";
 import { cn } from "@/lib/utils";
 import { isNative } from "@/lib/platform";
-import {
-  playPronunciation,
-  stopPronunciation,
-  warmUpPronunciation,
-} from "@/lib/pronounce";
+import { playPronunciation, stopPronunciation } from "@/lib/pronounce";
 import type { ReviewMode, Word } from "@/types";
 
 const MUTE_KEY = "vocab_review_muted";
@@ -37,6 +35,19 @@ function loadMuted(): boolean {
     return false;
   }
 }
+
+type Mark = "KNOWN" | "NOT_KNOWN";
+
+/**
+ * Where to resume after editing a word. Tied to the history entry, so only the
+ * editor's "back" restores it — opening the practice again starts fresh.
+ */
+let editReturn: {
+  locationKey: string;
+  wordId: string;
+  mode: ReviewMode;
+  marks: Record<string, Mark>;
+} | null = null;
 
 /**
  * "تمرین: مرور مجدد واژگان جدید امروز" — a free-review replay of the words the
@@ -57,7 +68,12 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
   const { data, isLoading, isError, isFetching, refetch } = hardPractice
     ? hardQuery
     : newQuery;
-  const { data: settings } = useSettings();
+  const { data: settings, isLoading: isSettingsLoading } = useSettings();
+  const editWord = useEditWord();
+  const { key: locationKey } = useLocation();
+  const [resume] = useState(() =>
+    editReturn?.locationKey === locationKey ? editReturn : null,
+  );
   const { mutate: updateStatus } = useUpdateWordStatus();
 
   // Frozen word list: marking a word updates it in place (so its badge changes)
@@ -67,9 +83,14 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
   const [flipped, setFlipped] = useState(false);
   const [muted, setMuted] = useState<boolean>(loadMuted);
   const [finished, setFinished] = useState(false);
-  const [tally, setTally] = useState({ known: 0, notKnown: 0 });
+  // One mark per word: going back and changing an answer replaces it.
+  const [marks, setMarks] = useState<Record<string, Mark>>(resume?.marks ?? {});
+  const tally = {
+    known: Object.values(marks).filter((m) => m === "KNOWN").length,
+    notKnown: Object.values(marks).filter((m) => m === "NOT_KNOWN").length,
+  };
 
-  const [mode, setMode] = useState<ReviewMode | null>(null);
+  const [mode, setMode] = useState<ReviewMode | null>(resume?.mode ?? null);
   const activeMode: ReviewMode =
     mode ?? data?.direction ?? settings?.studyDirection ?? "EN_TO_FA";
 
@@ -80,8 +101,17 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
   // would keep showing a book that was just removed from the watchlist, with
   // no second chance once `words` is non-null (same contract as ReviewPage).
   useEffect(() => {
-    if (words === null && data && !isFetching) setWords(data.words);
-  }, [data, words, isFetching]);
+    if (words !== null || !data || isFetching) return;
+    setWords(data.words);
+    // `editReturn` is cleared by "تمرین دوباره", which must start at the top.
+    const at = resume
+      ? data.words.findIndex((w) => w.id === resume.wordId)
+      : -1;
+    if (editReturn && at >= 0) {
+      setIndex(at);
+      setFlipped(true);
+    }
+  }, [data, words, isFetching, resume]);
 
   const total = words?.length ?? 0;
   const currentWord = words && index < total ? words[index] : null;
@@ -123,7 +153,7 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
   }, []);
 
   const markStatus = useCallback(
-    (status: "KNOWN" | "NOT_KNOWN") => {
+    (status: Mark) => {
       if (!currentWord) return;
       const wordId = currentWord.id;
       setWords((list) =>
@@ -149,11 +179,7 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
             : w,
         ),
       );
-      setTally((t) =>
-        status === "KNOWN"
-          ? { ...t, known: t.known + 1 }
-          : { ...t, notKnown: t.notKnown + 1 },
-      );
+      setMarks((m) => ({ ...m, [wordId]: status }));
       updateStatus({ wordId, reviewMode: activeMode, status });
       goNext();
     },
@@ -167,27 +193,33 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
   );
 
   const restart = useCallback(() => {
+    editReturn = null;
     setFinished(false);
     setIndex(0);
     setFlipped(false);
-    setTally({ known: 0, notKnown: 0 });
+    setMarks({});
     setWords(null);
     refetch();
   }, [refetch]);
 
-  // Auto-play the English word on entering a card (EN→FA, unmuted) — same rule
-  // as the daily session and free review.
-  useEffect(() => {
-    if (!muted && activeMode === "EN_TO_FA" && currentWord && !finished) {
-      playPronunciation(currentWord);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentWord?.id, finished]);
+  useCardPronunciation({
+    word: finished || isSettingsLoading ? null : currentWord,
+    cardKey: currentWord?.id ?? "",
+    mode: activeMode,
+    flipped,
+    enabled: !muted && (settings?.autoPlayAudio ?? true),
+  });
 
-  useEffect(() => {
-    warmUpPronunciation();
-    return () => stopPronunciation();
-  }, []);
+  const handleEdit = useCallback(() => {
+    if (!editWord || !currentWord) return;
+    editReturn = {
+      locationKey,
+      wordId: currentWord.id,
+      mode: activeMode,
+      marks,
+    };
+    editWord(currentWord.id);
+  }, [editWord, currentWord, locationKey, activeMode, marks]);
 
   // Keyboard: arrows navigate, Space flips, P pronounces, up/down mark manually.
   useEffect(() => {
@@ -199,6 +231,8 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
       )
         return;
       if (finished || !currentWord) return;
+      // Leave browser shortcuts (Ctrl+P…) alone.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       if (e.key === "ArrowLeft") {
         e.preventDefault();
@@ -502,6 +536,7 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
             muted={muted}
             showPhonetics={settings?.showPhonetics ?? true}
             showExamples={settings?.showExamples ?? true}
+            onEdit={editWord && handleEdit}
           />
 
           <div className="flex items-center justify-center gap-2">

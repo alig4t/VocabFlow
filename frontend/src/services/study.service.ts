@@ -3,6 +3,7 @@ import { API_ENDPOINTS } from "@/config/api";
 import { isNative } from "@/lib/platform";
 import { subscriptionService } from "./subscription.service";
 import type {
+  ReviewMode,
   StudyAnswer,
   StudyAnswerResult,
   StudyToday,
@@ -53,14 +54,23 @@ export const studyService = {
       .then((r) => r.data);
   },
 
-  answer(wordId: string, answer: StudyAnswer): Promise<StudyAnswerResult> {
+  /** `reviewMode` is the direction the card was shown in. */
+  answer(
+    wordId: string,
+    answer: StudyAnswer,
+    reviewMode: ReviewMode,
+  ): Promise<StudyAnswerResult> {
     if (isNative())
       return subscriptionService
         .assertAccess()
         .then(() => off())
-        .then((o) => o.answerStudy(wordId, answer));
+        .then((o) => o.answerStudy(wordId, answer, reviewMode));
     return api
-      .post<StudyAnswerResult>(API_ENDPOINTS.study.answer, { wordId, answer })
+      .post<StudyAnswerResult>(API_ENDPOINTS.study.answer, {
+        wordId,
+        answer,
+        reviewMode,
+      })
       .then((r) => r.data);
   },
 

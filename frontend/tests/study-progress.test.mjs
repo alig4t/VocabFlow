@@ -30,7 +30,7 @@ after(() => {
 const bundled = await build({
   stdin: {
     contents: `export { getDb } from './src/offline/db';
-      export { getStudyToday, answerStudy, getDashboard, recordStudySession } from './src/offline/repo';
+      export { getStudyToday, answerStudy, getDashboard, recordStudySession, updateWord, createWord } from './src/offline/repo';
       export { StudyService } from '../backend/src/modules/study/study.service';
       export { DashboardService } from '../backend/src/modules/dashboard/dashboard.service';`,
     resolveDir: process.cwd(),
@@ -240,8 +240,10 @@ test("web today metadata uses live completed words, with the current direction a
         volume: { id: "volume", title: "Volume", book: { title: "Book" } },
       },
     ],
-    getDueWords: async () =>
+    countReviewsStartedToday: async () => 2,
+    getBacklogWords: async () =>
       Array.from({ length: 12 }, (_, i) => ({ id: `word-${i}` })),
+    getRepeatTodayWords: async () => [],
     countIntroducedToday: async () => 0,
     getNewWords: async () => [],
     getTodaySessionTotals: async () => {
@@ -372,4 +374,181 @@ test("web dashboard uses saved answers for activity with the current user, direc
   dashboard = await service.getDashboard("user", reviewedAt);
   assert.equal(dashboard.heatmap.at(-1).count, 10);
   assert.equal(dashboard.stats.reviewsToday, 10);
+});
+
+test("an answer is filed under the direction its card was shown in", async () => {
+  const { api, database, query } = await fixture();
+  database.run("UPDATE user_settings SET study_direction='FA_TO_EN'");
+  await api.answerStudy("word-1", "EASY", "EN_TO_FA");
+  assert.deepEqual(
+    (
+      await query(
+        "SELECT p.review_mode, p.repetitions, e.review_mode AS event_mode FROM progress p JOIN review_events e ON e.word_id=p.word_id WHERE p.word_id='word-1'",
+      )
+    ).values,
+    [{ review_mode: "EN_TO_FA", repetitions: 1, event_mode: "EN_TO_FA" }],
+  );
+
+  const saved = [];
+  const service = new api.StudyService({
+    wordExists: async () => true,
+    getUserSettings: async () => ({ studyDirection: "FA_TO_EN" }),
+    getProgressRow: async (_user, _word, mode) => void saved.push(mode),
+    saveSchedule: async (_user, _word, mode) => void saved.push(mode),
+    recordReviewEvent: async ({ mode }) => void saved.push(mode),
+  });
+  await service.answer("user", "word-1", "EASY", "EN_TO_FA");
+  await service.answer("user", "word-1", "EASY");
+  assert.deepEqual(saved, [
+    ...Array(3).fill("EN_TO_FA"),
+    ...Array(3).fill("FA_TO_EN"),
+  ]);
+});
+
+test("a session that runs past 06:00 is still in the totals it returns", async () => {
+  const { api } = await fixture();
+  const { today } = await api.recordStudySession({
+    startedAt: new RealDate(2026, 9, 14, 5, 50).toISOString(),
+    endedAt: new RealDate(2026, 9, 14, 6, 10).toISOString(),
+    durationSec: 1200,
+    reviewedCount: 9,
+    correctCount: 9,
+    wrongCount: 0,
+    hardCount: 0,
+    skippedCount: 0,
+    newCount: 0,
+  });
+  assert.equal(today.reviewedCount, 9);
+});
+
+test("offline word edits keep every field of the form and leave progress alone", async () => {
+  const { api, query } = await fixture();
+  await api.answerStudy("word-1", "EASY");
+  const progress = async () =>
+    (await query("SELECT * FROM progress WHERE word_id='word-1'")).values;
+  const before = await progress();
+  const content = {
+    eng: "word 1",
+    per: "معنی تازه",
+    wordForms: "words",
+    synonyms: ["term"],
+    antonyms: ["silence"],
+    phrases: [
+      {
+        patternEng: "in a word",
+        patternPer: "خلاصه",
+        order: 0,
+        examples: [
+          { engSentence: "In a word, yes.", perTranslation: "بله.", order: 0 },
+        ],
+      },
+    ],
+  };
+  const check = (word) => {
+    assert.equal(word.per, "معنی تازه");
+    assert.equal(word.wordForms, "words");
+    assert.deepEqual(word.synonyms, ["term"]);
+    assert.deepEqual(word.antonyms, ["silence"]);
+    assert.equal(word.phrases.length, 1);
+    assert.equal(word.phrases[0].examples[0].engSentence, "In a word, yes.");
+  };
+  check(await api.updateWord("word-1", content));
+  // Saving again replaces the phrases instead of duplicating them.
+  check(await api.updateWord("word-1", content));
+  // A partial update leaves the rest as it was.
+  check(await api.updateWord("word-1", { per: "معنی تازه" }));
+  check(await api.createWord(content));
+  assert.deepEqual(await progress(), before);
+  assert.equal(
+    (await query("SELECT COUNT(*) AS c FROM word_phrase_examples")).values[0].c,
+    2,
+  );
+});
+
+test("the daily review goal covers the whole day, so a backlog cannot refill today", async () => {
+  const { api, database } = await fixture();
+  database.run("UPDATE learning_plans SET daily_goal=5 WHERE id='plan'");
+  database.run(
+    "INSERT INTO words (id,eng,per,lesson_id) VALUES ('new','new','meaning','lesson')",
+  );
+  const today = async () => (await api.getStudyToday()).meta;
+  const ids = async () => (await api.getStudyToday()).due.map((w) => w.id);
+  assert.equal((await today()).dueCount, 5);
+
+  const [first, second, ...rest] = await ids();
+  await api.answerStudy(first, "EASY");
+  assert.equal((await today()).dueCount, 4);
+  // A forgotten word keeps its place instead of pulling in another one.
+  await api.answerStudy(second, "AGAIN");
+  assert.equal((await today()).dueCount, 4);
+  assert.ok((await ids()).includes(second));
+  // A new word has its own quota, but must still come back today.
+  await api.answerStudy("new", "AGAIN");
+  assert.equal((await today()).dueCount, 5);
+  assert.ok((await ids()).includes("new"));
+
+  for (const id of rest) await api.answerStudy(id, "HARD");
+  // Goal used up: only the two words that must return today are left.
+  assert.deepEqual((await ids()).sort(), ["new", second].sort());
+  assert.equal((await today()).hardTodayCount, 0);
+  await api.answerStudy(second, "EASY");
+  await api.answerStudy("new", "EASY");
+  const done = await today();
+  assert.equal(done.dueCount + done.newCount, 0);
+  assert.equal(done.reviewedToday, 6);
+  assert.ok(done.hardTodayCount > 0, "practice unlocks");
+
+  // Raising the goal offers more today; a new day starts a new allowance.
+  database.run("UPDATE learning_plans SET daily_goal=7 WHERE id='plan'");
+  assert.equal((await today()).dueCount, 2);
+  database.run("UPDATE learning_plans SET daily_goal=5 WHERE id='plan'");
+  clock = new RealDate(2026, 9, 14, 6).getTime();
+  assert.equal((await today()).dueCount, 5);
+});
+
+test("the two directions have separate daily review allowances", async () => {
+  const { api, database } = await fixture();
+  database.run("UPDATE learning_plans SET daily_goal=5 WHERE id='plan'");
+  database.run(`INSERT INTO progress (word_id,review_mode,introduced_at,next_review_at)
+    SELECT word_id,'FA_TO_EN',introduced_at,next_review_at FROM progress`);
+  for (const word of (await api.getStudyToday()).due)
+    await api.answerStudy(word.id, "EASY");
+  assert.equal((await api.getStudyToday()).meta.dueCount, 0);
+  database.run("UPDATE user_settings SET study_direction='FA_TO_EN'");
+  assert.equal((await api.getStudyToday()).meta.dueCount, 5);
+});
+
+test("web queue asks the backlog only for what is left of today's goal", async () => {
+  const { api } = await fixture();
+  const takes = [];
+  const today = async (started, repeats) => {
+    const service = new api.StudyService({
+      getUserSettings: async () => null,
+      getActivePlans: async () => [
+        {
+          id: "plan",
+          dailyNewWords: 10,
+          dailyGoal: 30,
+          volume: { id: "volume", title: "Volume", book: { title: "Book" } },
+        },
+      ],
+      countReviewsStartedToday: async () => started,
+      getBacklogWords: async (...args) => {
+        takes.push(args.at(-1));
+        return Array.from({ length: args.at(-1) }, (_, i) => ({ id: `b${i}` }));
+      },
+      getRepeatTodayWords: async () => repeats,
+      countIntroducedToday: async () => 10,
+      getNewWords: async () => [],
+      countCompletedTodayWords: async () => started,
+      countHardTodayWords: async () => 3,
+    });
+    return (await service.getToday("user", new Date())).meta;
+  };
+  assert.equal((await today(0, [])).dueCount, 30);
+  assert.equal((await today(28, [{ id: "again" }])).dueCount, 3);
+  const done = await today(31, []);
+  assert.equal(done.dueCount, 0);
+  assert.equal(done.hardTodayCount, 3);
+  assert.deepEqual(takes, [30, 2, 0]);
 });

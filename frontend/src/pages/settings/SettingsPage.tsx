@@ -447,8 +447,8 @@ export function SettingsPage() {
                   value={settings.studyDirection}
                   onChange={(v) => set({ studyDirection: v })}
                   options={[
-                    { value: "EN_TO_FA", label: "انگلیسی → فارسی" },
-                    { value: "FA_TO_EN", label: "فارسی → انگلیسی" },
+                    { value: "EN_TO_FA", label: "انگلیسی به فارسی" },
+                    { value: "FA_TO_EN", label: "فارسی به انگلیسی" },
                   ]}
                 />
               </SettingRow>

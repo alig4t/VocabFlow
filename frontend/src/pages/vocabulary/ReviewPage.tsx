@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useId } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   ChevronDown,
@@ -7,7 +7,6 @@ import {
   ChevronRight,
   Volume2,
   VolumeX,
-  SquarePen,
   SlidersHorizontal,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +15,9 @@ import { ReviewCard } from "@/components/vocabulary/ReviewCard";
 import { ReviewActions } from "@/components/vocabulary/ReviewActions";
 import { useWords } from "@/hooks/useVocabulary";
 import { useUpdateWordStatus } from "@/hooks/useProgress";
+import { useSettings } from "@/hooks/useSettings";
+import { useCardPronunciation } from "@/hooks/useCardPronunciation";
+import { useEditWord } from "@/hooks/useEditWord";
 import {
   useBooksSimple,
   useVolumesSimple,
@@ -25,11 +27,7 @@ import { useWatchlistBooks } from "@/hooks/useDashboard";
 import { cn } from "@/lib/utils";
 import { isNative } from "@/lib/platform";
 import { parseVocabParams, serializeVocabParams } from "@/lib/vocabFilters";
-import {
-  playPronunciation,
-  stopPronunciation,
-  warmUpPronunciation,
-} from "@/lib/pronounce";
+import { playPronunciation, stopPronunciation } from "@/lib/pronounce";
 import type { ReviewMode, WordStatus, Word } from "@/types";
 
 type ReviewFilter = WordStatus | "ALL";
@@ -115,11 +113,40 @@ function statusToReviewFilter(status: WordStatus | "ALL"): ReviewFilter {
 
 // Remembers the last review position (per filter scope) so returning to the
 // page — after editing a word or visiting another page — resumes where you were.
-let lastReviewPos: { key: string; index: number } | null = null;
+// The word id wins over the index: with a status filter, words marked since then
+// have left the list and every later index has shifted.
+let lastReviewPos: {
+  key: string;
+  index: number;
+  wordId?: string;
+  flipped?: boolean;
+} | null = null;
+
+/**
+ * The filters in use when the word editor was opened. In-page changes are not in
+ * the URL, so coming back would otherwise rebuild a different session. Tied to
+ * the history entry: only the editor's "back" restores it.
+ */
+let editReturn: {
+  locationKey: string;
+  mode: ReviewMode;
+  reviewFilter: ReviewFilter;
+  bookId?: string;
+  volumeId?: string;
+  lessonId?: string;
+  search: string;
+  chapter?: number;
+} | null = null;
 
 export function ReviewPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { key: locationKey } = useLocation();
+  const [resume] = useState(() =>
+    editReturn?.locationKey === locationKey ? editReturn : null,
+  );
+  const editWord = useEditWord();
+  const { data: settings, isLoading: isSettingsLoading } = useSettings();
   const filterPanelId = useId();
   const [filtersOpen, setFiltersOpen] = useState(false);
   // Seed the session from URL params carried over from the vocabulary page,
@@ -127,20 +154,30 @@ export function ReviewPage() {
   const initial = useMemo(() => parseVocabParams(searchParams), [searchParams]);
   const fromVocabulary = searchParams.get("source") === "vocabulary";
   const [search, setSearch] = useState(
-    fromVocabulary ? initial.filters.search : "",
+    resume?.search ?? (fromVocabulary ? initial.filters.search : ""),
   );
   const [chapter, setChapter] = useState(
-    fromVocabulary ? initial.filters.chapter : undefined,
+    resume
+      ? resume.chapter
+      : fromVocabulary
+        ? initial.filters.chapter
+        : undefined,
   );
   const sort = fromVocabulary ? initial.filters.sort : "chapter";
 
   const [mode, setMode] = useState<ReviewMode>(() =>
-    searchParams.get("mode") ? initial.filters.mode : loadPersistedMode(),
+    resume
+      ? resume.mode
+      : searchParams.get("mode")
+        ? initial.filters.mode
+        : loadPersistedMode(),
   );
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>(() =>
-    fromVocabulary || searchParams.has("status")
-      ? statusToReviewFilter(initial.filters.status)
-      : loadPersistedFilter(),
+    resume
+      ? resume.reviewFilter
+      : fromVocabulary || searchParams.has("status")
+        ? statusToReviewFilter(initial.filters.status)
+        : loadPersistedFilter(),
   );
   const [currentIndex, setCurrentIndex] = useState(0);
   // Whether the current card shows the translation (controlled here so Space can toggle it).
@@ -153,14 +190,14 @@ export function ReviewPage() {
   // restored from the last scope the user reviewed (persisted in localStorage).
   const persistedScope = useMemo(() => loadPersistedScope(), []);
   const urlHasScope = fromVocabulary || searchParams.has("bookId");
-  const [bookId, setBookId] = useState<string | undefined>(
-    urlHasScope ? initial.filters.bookId : persistedScope.bookId,
-  );
+  const initialScope =
+    resume ?? (urlHasScope ? initial.filters : persistedScope);
+  const [bookId, setBookId] = useState<string | undefined>(initialScope.bookId);
   const [volumeId, setVolumeId] = useState<string | undefined>(
-    urlHasScope ? initial.filters.volumeId : persistedScope.volumeId,
+    initialScope.volumeId,
   );
   const [lessonId, setLessonId] = useState<string | undefined>(
-    urlHasScope ? initial.filters.lessonId : persistedScope.lessonId,
+    initialScope.lessonId,
   );
 
   // Direct free review uses active plans; vocabulary results retain their full scope.
@@ -291,18 +328,28 @@ export function ReviewPage() {
         words: data.data,
         matchedTotal: data.meta.total,
       });
-      const saved = lastReviewPos?.key === sessionKey ? lastReviewPos.index : 0;
+      const saved = lastReviewPos?.key === sessionKey ? lastReviewPos : null;
+      const sameWord = data.data.findIndex((w) => w.id === saved?.wordId);
+      const index = sameWord >= 0 ? sameWord : (saved?.index ?? 0);
       setCurrentIndex(
-        Math.min(Math.max(0, saved), Math.max(0, data.data.length - 1)),
+        Math.min(Math.max(0, index), Math.max(0, data.data.length - 1)),
       );
-      setFlipped(false);
+      setFlipped(sameWord >= 0 && !!saved?.flipped);
     }
   }, [hasScope, sessionKey, session.key, data, isFetching, isError]);
 
   // Remember the current position so we can resume it when the page remounts.
+  const currentWordId = sessionReady
+    ? session.words[currentIndex]?.id
+    : undefined;
   useEffect(() => {
-    if (sessionReady) lastReviewPos = { key: sessionKey, index: currentIndex };
-  }, [sessionReady, sessionKey, currentIndex]);
+    if (sessionReady)
+      lastReviewPos = {
+        key: sessionKey,
+        index: currentIndex,
+        wordId: currentWordId,
+      };
+  }, [sessionReady, sessionKey, currentIndex, currentWordId]);
 
   // Persist the review filter + book/volume/lesson scope so the next visit to
   // this page restores the same filters the user last set.
@@ -374,20 +421,47 @@ export function ReviewPage() {
     });
   }
 
-  // Auto-play pronunciation when entering a new word — only in EN→FA mode and
-  // only when not muted. Triggers on word change (not on mute/mode toggles).
-  useEffect(() => {
-    if (!muted && mode === "EN_TO_FA" && currentWord) {
-      playPronunciation(currentWord);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentWord?.id]);
+  useCardPronunciation({
+    word: isSettingsLoading ? null : currentWord,
+    cardKey: currentWord?.id ?? "",
+    mode,
+    flipped,
+    enabled: !muted && (settings?.autoPlayAudio ?? true),
+  });
 
-  // Stop any audio when leaving the review page.
-  useEffect(() => {
-    warmUpPronunciation();
-    return () => stopPronunciation();
-  }, []);
+  const handleEdit = useCallback(() => {
+    if (!editWord || !currentWord) return;
+    lastReviewPos = {
+      key: sessionKey,
+      index: currentIndex,
+      wordId: currentWord.id,
+      flipped: true,
+    };
+    editReturn = {
+      locationKey,
+      mode,
+      reviewFilter,
+      bookId,
+      volumeId,
+      lessonId,
+      search,
+      chapter,
+    };
+    editWord(currentWord.id);
+  }, [
+    editWord,
+    currentWord,
+    currentIndex,
+    sessionKey,
+    locationKey,
+    mode,
+    reviewFilter,
+    bookId,
+    volumeId,
+    lessonId,
+    search,
+    chapter,
+  ]);
 
   const markStatus = useCallback(
     (status: "KNOWN" | "NOT_KNOWN") => {
@@ -443,6 +517,8 @@ export function ReviewPage() {
         e.target instanceof HTMLSelectElement
       )
         return;
+      // Leave browser shortcuts (Ctrl+P, Alt+←…) alone.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       if (e.key === "ArrowRight") {
         e.preventDefault();
@@ -825,6 +901,9 @@ export function ReviewPage() {
             flipped={flipped}
             onToggle={toggleFlip}
             muted={muted}
+            showPhonetics={settings?.showPhonetics ?? true}
+            showExamples={settings?.showExamples ?? true}
+            onEdit={editWord && handleEdit}
             compact
           />
 
@@ -862,7 +941,7 @@ export function ReviewPage() {
             </Button>
           </div>
 
-          {/* Footer: pronounce + edit link (compact) */}
+          {/* Footer: pronounce (editing lives on the card itself) */}
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
             <button
               onClick={pronounce}
@@ -871,13 +950,6 @@ export function ReviewPage() {
             >
               <Volume2 className="h-3.5 w-3.5" />
               {isNative() ? "پخش تلفظ" : "پخش تلفظ (P)"}
-            </button>
-            <button
-              onClick={() => navigate(`/admin/words/${currentWord.id}/edit`)}
-              className="inline-flex min-h-11 items-center gap-1.5 hover:text-primary transition-colors"
-            >
-              <SquarePen className="h-3.5 w-3.5" />
-              اصلاح این واژه
             </button>
           </div>
 

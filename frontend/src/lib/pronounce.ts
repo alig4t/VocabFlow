@@ -13,10 +13,14 @@
 import { isNative } from "./platform";
 
 let currentAudio: HTMLAudioElement | null = null;
+// Bumped by every stop (and so by every new playback). Engine start-up and its
+// retries are asynchronous: a request overtaken meanwhile must stay silent
+// instead of speaking over the next card.
+let speechRequest = 0;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // ── Native (device engine) ────────────────────────────────────────────────────
-async function nativeSpeak(text: string): Promise<void> {
+async function nativeSpeak(text: string, request: number): Promise<void> {
   try {
     // ایمپورت داینامیک پلاگین
     const { TextToSpeech } =
@@ -24,6 +28,7 @@ async function nativeSpeak(text: string): Promise<void> {
 
     // موتور TTS ممکن است در اولین فراخوانی‌ها آماده نباشد
     for (let attempt = 0; attempt < 6; attempt++) {
+      if (request !== speechRequest) return;
       try {
         // مستقیماً متد speak را فراخوانی می‌کنیم
         await TextToSpeech.speak({
@@ -52,7 +57,7 @@ async function nativeSpeak(text: string): Promise<void> {
 // ── Web (browser voices) ──────────────────────────────────────────────────────
 let webInit: Promise<boolean> | null = null;
 
-async function webSpeak(text: string): Promise<void> {
+async function webSpeak(text: string, request: number): Promise<void> {
   try {
     const EasySpeech = (await import("easy-speech")).default;
     if (!webInit) {
@@ -60,7 +65,9 @@ async function webSpeak(text: string): Promise<void> {
         .then(() => true)
         .catch(() => false);
     }
-    if (await webInit) {
+    const ready = await webInit;
+    if (request !== speechRequest) return;
+    if (ready) {
       const voices = EasySpeech.voices() || [];
       const voice = voices.find((v) => /^en/i.test(v.lang));
       await EasySpeech.speak({ text, voice, rate: 0.9, pitch: 1, volume: 1 });
@@ -100,11 +107,12 @@ export function warmUpPronunciation(): void {
         console.error("Failed to load TTS plugin:", err);
       });
   } else {
-    void webSpeak(""); // triggers easy-speech init without speaking
+    void webSpeak("", speechRequest); // triggers easy-speech init without speaking
   }
 }
 
 export function stopPronunciation(): void {
+  speechRequest++;
   if (currentAudio) {
     currentAudio.pause();
     currentAudio = null;
@@ -120,9 +128,9 @@ export function stopPronunciation(): void {
   }
 }
 
-function speak(text: string): Promise<void> {
-  if (!text) return Promise.resolve();
-  return isNative() ? nativeSpeak(text) : webSpeak(text);
+function speak(text: string, request: number): Promise<void> {
+  if (!text || request !== speechRequest) return Promise.resolve();
+  return isNative() ? nativeSpeak(text, request) : webSpeak(text, request);
 }
 
 // ── Playback tracking ──────────────────────────────────────────────────────────
@@ -157,6 +165,7 @@ export function playPronunciation(word: {
   stopPronunciation();
   if (!word.eng) return Promise.resolve();
 
+  const request = speechRequest;
   const token = ++playToken;
   // Notify AFTER the current call stack unwinds, so the initiator can record its
   // own token first and not reset itself.
@@ -173,9 +182,9 @@ export function playPronunciation(word: {
       audio.onended = done;
       audio.play().catch(() => {
         if (currentAudio === audio) currentAudio = null;
-        speak(word.eng).then(resolve, resolve);
+        speak(word.eng, request).then(resolve, resolve);
       });
     });
   }
-  return speak(word.eng);
+  return speak(word.eng, request);
 }

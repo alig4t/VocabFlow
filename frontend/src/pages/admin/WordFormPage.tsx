@@ -164,7 +164,15 @@ export function WordFormPage() {
   const prefilledLessonId = searchParams.get("lessonId") ?? "";
   const isLessonPrefilled = Boolean(prefilledLessonId);
 
-  const { data: word, isLoading: wordLoading } = useWord(id ?? "");
+  const {
+    data: word,
+    isLoading: wordLoading,
+    isFetching: wordFetching,
+  } = useWord(id ?? "");
+  // Which word the form was filled from. It is filled once, from fresh data:
+  // saving an example refetches the word, and refilling the form then would
+  // throw away whatever the user has typed in the other fields.
+  const [filledId, setFilledId] = useState<string | null>(null);
   const { data: modules, isLoading: modulesLoading } = useModules();
   const createWordMutation = useCreateWord();
   const updateWordMutation = useUpdateWord();
@@ -223,7 +231,8 @@ export function WordFormPage() {
   });
 
   useEffect(() => {
-    if (isEditMode && word) {
+    if (isEditMode && word && !wordFetching && filledId !== word.id) {
+      setFilledId(word.id);
       reset({
         eng: word.eng,
         per: word.per,
@@ -258,7 +267,7 @@ export function WordFormPage() {
         })),
       );
     }
-  }, [isEditMode, word, reset]);
+  }, [isEditMode, word, wordFetching, filledId, reset]);
 
   function handleBookChange(bookId: string) {
     setSelectedBookId(bookId);
@@ -325,7 +334,9 @@ export function WordFormPage() {
     }
   }
 
-  const isLoading = (isEditMode && wordLoading) || modulesLoading;
+  const isLoading =
+    (isEditMode && (wordLoading || (!!word && filledId !== word.id))) ||
+    modulesLoading;
 
   if (isLoading) {
     return (
@@ -372,6 +383,9 @@ export function WordFormPage() {
                 id="per"
                 placeholder="معنی فارسی"
                 dir="rtl"
+                // Opened from a review card's "ویرایش معنی". The form mounts
+                // only once it is filled, so this lands on the ready field.
+                autoFocus={searchParams.get("focus") === "per"}
                 {...register("per")}
               />
               {errors.per && (
