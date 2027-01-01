@@ -428,7 +428,7 @@ try {
         )) !== String(flipped)
       ) {
         await evaluate(
-          "document.querySelector('[data-review-face][aria-hidden=false] button:last-child').click()",
+          "document.querySelector('[data-review-face][aria-hidden=false] > div > button:last-child').click()",
         );
       }
       await until(
@@ -489,7 +489,7 @@ try {
           )) !== String(flipped)
         )
           await evaluate(
-            "document.querySelector('[data-review-face][aria-hidden=false] button:last-child').click()",
+            "document.querySelector('[data-review-face][aria-hidden=false] > div > button:last-child').click()",
           );
         await delay(650);
         assert.equal(

@@ -7,6 +7,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { StatTile } from "@/components/dashboard/StatTile";
 
 /**
  * Every count here is a number of WORDS, not of button presses — one outcome per
@@ -52,38 +53,6 @@ function formatDuration(sec: number): string {
   return `${m} دقیقه${s > 0 ? ` و ${s} ثانیه` : ""}`;
 }
 
-function StatTile({
-  icon,
-  label,
-  value,
-  tone,
-  unit,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string | number;
-  tone: string;
-  /**
-   * A short word shown after the number (e.g. "واژه") to make it clear this
-   * counts DISTINCT WORDS, not button presses — a word answered wrong and then
-   * right again is counted once, as wrong.
-   */
-  unit?: string;
-}) {
-  return (
-    <div className="flex flex-col items-center gap-1 rounded-xl border border-border bg-card px-3 py-4">
-      <span className={tone}>{icon}</span>
-      <span className="flex items-baseline gap-1">
-        <span className="text-2xl font-bold tabular-nums text-foreground">
-          {value}
-        </span>
-        {unit && <span className="text-xs text-muted-foreground">{unit}</span>}
-      </span>
-      <span className="text-xs text-muted-foreground">{label}</span>
-    </div>
-  );
-}
-
 export function SessionSummaryScreen({
   stats,
   onHome,
@@ -102,19 +71,19 @@ export function SessionSummaryScreen({
     >
       <div className="space-y-2">
         <div
-          className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10"
+          className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary"
           data-study-complete={
             !saving && (stats.reviewedCount > 0 || stats.newCount > 0)
           }
           aria-hidden="true"
         >
           {!saving && (stats.reviewedCount > 0 || stats.newCount > 0) ? (
-            <CheckCircle2 className="h-8 w-8 text-primary" />
+            <CheckCircle2 className="h-8 w-8 text-primary-foreground" />
           ) : (
-            <Sparkles className="h-8 w-8 text-primary" />
+            <Sparkles className="h-8 w-8 text-primary-foreground" />
           )}
         </div>
-        <h1 className="text-2xl font-bold text-foreground">
+        <h1 className="text-3xl font-black text-foreground">
           مطالعه امروز تمام شد!
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -123,7 +92,7 @@ export function SessionSummaryScreen({
       </div>
 
       {/* Success ring */}
-      <div className="rounded-2xl border border-border bg-card px-6 py-6">
+      <div className="surface rounded-3xl px-6 py-7">
         {/* A session of only new-word reads has nothing to score — show a dash
             instead of a discouraging 0٪. */}
         <div className="font-display text-6xl font-black tabular-nums text-foreground">
@@ -140,46 +109,40 @@ export function SessionSummaryScreen({
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-3">
+      <div className="stat-grid grid-cols-2 text-start sm:grid-cols-3">
         <StatTile
-          icon={<CheckCircle2 className="h-5 w-5" />}
+          icon={CheckCircle2}
           label="درست"
           value={stats.correctCount}
-          unit="واژه"
-          tone="text-green-500"
+          hint="واژه"
         />
         <StatTile
-          icon={<XCircle className="h-5 w-5" />}
+          icon={XCircle}
           label="نادرست"
           value={stats.wrongCount}
-          unit="واژه"
-          tone="text-red-500"
+          hint="واژه"
         />
         <StatTile
-          icon={<AlertTriangle className="h-5 w-5" />}
+          icon={AlertTriangle}
           label="سخت"
           value={stats.hardCount}
-          unit="واژه"
-          tone="text-accent-foreground"
+          hint="واژه"
         />
         <StatTile
-          icon={<SkipForward className="h-5 w-5" />}
+          icon={SkipForward}
           label="رد شده"
           value={stats.skippedCount}
-          unit="واژه"
-          tone="text-muted-foreground"
+          hint="واژه"
         />
         <StatTile
-          icon={<Sparkles className="h-5 w-5" />}
+          icon={Sparkles}
           label="واژه جدید (خوانده‌شده)"
           value={stats.newCount}
-          tone="text-primary"
         />
         <StatTile
-          icon={<Clock className="h-5 w-5" />}
+          icon={Clock}
           label="مدت"
           value={formatDuration(stats.durationSec)}
-          tone="text-blue-500"
         />
       </div>
 

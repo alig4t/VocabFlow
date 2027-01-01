@@ -17,7 +17,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       aria-label={isDark ? "تغییر به حالت روشن" : "تغییر به حالت تاریک"}
       title={isDark ? "حالت روشن" : "حالت تاریک"}
       className={
-        "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+        "inline-flex h-10 w-10 items-center justify-center rounded-full bg-card text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
         className
       }
     >

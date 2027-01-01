@@ -30,7 +30,7 @@ const LIMIT = 20;
 
 function SkeletonCard() {
   return (
-    <div className="animate-pulse space-y-3 rounded-xl border border-border bg-card p-4">
+    <div className="animate-pulse surface space-y-3 rounded-3xl p-5">
       <div className="h-6 w-32 rounded bg-muted" />
       <div className="h-4 w-48 rounded bg-muted" />
       <div className="h-11 w-28 rounded bg-muted" />
@@ -185,7 +185,7 @@ export function VocabularyPage() {
               `/vocabulary/review?${serializeReviewParams(filters).toString()}`,
             )
           }
-          className="h-11 shrink-0 gap-2 rounded-xl text-xs sm:text-sm"
+          className="h-11 shrink-0 gap-2 px-5 text-xs sm:text-sm"
         >
           <LayoutGrid className="h-4 w-4" />
           مرور همین نتایج
@@ -204,7 +204,7 @@ export function VocabularyPage() {
         )}
       </p>
 
-      <div className="rounded-xl border border-border bg-card p-3 sm:p-4">
+      <div className="surface rounded-3xl p-4 sm:p-5">
         <WordFilters
           filters={filters}
           onChange={handleFiltersChange}
@@ -225,7 +225,7 @@ export function VocabularyPage() {
         ) : isError ? (
           <div
             role="alert"
-            className="space-y-3 rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-10 text-center"
+            className="space-y-3 surface rounded-3xl px-6 py-10 text-center"
           >
             <p className="text-sm font-medium text-destructive">
               خطا در بارگذاری واژگان.
@@ -241,7 +241,7 @@ export function VocabularyPage() {
             </Button>
           </div>
         ) : words.length === 0 ? (
-          <div className="space-y-3 rounded-xl border border-border bg-card px-6 py-10 text-center">
+          <div className="space-y-3 surface rounded-3xl px-6 py-10 text-center">
             <BookOpen className="mx-auto h-9 w-9 text-muted-foreground" />
             <p className="font-medium">واژه‌ای یافت نشد</p>
             <p className="text-sm text-muted-foreground">

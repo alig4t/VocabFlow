@@ -27,23 +27,20 @@ interface WordCardProps {
 function StatusBadge({ status }: { status: string }) {
   if (status === "KNOWN") {
     return (
-      <Badge className="border-transparent bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400">
+      <Badge className="border-transparent bg-success/15 text-success">
         بلدم
       </Badge>
     );
   }
   if (status === "NOT_KNOWN") {
     return (
-      <Badge className="border-transparent bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400">
+      <Badge className="border-transparent bg-destructive/10 text-destructive">
         بلد نیستم
       </Badge>
     );
   }
-  return (
-    <Badge variant="secondary" className="text-muted-foreground">
-      بدون علامت
-    </Badge>
-  );
+  // Most words carry no mark; a chip on every row would only be noise.
+  return <span className="sr-only">بدون علامت</span>;
 }
 
 export function WordCard({ word, mode, showBook = true }: WordCardProps) {
@@ -96,11 +93,8 @@ export function WordCard({ word, mode, showBook = true }: WordCardProps) {
       : null;
 
   return (
-    <Card
-      data-word-id={word.id}
-      className="overflow-hidden rounded-xl transition-shadow hover:shadow-md dark:hover:shadow-none dark:hover:border-border/80"
-    >
-      <CardContent className="p-4">
+    <Card data-word-id={word.id} className="overflow-hidden">
+      <CardContent className="p-4 pb-2 sm:p-5 sm:pb-3">
         {/* Header row */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
@@ -159,12 +153,10 @@ export function WordCard({ word, mode, showBook = true }: WordCardProps) {
             </div>
           </div>
 
-          {/* Status badge */}
-          <div
-            className="flex flex-shrink-0 flex-col items-center gap-2 pt-0.5"
-            title="وضعیت در مرور آزاد"
-          >
-            <StatusBadge status={status} />
+          <div className="flex flex-shrink-0 items-center gap-2">
+            <span title="وضعیت در مرور آزاد">
+              <StatusBadge status={status} />
+            </span>
             <SpeakButton
               text={word.eng}
               audioUrl={word.pronunciationAudio}
@@ -177,17 +169,17 @@ export function WordCard({ word, mode, showBook = true }: WordCardProps) {
         <WordDescription word={word} variant="compact" />
 
         {/* Action row (browse-only: marking happens on the Review page) */}
-        {locationBadge && (
-          <p className="mt-3 break-words text-xs leading-6 text-muted-foreground">
-            {locationBadge}
-          </p>
-        )}
-        <div className="mt-2 flex items-center justify-end gap-1 flex-wrap">
+        <div className="mt-2 flex flex-wrap items-center gap-x-1 border-t border-border/70 pt-1.5">
+          {locationBadge && (
+            <p className="w-full min-w-0 break-words pt-1 text-xs sm:me-auto sm:w-auto sm:pt-0 leading-6 text-muted-foreground">
+              {locationBadge}
+            </p>
+          )}
           {/* Edit word (admins / offline app) */}
           {isAdmin && (
             <button
               onClick={() => navigate(`/admin/words/${word.id}/edit`)}
-              className="flex min-h-11 items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-11 items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             >
               <SquarePen className="h-3.5 w-3.5" />
               ویرایش
@@ -199,7 +191,7 @@ export function WordCard({ word, mode, showBook = true }: WordCardProps) {
             onClick={handleSynonymsToggle}
             aria-expanded={synonymsOpen}
             aria-controls={synonymsId}
-            className="flex min-h-11 items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-11 items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Sparkles className="h-3.5 w-3.5" />
             {synonymsOpen ? "پنهان کردن مترادف‌ها" : "مترادف‌ها"}
@@ -211,7 +203,7 @@ export function WordCard({ word, mode, showBook = true }: WordCardProps) {
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
               aria-controls={examplesId}
-              className="flex min-h-11 items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-11 items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             >
               <BookOpen className="h-3.5 w-3.5" />
               {expanded ? (
@@ -258,7 +250,7 @@ export function WordCard({ word, mode, showBook = true }: WordCardProps) {
                   <button
                     type="button"
                     onClick={() => void loadSynonyms()}
-                    className="min-h-11 rounded-lg border border-border px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring"
+                    className="min-h-11 rounded-full bg-secondary px-4 text-sm focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     تلاش مجدد
                   </button>

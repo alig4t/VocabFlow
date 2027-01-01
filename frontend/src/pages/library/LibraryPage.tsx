@@ -17,7 +17,7 @@ import {
 import type { DiscoveryBook } from "@/types";
 
 /** One stage colour per track, so a category reads as a shelf of its own. */
-const CATEGORY_STAGE = ["bg-tint-azure", "bg-tint-mint", "bg-tint-coral"];
+const CATEGORY_STAGE = ["bg-tint-mint", "bg-tint-coral", "bg-tint-gold"];
 
 export function LibraryPage() {
   const { data: books, isLoading, isError } = useDiscoveryBooks();
@@ -80,7 +80,7 @@ export function LibraryPage() {
 
   return (
     <div dir="rtl" className="font-persian mx-auto max-w-6xl space-y-8">
-      <header>
+      <header className="px-1">
         <h1 className="text-3xl font-black text-foreground sm:text-4xl">
           کاوش کتاب‌ها
         </h1>
@@ -102,14 +102,14 @@ export function LibraryPage() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="جستجوی کتاب، نویسنده یا موضوع…"
           aria-label="جستجوی کتاب‌ها"
-          className="h-14 w-full rounded-2xl border border-border bg-card pr-12 pl-12 text-sm text-foreground shadow-soft outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/30"
+          className="h-14 w-full rounded-full border-2 border-transparent bg-card pr-12 pl-12 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
             aria-label="پاک کردن جستجو"
-            className="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground"
+            className="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>

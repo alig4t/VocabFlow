@@ -1,16 +1,10 @@
 import type { HTMLAttributes } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  BarChart3,
   Repeat2,
   Target,
   Clock,
   CalendarCheck,
-  CalendarDays,
-  Trophy,
-  BrainCog,
-  ArrowLeftRight,
-  AlertTriangle,
   Info,
   Flame,
   BookCheck,
@@ -100,10 +94,10 @@ function RecordRow({
   hint?: string;
 }) {
   return (
-    <li className="surface-sunken flex items-center gap-3 rounded-2xl p-3">
+    <li className="flex items-center gap-3 py-3">
       <span className="text-sm text-muted-foreground">{label}</span>
       <span className="mr-auto text-left">
-        <span className="block font-bold tabular-nums text-foreground">
+        <span className="block font-display text-lg font-bold tabular-nums text-foreground">
           {value}
         </span>
         {hint && (
@@ -119,14 +113,7 @@ function RecordRow({
 function StatsSkeleton() {
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {[...Array(3)].map((_, i) => (
-          <Skeleton
-            key={i}
-            className="h-[88px] rounded-3xl last:max-sm:col-span-2"
-          />
-        ))}
-      </div>
+      <Skeleton className="h-64 rounded-3xl sm:h-56" />
       <Skeleton className="h-32 rounded-3xl" />
       <Skeleton className="h-64 rounded-3xl" />
       <div className="grid gap-4 lg:grid-cols-2">
@@ -154,7 +141,7 @@ export function StatisticsPage() {
       dir="rtl"
       className="statistics-page font-persian mx-auto max-w-5xl space-y-6"
     >
-      <header className="ui-enter flex flex-col gap-3 pr-1.5 sm:flex-row sm:items-center sm:justify-between">
+      <header className="ui-enter flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-black text-foreground sm:text-4xl">
             آمار یادگیری
@@ -217,9 +204,9 @@ function StatsContent({
     <>
       {/* The log starts empty on upgrade — say so instead of showing bare zeros. */}
       {!stats.hasEvents && (
-        <Card className="flex items-start gap-3 border-primary/30 bg-primary/5 p-4">
+        <Card className="flex items-start gap-3 bg-accent p-5">
           <Info
-            className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+            className="mt-0.5 h-5 w-5 shrink-0 text-accent-foreground"
             aria-hidden="true"
           />
           <div className="text-sm">
@@ -235,24 +222,23 @@ function StatsContent({
         </Card>
       )}
 
-      {/* Headline numbers */}
+      {/* Seven numbers on one ruled sheet; the streak leads in yellow. */}
       <Reveal>
         <section
           aria-label="خلاصه آمار"
-          className="statistics-headline grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"
+          className="stat-grid grid-cols-2 sm:grid-cols-4"
         >
           <StatTile
+            lead
             icon={Flame}
-            accent="warning"
             label="روزهای پیاپی"
             value={<AnimatedNumber value={currentStreak} />}
-            hint="روز پیاپی"
+            hint="روز"
             empty={currentStreak === 0}
             emptyLabel="با مطالعه‌ی امروز شروع می‌شود"
           />
           <StatTile
             icon={BookCheck}
-            accent="mint"
             label="واژه‌های یادگرفته"
             value={<AnimatedNumber value={learnedWords} />}
             empty={learnedWords === 0}
@@ -260,47 +246,33 @@ function StatsContent({
           />
           <StatTile
             icon={AlarmClock}
-            accent="azure"
             label="موعد مرور امروز"
             value={<AnimatedNumber value={dueNow} />}
-            hint={dueNow > 0 ? "آماده‌ی مرور" : undefined}
             empty={dueNow === 0}
             emptyLabel="چیزی عقب نیفتاده"
           />
-        </section>
-      </Reveal>
-
-      <Reveal>
-        <section
-          aria-label="کارنامه مطالعه"
-          className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4"
-        >
           <StatTile
             icon={Repeat2}
-            accent="primary"
             label="کل مرورها"
             value={<AnimatedNumber value={totals.reviews} />}
           />
           <StatTile
             icon={Target}
-            accent="mint"
             label="دقت کل"
             value={<AnimatedNumber value={stats.accuracy} percent />}
           />
           <StatTile
             icon={Clock}
-            accent="azure"
             label="زمان مطالعه"
-            value={
+            value={faNum(
               totals.studyMinutes >= 60
-                ? `${faNum(Math.round(totals.studyMinutes / 60))} ساعت`
-                : `${faNum(totals.studyMinutes)} دقیقه`
-            }
-            hint={`${faNum(totals.sessions)} جلسه`}
+                ? Math.round(totals.studyMinutes / 60)
+                : totals.studyMinutes,
+            )}
+            hint={`${totals.studyMinutes >= 60 ? "ساعت" : "دقیقه"} در ${faNum(totals.sessions)} جلسه`}
           />
           <StatTile
             icon={CalendarCheck}
-            accent="warning"
             label="روزهای فعال"
             value={<AnimatedNumber value={totals.activeDays} />}
           />
@@ -318,10 +290,7 @@ function StatsContent({
       {/* Activity trend */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" />
-            مرورها در ۳۰ روز اخیر
-          </CardTitle>
+          <CardTitle className="text-xl">مرورها در ۳۰ روز اخیر</CardTitle>
         </CardHeader>
         <CardContent>
           <DailyReviewsChart days={stats.daily} />
@@ -332,10 +301,7 @@ function StatsContent({
         {/* Answer split */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <BarChart3 className="h-5 w-5 text-primary" aria-hidden="true" />
-              توزیع پاسخ‌ها
-            </CardTitle>
+            <CardTitle className="text-xl">توزیع پاسخ‌ها</CardTitle>
           </CardHeader>
           <CardContent>
             {answersTotal === 0 ? (
@@ -370,13 +336,7 @@ function StatsContent({
         {/* Accuracy per direction */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <ArrowLeftRight
-                className="h-5 w-5 text-primary"
-                aria-hidden="true"
-              />
-              دقت به تفکیک جهت
-            </CardTitle>
+            <CardTitle className="text-xl">دقت به تفکیک جهت</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="space-y-4">
@@ -412,13 +372,10 @@ function StatsContent({
         {/* Retention quality */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <BrainCog className="h-5 w-5 text-primary" aria-hidden="true" />
-              کیفیت حافظه
-            </CardTitle>
+            <CardTitle className="text-xl">کیفیت حافظه</CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2">
+            <ul className="divide-y divide-border">
               <RecordRow
                 label="واژه‌های فراموش‌شده"
                 value={faNum(stats.forgottenWords)}
@@ -445,13 +402,10 @@ function StatsContent({
         {/* Personal bests */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Trophy className="h-5 w-5 text-warning" aria-hidden="true" />
-              رکوردها
-            </CardTitle>
+            <CardTitle className="text-xl">رکوردها</CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2">
+            <ul className="divide-y divide-border">
               <RecordRow
                 label="بیشترین مرور در یک روز"
                 value={
@@ -500,82 +454,75 @@ function StatsContent({
         </Card>
       </section>
 
-      {/* Hardest words */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <AlertTriangle
-              className="h-5 w-5 text-warning"
-              aria-hidden="true"
-            />
-            سخت‌ترین واژه‌ها
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <PremiumContent>
-            {stats.hardestWords.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                فعلاً واژه‌ی دردسرسازی نداری — عالیه! 🎉
-              </p>
-            ) : (
-              <>
-                <ul className="divide-y divide-border">
-                  {stats.hardestWords.map((w, i) => (
-                    <li
-                      key={w.wordId}
-                      className="flex items-center gap-3 py-2.5"
-                    >
-                      <span
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-bold tabular-nums text-muted-foreground"
-                        aria-hidden="true"
+      <section className="grid gap-4 lg:grid-cols-2">
+        {/* Hardest words */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-xl">سخت‌ترین واژه‌ها</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <PremiumContent>
+              {stats.hardestWords.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  فعلاً واژه‌ی دردسرسازی نداری — عالیه! 🎉
+                </p>
+              ) : (
+                <>
+                  <ul className="divide-y divide-border">
+                    {stats.hardestWords.map((w, i) => (
+                      <li
+                        key={w.wordId}
+                        className="flex items-center gap-3 py-2.5"
                       >
-                        {faNum(i + 1)}
-                      </span>
-                      <span className="min-w-0 flex-1">
                         <span
-                          dir="ltr"
-                          className="block truncate text-right font-latin text-base font-semibold text-foreground"
+                          className="w-5 shrink-0 text-center font-display text-sm font-bold tabular-nums text-muted-foreground"
+                          aria-hidden="true"
                         >
-                          {w.eng}
+                          {faNum(i + 1)}
                         </span>
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {w.per}
+                        <span className="min-w-0 flex-1">
+                          <span
+                            dir="ltr"
+                            className="block truncate text-right font-latin text-base font-semibold text-foreground"
+                          >
+                            {w.eng}
+                          </span>
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {w.per}
+                          </span>
                         </span>
-                      </span>
-                      <span className="shrink-0 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium tabular-nums text-warning">
-                        {w.hardCount >= w.wrongCount
-                          ? `${faNum(w.hardCount)} بار سخت`
-                          : `${faNum(w.wrongCount)} بار غلط`}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full"
-                  onClick={onOpenHardWords}
-                >
-                  دیدن همه واژه‌های سخت
-                </Button>
-              </>
-            )}
-          </PremiumContent>
-        </CardContent>
-      </Card>
+                        <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold tabular-nums text-accent-foreground">
+                          {w.hardCount >= w.wrongCount
+                            ? `${faNum(w.hardCount)} بار سخت`
+                            : `${faNum(w.wrongCount)} بار غلط`}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={onOpenHardWords}
+                  >
+                    دیدن همه واژه‌های سخت
+                  </Button>
+                </>
+              )}
+            </PremiumContent>
+          </CardContent>
+        </Card>
 
-      {/* Long-range activity */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" />
-            نقشه فعالیت
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-2 pl-3 pr-4 sm:p-6">
-          <ActivityHeatmap days={stats.heatmap} />
-        </CardContent>
-      </Card>
+        {/* Long-range activity */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-xl">نقشه فعالیت</CardTitle>
+          </CardHeader>
+          <CardContent className="p-2 pl-3 pr-4 sm:p-6">
+            <ActivityHeatmap days={stats.heatmap} />
+          </CardContent>
+        </Card>
+      </section>
     </>
   );
 }

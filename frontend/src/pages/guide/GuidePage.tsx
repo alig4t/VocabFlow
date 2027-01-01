@@ -143,11 +143,11 @@ function Section({
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
         >
           {icon}
         </span>
-        <h2 className="text-lg font-bold text-foreground">{title}</h2>
+        <h2 className="text-xl font-black text-foreground">{title}</h2>
       </div>
       {children}
     </section>
@@ -162,15 +162,15 @@ function Disclosure({
   children: ReactNode;
 }) {
   return (
-    <details className="group min-w-0 rounded-xl border border-border bg-card">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
+    <details className="surface group min-w-0 rounded-3xl">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-3xl px-5 py-3.5 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
         <span>{title}</span>
         <ChevronDown
           aria-hidden="true"
           className="h-4 w-4 shrink-0 group-open:rotate-180 motion-safe:transition-transform"
         />
       </summary>
-      <div className="border-t border-border p-4 text-sm leading-7 text-muted-foreground">
+      <div className="border-t border-border p-5 text-sm leading-7 text-muted-foreground">
         {children}
       </div>
     </details>
@@ -194,13 +194,13 @@ export function GuidePage() {
 
       <div className="space-y-12">
         <Section icon={<Rocket className="h-5 w-5" />} title="شروع در سه قدم">
-          <div className="space-y-5 rounded-2xl border border-primary/20 bg-primary/[0.06] p-4 sm:p-5">
+          <div className="space-y-5 surface rounded-3xl p-5 sm:p-6">
             <ol className="space-y-4">
               {STEPS.map((step) => (
                 <li key={step.number} className="flex items-start gap-3">
                   <span
                     aria-hidden="true"
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-foreground"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground"
                   >
                     {step.number}
                   </span>
@@ -215,7 +215,12 @@ export function GuidePage() {
                 </li>
               ))}
             </ol>
-            <Button asChild size="lg" className="w-full gap-2 sm:w-auto">
+            <Button
+              asChild
+              variant="ink"
+              size="lg"
+              className="w-full gap-2 sm:w-auto"
+            >
               <Link to="/library">
                 انتخاب کتاب
                 <ArrowLeft aria-hidden="true" />
@@ -241,7 +246,7 @@ export function GuidePage() {
             با تجربه‌ی خودت تنظیم کنی.
           </p>
 
-          <ul className="space-y-3 rounded-xl border border-border bg-card p-4 text-sm leading-7 text-muted-foreground">
+          <ul className="surface space-y-3 rounded-3xl p-5 text-sm leading-7 text-muted-foreground">
             <li>
               <strong className="text-foreground">۱۰ واژه:</strong> برای
               تازه‌کارها، وقت محدود یا وقتی کتابی دشوار را شروع می‌کنی؛ فرصتی
@@ -264,7 +269,7 @@ export function GuidePage() {
             </li>
           </ul>
 
-          <div className="space-y-3 rounded-xl border border-primary/20 bg-primary/[0.06] p-4 text-sm leading-7 text-muted-foreground">
+          <div className="space-y-3 rounded-3xl bg-accent p-5 text-sm leading-7 text-foreground/80">
             <p>
               <strong className="text-foreground">
                 واژه‌های جدید، همه‌ی مطالعه‌ی روزانه نیستند.
@@ -312,7 +317,7 @@ export function GuidePage() {
             </p>
           </div>
 
-          <div className="space-y-1 rounded-xl border border-border bg-muted/40 p-4 text-sm leading-7">
+          <div className="surface space-y-1 rounded-3xl p-5 text-sm leading-7">
             <h3 className="font-bold text-foreground">
               اولین بار که واژه‌ای جدید می‌بینی: «خواندم»
             </h3>
@@ -323,7 +328,7 @@ export function GuidePage() {
             </p>
           </div>
 
-          <ul className="space-y-2.5 rounded-xl border border-border bg-card/50 p-4">
+          <ul className="surface space-y-2.5 rounded-3xl p-5">
             {ANSWERS.map((a) => (
               <li key={a.label} className="flex items-start gap-3 text-sm">
                 <span
@@ -343,7 +348,7 @@ export function GuidePage() {
           icon={<Layers className="h-5 w-5" />}
           title="کدام روش مرور را انتخاب کنم؟"
         >
-          <div className="divide-y divide-border rounded-xl border border-border bg-card px-4">
+          <div className="surface divide-y divide-border rounded-3xl px-5">
             <div className="space-y-1 py-4">
               <h3 className="text-sm font-bold text-foreground">
                 مطالعه امروز
@@ -385,10 +390,10 @@ export function GuidePage() {
             کن، برایش برنامه بگذار و روی همان تمرکز کن.
           </p>
 
-          <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/[0.06] p-4">
+          <div className="flex items-start gap-3 rounded-3xl bg-accent p-5">
             <Sparkles
               aria-hidden="true"
-              className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+              className="mt-0.5 h-5 w-5 shrink-0 text-accent-foreground"
             />
             <p className="text-sm leading-7 text-foreground">
               <strong>پیشنهاد ما:</strong> اگر تازه‌کاری، با «Vocabulary in Use
@@ -403,7 +408,7 @@ export function GuidePage() {
               {BOOKS.map((book) => (
                 <li
                   key={book.title}
-                  className="min-w-0 space-y-2 rounded-lg border border-border bg-background p-3"
+                  className="min-w-0 surface-sunken space-y-2 rounded-2xl p-3.5"
                 >
                   <h3 className="font-semibold text-foreground">
                     <bdi>{book.title}</bdi>

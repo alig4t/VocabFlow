@@ -136,12 +136,13 @@ export function DashboardPage() {
             </Reveal>
 
             {/* ④ چه به یاد دارم و چه در راه است؟ */}
-            <div className="grid gap-4 lg:grid-cols-2">
-              <MemoryOverview
-                compact
-                memory={data.memory}
-                growth={data.growth}
-              />
+            <MemoryOverview
+              memory={data.memory}
+              growth={data.growth}
+              words={data.hardWords.map((w) => w.eng)}
+            />
+
+            <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
               <Reveal className="h-full">
                 <section className="surface flex h-full flex-col gap-4 rounded-3xl p-5 sm:p-7">
                   <SectionHeading>مرورهای پیش رو</SectionHeading>
@@ -162,10 +163,12 @@ export function DashboardPage() {
               </Reveal>
 
               {/* ⑥ سابقه‌ام چیست؟ */}
-              <Reveal className="h-full">
+              <Reveal className="h-full lg:col-span-2 xl:col-span-1">
                 <section className="surface h-full space-y-4 rounded-3xl p-5 sm:p-7">
                   <SectionHeading>فعالیت مطالعه</SectionHeading>
-                  <ActivityHeatmap days={data.heatmap} />
+                  <div className="mx-auto max-w-lg">
+                    <ActivityHeatmap days={data.heatmap} />
+                  </div>
                 </section>
               </Reveal>
             </div>

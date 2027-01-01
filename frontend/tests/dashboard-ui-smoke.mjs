@@ -688,7 +688,7 @@ try {
     await evaluate(
       "document.querySelectorAll('[aria-label=\"خلاصه آمار\"] article').length",
     ),
-    3,
+    7,
   );
   await noOverflow();
   await screenshot("statistics-mobile.png");

@@ -111,7 +111,6 @@ export function StartPlanDialog({
       <DialogBottomContent dir="rtl" className="font-persian">
         <DialogHeader className="text-right sm:text-right">
           <DialogTitle className="flex items-center gap-2">
-            <GraduationCap className="h-5 w-5 text-primary" />
             برنامه‌ی یادگیری
           </DialogTitle>
           <DialogDescription>{book?.title}</DialogDescription>
@@ -133,10 +132,10 @@ export function StartPlanDialog({
                       key={v.id}
                       onClick={() => setVolumeId(v.id)}
                       className={cn(
-                        "group relative flex flex-col items-center gap-2 rounded-xl border p-2 text-center transition-colors",
+                        "group relative flex flex-col items-center gap-2 rounded-2xl p-2 text-center transition-colors",
                         selected
-                          ? "border-primary bg-primary/5 ring-2 ring-primary"
-                          : "border-border hover:border-primary/50 hover:bg-accent",
+                          ? "bg-accent ring-2 ring-primary"
+                          : "bg-muted/60 hover:bg-accent",
                       )}
                     >
                       {v.coverImage ? (
@@ -155,7 +154,7 @@ export function StartPlanDialog({
                         {v.title ?? `جلد ${v.volumeNumber}`}
                       </span>
                       {planned && (
-                        <span className="absolute right-1 top-1 rounded-full bg-green-500 p-0.5 text-white">
+                        <span className="absolute right-1 top-1 rounded-full bg-foreground p-0.5 text-background">
                           <Check className="h-3 w-3" />
                         </span>
                       )}
@@ -182,10 +181,10 @@ export function StartPlanDialog({
                   key={n}
                   onClick={() => setDailyNewWords(n)}
                   className={cn(
-                    "min-w-[3.5rem] rounded-lg border px-4 py-2 text-sm font-semibold tabular-nums transition-colors",
+                    "min-h-11 min-w-[3.5rem] rounded-full px-4 py-2 text-sm font-semibold tabular-nums transition-colors",
                     dailyNewWords === n
-                      ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                      : "border-border text-foreground hover:bg-accent",
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-foreground hover:bg-accent",
                   )}
                 >
                   {faNum(n)}

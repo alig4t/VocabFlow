@@ -45,7 +45,7 @@ export function HardWordsPage() {
       {isLoading ? (
         <div className="space-y-2">
           {[...Array(8)].map((_, i) => (
-            <Skeleton key={i} className="h-16 rounded-xl" />
+            <Skeleton key={i} className="h-16 rounded-3xl" />
           ))}
         </div>
       ) : isError || !data ? (
@@ -82,14 +82,11 @@ export function HardWordsPage() {
             واژه
           </p>
 
-          <ul className="space-y-2">
+          <ul className="surface divide-y divide-border rounded-3xl px-4 sm:px-6">
             {data.map((w, i) => (
-              <li
-                key={w.wordId}
-                className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-soft"
-              >
+              <li key={w.wordId} className="flex items-center gap-3 py-3.5">
                 <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold tabular-nums text-muted-foreground"
+                  className="w-6 shrink-0 text-center font-display text-sm font-bold tabular-nums text-muted-foreground"
                   aria-hidden="true"
                 >
                   {faNum(i + 1)}
@@ -107,7 +104,7 @@ export function HardWordsPage() {
                     {w.per}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-warning/15 px-2.5 py-1 text-[11px] font-medium tabular-nums text-warning">
+                <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold tabular-nums text-accent-foreground">
                   {struggleLabel(w.hardCount, w.wrongCount)}
                 </span>
               </li>

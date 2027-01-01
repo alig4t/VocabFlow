@@ -57,7 +57,7 @@ export function RecommendedBookCard({
               {meta.level}
             </span>
             {book.inWatchlist && (
-              <Badge variant="success" className="shrink-0 gap-1">
+              <Badge variant="success" className="shrink-0 gap-1 bg-card">
                 <Check className="h-3 w-3" aria-hidden="true" />
                 در حال یادگیری
               </Badge>

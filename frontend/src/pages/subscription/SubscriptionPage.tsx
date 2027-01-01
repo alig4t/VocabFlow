@@ -44,8 +44,10 @@ export function SubscriptionPage() {
   return (
     <div dir="rtl" className="mx-auto max-w-3xl space-y-6 pb-6 font-persian">
       <header className="space-y-2 text-center">
-        <Crown className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
-        <h1 className="text-2xl font-bold">اشتراک من</h1>
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <Crown className="h-8 w-8" aria-hidden="true" />
+        </span>
+        <h1 className="text-3xl font-black">اشتراک من</h1>
         <p className="text-sm leading-7 text-muted-foreground">
           دسترسی به مطالعه، مرور آزاد و همه واژگان
         </p>
@@ -59,7 +61,7 @@ export function SubscriptionPage() {
         onRestore={() => void actions.restore().catch(() => undefined)}
       />
 
-      <section className="space-y-2 rounded-2xl border border-border bg-card p-5">
+      <section className="space-y-2 surface rounded-3xl p-5 sm:p-6">
         <h2 className="font-bold">دوره آزمایشی</h2>
         {(access.source === "bazaar" || access.source === "developer") && (
           <p className="text-xs leading-6 text-success">
@@ -71,7 +73,7 @@ export function SubscriptionPage() {
           مطالعه باقی مانده
         </p>
         {access.trialDayActive && (
-          <p className="text-sm text-primary">
+          <p className="text-sm font-semibold text-accent-foreground">
             روز آزمایشی امروز تا ساعت ۶ صبح بعدی در دسترس است.
           </p>
         )}
@@ -80,12 +82,14 @@ export function SubscriptionPage() {
           توسعه‌دهنده، روز آزمایشی مصرف نمی‌شود.
         </p>
         {access.source === "trial" && (
-          <p className="text-sm text-primary">در حال استفاده از دوره آزمایشی</p>
+          <p className="text-sm font-semibold text-accent-foreground">
+            در حال استفاده از دوره آزمایشی
+          </p>
         )}
       </section>
 
       {access.developerUntil !== null && (
-        <section className="space-y-2 rounded-2xl border border-border bg-card p-5">
+        <section className="space-y-2 surface rounded-3xl p-5 sm:p-6">
           <h2 className="font-bold">دسترسی توسعه‌دهنده</h2>
           <p className="text-sm text-muted-foreground">
             اعتبار تا: {date(access.developerUntil)}
@@ -94,12 +98,12 @@ export function SubscriptionPage() {
       )}
 
       <section className="space-y-4">
-        <h2 className="text-lg font-bold">انتخاب اشتراک</h2>
+        <h2 className="text-xl font-black">انتخاب اشتراک</h2>
         <ul className="flex flex-wrap gap-3 text-sm text-muted-foreground">
           {["همه کتاب‌ها", "مطالعه روزانه", "مرور آزاد", "همه واژگان"].map(
             (text) => (
               <li key={text} className="flex items-center gap-1">
-                <Check className="h-4 w-4 text-primary" />
+                <Check className="h-4 w-4 text-foreground" />
                 {text}
               </li>
             ),
@@ -121,7 +125,7 @@ export function SubscriptionPage() {
             return (
               <article
                 key={plan.id}
-                className="space-y-4 rounded-2xl border border-border bg-card p-5 text-center"
+                className="space-y-4 surface rounded-3xl p-5 text-center"
               >
                 <h3 className="font-bold">{plan.title}</h3>
                 <p className="text-xs text-muted-foreground">{plan.period}</p>

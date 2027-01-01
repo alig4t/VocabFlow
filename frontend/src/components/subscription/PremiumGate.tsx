@@ -10,9 +10,12 @@ export function PremiumPaywall({ compact = false }: { compact?: boolean }) {
   return (
     <div
       dir="rtl"
-      className={`font-persian rounded-2xl border border-border bg-card text-center ${compact ? "p-5" : "mx-auto max-w-lg space-y-5 p-8"}`}
+      className={`font-persian surface rounded-3xl text-center ${compact ? "p-5" : "mx-auto max-w-lg space-y-5 p-8"}`}
     >
-      <Crown className="mx-auto h-9 w-9 text-primary" aria-hidden="true" />
+      <Crown
+        className="mx-auto h-9 w-9 text-accent-foreground"
+        aria-hidden="true"
+      />
       <h2 className="mt-3 text-lg font-bold">
         ادامه یادگیری با دسترسی Premium
       </h2>
@@ -45,7 +48,7 @@ function AccessGuard({
     return (
       <div
         dir="rtl"
-        className="space-y-3 rounded-2xl border border-border p-6 text-center font-persian"
+        className="surface-sunken space-y-3 rounded-3xl p-6 text-center font-persian"
       >
         <p className="text-sm text-muted-foreground">
           اطلاعات دسترسی بارگذاری نشد.

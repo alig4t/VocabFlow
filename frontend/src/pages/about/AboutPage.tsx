@@ -23,13 +23,11 @@ export function AboutPage() {
     }
   }
   return (
-    <div dir="rtl" className="mx-auto max-w-xl px-4 py-12 font-persian">
-      <div className="flex flex-col items-center text-center">
-        <p className="text-xs tracking-wide text-muted-foreground/60">
-          درباره‌ی سازنده
-        </p>
+    <div dir="rtl" className="mx-auto max-w-xl py-2 font-persian sm:py-8">
+      <div className="surface flex flex-col items-center rounded-3xl px-5 py-10 text-center sm:px-10">
+        <p className="text-sm text-muted-foreground">درباره‌ی سازنده</p>
         <h1
-          className="mt-2 text-2xl font-bold text-foreground"
+          className="mt-1 text-4xl font-black text-foreground"
           onClick={tapTitle}
         >
           وکب فلو
@@ -53,18 +51,18 @@ export function AboutPage() {
         {/* Maker's name — kept intentionally faint, just above the contact links. */}
         <div className="mt-12 flex flex-col items-center gap-1">
           <span className="h-px w-8 bg-border" aria-hidden="true" />
-          <p className="pt-2 text-[13px] font-medium tracking-wide text-muted-foreground/50">
+          <p className="pt-2 text-sm font-bold text-foreground">
             ساخته‌ی علی قاسمی
           </p>
         </div>
 
         <div
           dir="ltr"
-          className="mt-3 flex items-center gap-5 text-xs text-muted-foreground/40"
+          className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm"
         >
           <a
             href="mailto:ali.gha3mi75@gmail.com"
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-muted-foreground"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-muted px-4 text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
           >
             <Mail className="h-3.5 w-3.5" />
             ali.gha3mi75@gmail.com
@@ -73,7 +71,7 @@ export function AboutPage() {
             href="https://github.com/alig4t"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-muted-foreground"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-muted px-4 text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
           >
             <Github className="h-3.5 w-3.5" />
             alig4t
@@ -84,7 +82,7 @@ export function AboutPage() {
           href="https://t.me/AliGhasemi_dev"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground/40 transition-colors hover:text-muted-foreground"
+          className="mt-2 text-sm inline-flex min-h-11 items-center gap-2 rounded-full bg-muted px-4 text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
           <Send className="h-3.5 w-3.5" />
           @AliGhasemi_dev

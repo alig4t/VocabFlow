@@ -34,7 +34,7 @@ export function DiscountCodeEntry({
 
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-center justify-between gap-3 surface rounded-3xl p-4">
         <p className="min-w-0 flex-1 text-sm leading-7 text-muted-foreground">
           {value ? (
             <>

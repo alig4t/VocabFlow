@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { faNum } from "@/lib/format";
+import { StatTile } from "@/components/dashboard/StatTile";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
@@ -29,30 +31,6 @@ import { useBooks } from "@/hooks/useBooks";
 import type { Word } from "@/types";
 
 const PAGE_SIZE = 20;
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: React.ElementType;
-  label: string;
-  value: string | number;
-}) {
-  return (
-    <Card>
-      <CardContent className="flex items-center gap-4 p-6">
-        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-accent text-accent-foreground shrink-0">
-          <Icon className="h-6 w-6" />
-        </div>
-        <div>
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="text-2xl font-bold">{value}</p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
 
 function DeleteConfirmDialog({
   word,
@@ -173,22 +151,25 @@ export function AdminPage() {
     <div dir="rtl" className="font-persian space-y-8 pb-12">
       {/* عنوان صفحه */}
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">پنل مدیریت</h1>
+        <h1 className="px-1 text-3xl font-black sm:text-4xl">پنل مدیریت</h1>
       </div>
 
       {/* آمار */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <StatCard icon={BookOpen} label="مجموع واژگان" value={totalWords} />
-        <StatCard icon={Library} label="کتاب‌ها" value={totalBooks} />
-        <StatCard icon={Users} label="کاربران" value="—" />
-        <StatCard icon={Layers} label="ماژول‌ها" value={totalModules} />
+      <div className="stat-grid grid-cols-2 sm:grid-cols-4">
+        <StatTile
+          icon={BookOpen}
+          label="مجموع واژگان"
+          value={faNum(totalWords)}
+        />
+        <StatTile icon={Library} label="کتاب‌ها" value={faNum(totalBooks)} />
+        <StatTile icon={Users} label="کاربران" value="—" />
+        <StatTile icon={Layers} label="ماژول‌ها" value={faNum(totalModules)} />
       </div>
 
       {/* مدیریت کتاب‌ها */}
       <Card>
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <CardTitle className="flex items-center gap-2">
-            <Library className="h-5 w-5 text-primary" />
             مدیریت کتاب‌ها
           </CardTitle>
           <Button onClick={() => navigate("/admin/books")}>

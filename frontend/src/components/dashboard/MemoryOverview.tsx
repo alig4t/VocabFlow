@@ -22,8 +22,6 @@ interface MemoryOverviewProps {
    * statistics page replays `review_events` and is exact. Drops the hedge.
    */
   growthExact?: boolean;
-  /** Numbers and trend only, without the brain. */
-  compact?: boolean;
 }
 
 const BUCKETS = [
@@ -114,7 +112,6 @@ export function MemoryOverview({
   words,
   growthDays = 30,
   growthExact = false,
-  compact = false,
 }: MemoryOverviewProps) {
   const total = memory.total;
   const gained =
@@ -122,7 +119,7 @@ export function MemoryOverview({
 
   return (
     <Reveal className="h-full">
-      <section className="ink-panel on-ink h-full rounded-3xl p-5 sm:p-7">
+      <section className="surface h-full rounded-3xl p-5 sm:p-7">
         <SectionHeading
           action={
             total > 0 && (
@@ -138,27 +135,20 @@ export function MemoryOverview({
           وضعیت حافظه
         </SectionHeading>
 
-        <div className="mt-4 grid items-center gap-6 md:grid-cols-5">
-          {!compact && (
-            <div className="empty:hidden md:col-span-2">
-              <PremiumContent hideWhenLocked>
-                <MemoryWordHalo words={words} />
-              </PremiumContent>
-            </div>
-          )}
+        <div className="mt-4 grid items-center gap-6 md:grid-cols-2 md:gap-10">
+          <div className="empty:hidden">
+            <PremiumContent hideWhenLocked>
+              <MemoryWordHalo words={words} />
+            </PremiumContent>
+          </div>
 
           {total === 0 ? (
-            <p className="py-4 text-center text-sm leading-relaxed text-muted-foreground md:col-span-full">
+            <p className="py-4 text-center text-sm leading-relaxed text-muted-foreground">
               هنوز واژه‌ای وارد چرخه مرور نشده — با شروع مطالعه امروز اینجا پر
               می‌شود.
             </p>
           ) : (
-            <div
-              className={cn(
-                "min-w-0 space-y-5",
-                compact ? "md:col-span-full" : "md:col-span-3",
-              )}
-            >
+            <div className="min-w-0 space-y-5">
               <p className="flex items-baseline gap-2.5">
                 <span className="font-display text-5xl font-black leading-none tabular-nums text-foreground sm:text-6xl">
                   <AnimatedNumber value={total} />
@@ -174,7 +164,7 @@ export function MemoryOverview({
                 word's life — fresh, learning, stable.
               */}
               <div
-                className="flex h-5 w-full gap-1 overflow-hidden"
+                className="flex h-3 w-full gap-1 overflow-hidden"
                 role="img"
                 aria-label={`تازه ${memory.fresh}، در حال یادگیری ${memory.learning}، پایدار ${memory.stable}`}
               >

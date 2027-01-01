@@ -5,12 +5,12 @@ import {
   BookText,
   Check,
   GraduationCap,
-  Layers,
   UserRound,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StartPlanDialog } from "@/components/library/StartPlanDialog";
 import { useDiscoveryBooks } from "@/hooks/useDashboard";
@@ -50,8 +50,8 @@ export function BookDetailPage() {
     return (
       <div dir="rtl" className="font-persian mx-auto max-w-4xl space-y-6">
         <Skeleton className="h-8 w-40 rounded-lg" />
-        <Skeleton className="h-56 rounded-2xl" />
-        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-56 rounded-3xl" />
+        <Skeleton className="h-40 rounded-3xl" />
       </div>
     );
   }
@@ -97,76 +97,76 @@ export function BookDetailPage() {
       </button>
 
       {/* Hero */}
-      <Card className="overflow-hidden">
-        <div className="relative">
-          {/* Soft brand gradient behind the header */}
-          <div
-            className="absolute inset-0 bg-gradient-to-bl from-primary/[0.08] via-transparent to-transparent"
-            aria-hidden="true"
-          />
-          <div className="relative flex flex-col gap-5 p-6 sm:flex-row sm:gap-6">
+      <Card className="overflow-hidden p-5 sm:p-8">
+        <div className="flex flex-col gap-6 sm:flex-row sm:gap-8">
+          <div className="flex shrink-0 items-center justify-center self-stretch rounded-2xl bg-primary px-10 py-7 sm:self-start">
             {book.coverImage ? (
               <img
                 src={book.coverImage}
                 alt={book.title}
-                className="h-48 w-36 shrink-0 self-center rounded-xl object-cover shadow-md ring-1 ring-border sm:self-start"
+                className="h-52 w-36 rounded-md bg-muted object-cover"
               />
             ) : (
-              <span className="flex h-48 w-36 shrink-0 items-center justify-center self-center rounded-xl bg-accent text-accent-foreground sm:self-start">
+              <span className="flex h-52 w-36 items-center justify-center rounded-md bg-card text-foreground">
                 <BookText className="h-12 w-12" aria-hidden="true" />
               </span>
             )}
+          </div>
 
-            <div className="min-w-0 flex-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">
-                {category.title}
-              </span>
-              <h1
-                dir="auto"
-                className="mt-3 text-right font-latin text-3xl font-bold leading-tight text-foreground"
-              >
-                {book.title}
-              </h1>
+          <div className="min-w-0 flex-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">
+              {category.title}
+            </span>
+            <h1
+              dir="auto"
+              className="mt-3 text-right font-latin text-3xl font-bold leading-tight text-foreground sm:text-4xl"
+            >
+              {book.title}
+            </h1>
 
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
-                {meta.author !== "—" && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <UserRound className="h-4 w-4" aria-hidden="true" />
-                    {meta.author}
-                  </span>
-                )}
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
+              {meta.author !== "—" && (
                 <span className="inline-flex items-center gap-1.5">
-                  <BookText className="h-4 w-4" aria-hidden="true" />
-                  {faNum(book.totalWords)} واژه
+                  <UserRound className="h-4 w-4" aria-hidden="true" />
+                  {meta.author}
                 </span>
-              </div>
-
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span
-                  className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${LEVEL_CLASS[meta.level]}`}
-                >
-                  سطح: {meta.level}
-                </span>
-                {book.inWatchlist && (
-                  <Badge variant="success" className="gap-1">
-                    <Check className="h-3 w-3" aria-hidden="true" />
-                    در حال یادگیری
-                  </Badge>
-                )}
-              </div>
-
-              {about && (
-                <p className="mt-4 text-[15px] leading-8 text-muted-foreground">
-                  {about}
-                </p>
               )}
+              <span className="inline-flex items-center gap-1.5">
+                <BookText className="h-4 w-4" aria-hidden="true" />
+                {faNum(book.totalWords)} واژه
+              </span>
+            </div>
 
-              <div className="mt-5">
-                <Button className="gap-2" onClick={() => openPlan(undefined)}>
-                  <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                  افزودن به برنامه‌ی روزانه
-                </Button>
-              </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${LEVEL_CLASS[meta.level]}`}
+              >
+                سطح: {meta.level}
+              </span>
+              {book.inWatchlist && (
+                <Badge variant="success" className="gap-1">
+                  <Check className="h-3 w-3" aria-hidden="true" />
+                  در حال یادگیری
+                </Badge>
+              )}
+            </div>
+
+            {about && (
+              <p className="mt-4 text-[15px] leading-8 text-muted-foreground">
+                {about}
+              </p>
+            )}
+
+            <div className="mt-5">
+              <Button
+                variant="ink"
+                size="lg"
+                className="w-full gap-2 sm:w-auto"
+                onClick={() => openPlan(undefined)}
+              >
+                <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                افزودن به برنامه‌ی روزانه
+              </Button>
             </div>
           </div>
         </div>
@@ -174,77 +174,56 @@ export function BookDetailPage() {
 
       {/* Volumes */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-            <Layers className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div>
-            <h2 className="text-lg font-bold text-foreground">
-              جلدهای این کتاب
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              جلد دلخواهت را انتخاب کن و به برنامه‌ی روزانه اضافه کن.
-            </p>
-          </div>
-        </div>
+        <SectionHeading hint="جلد دلخواهت را انتخاب کن و به برنامه‌ی روزانه اضافه کن.">
+          جلدهای این کتاب
+        </SectionHeading>
 
-        {volumesLoading ? (
-          <div className="flex gap-6 pb-2">
-            {[...Array(4)].map((_, i) => (
-              <Skeleton
-                key={i}
-                className="aspect-[2/3] w-32 shrink-0 rounded-lg"
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="book-shelf flex flex-wrap items-end justify-center gap-y-10 px-2 pb-6 pt-6">
-            {volumes?.map((v, i) => {
-              const planned = plannedVolumeIds.has(v.id);
-              const label = v.title ?? `جلد ${faNum(v.volumeNumber)}`;
-              return (
-                <button
-                  key={v.id}
-                  type="button"
-                  onClick={() => openPlan(v.id)}
-                  title={label}
-                  style={{
-                    zIndex: i,
-                    marginInlineStart: i === 0 ? 0 : "-2.75rem",
-                  }}
-                  className="group relative w-32 shrink-0 text-right transition-[z-index] focus:outline-none hover:z-30 focus-visible:z-30"
-                >
-                  <div className="book3d">
-                    <div className="book3d__cover-wrap">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+          {volumesLoading
+            ? [...Array(4)].map((_, i) => (
+                <li key={i}>
+                  <Skeleton className="h-64 rounded-3xl" />
+                </li>
+              ))
+            : volumes?.map((v) => {
+                const planned = plannedVolumeIds.has(v.id);
+                const label = v.title ?? `جلد ${faNum(v.volumeNumber)}`;
+                return (
+                  <li key={v.id} className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => openPlan(v.id)}
+                      className="surface book-card flex h-full w-full flex-col items-center gap-3 rounded-3xl p-4 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
                       {v.coverImage ? (
                         <img
                           src={v.coverImage}
-                          alt={label}
+                          alt=""
                           loading="lazy"
-                          className="book3d__cover"
+                          className="h-44 w-[7.75rem] max-w-full rounded-md bg-muted object-cover"
                         />
                       ) : (
-                        <span className="book3d__cover flex items-center justify-center bg-accent text-accent-foreground">
-                          <BookText className="h-10 w-10" aria-hidden="true" />
+                        <span
+                          className="flex h-44 w-[7.75rem] max-w-full items-center justify-center rounded-md bg-primary font-display text-6xl font-black text-primary-foreground"
+                          aria-hidden="true"
+                        >
+                          {faNum(v.volumeNumber)}
                         </span>
                       )}
-                      <span className="book3d__pages" aria-hidden="true" />
-                    </div>
-                    {planned && (
-                      <span className="absolute -left-1 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">
-                        <Check className="h-3 w-3" />
-                        در برنامه
+                      <span className="w-full break-words text-sm font-bold leading-snug text-foreground">
+                        {label}
                       </span>
-                    )}
-                  </div>
-                  <p className="mt-3 truncate text-center text-sm font-semibold text-foreground opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-                    {label}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        )}
+                      {planned && (
+                        <Badge variant="success" className="mt-auto gap-1">
+                          <Check className="h-3 w-3" aria-hidden="true" />
+                          در برنامه
+                        </Badge>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+        </ul>
       </section>
 
       <StartPlanDialog

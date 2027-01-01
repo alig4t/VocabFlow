@@ -29,7 +29,7 @@ import type { Book } from "@/types";
 function BookCover({ book }: { book: Book }) {
   const volumes = book._count?.volumes ?? 0;
   return (
-    <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-muted to-muted/50">
+    <div className="relative aspect-[3/4] overflow-hidden bg-muted">
       {book.coverImage ? (
         <img
           src={book.coverImage}
@@ -45,11 +45,8 @@ function BookCover({ book }: { book: Book }) {
           <BookOpen className="h-14 w-14 text-muted-foreground opacity-20" />
         </div>
       )}
-      {/* depth + slight darkening toward the bottom */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
-      <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5" />
       {/* volume-count badge */}
-      <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/50 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+      <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-foreground px-2.5 py-0.5 text-[11px] font-medium text-background">
         <Layers className="h-3 w-3" />
         {faNum(volumes)} جلد
       </span>
@@ -110,7 +107,7 @@ function BookCard({
   onDelete: () => void;
 }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
+    <article className="surface group flex flex-col overflow-hidden rounded-3xl">
       <BookCover book={book} />
       <div className="flex flex-1 flex-col gap-3 p-3.5">
         <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-foreground">

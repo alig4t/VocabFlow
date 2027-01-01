@@ -72,21 +72,13 @@ export function SubscriptionStatusCard({
     <section
       aria-labelledby="subscription-status-title"
       data-subscription-status={access.bazaarStatus}
-      className={cn(
-        "overflow-hidden rounded-3xl border bg-card shadow-sm",
-        active
-          ? "border-success/30"
-          : needsVerification
-            ? "border-warning/30"
-            : "border-border",
-      )}
+      className={cn("surface overflow-hidden rounded-3xl")}
     >
       <div
         className={cn(
           "space-y-5 p-5 sm:p-6",
-          active && "bg-gradient-to-bl from-success/10 to-transparent",
-          needsVerification &&
-            "bg-gradient-to-bl from-warning/10 to-transparent",
+          active && "bg-success/10",
+          needsVerification && "bg-warning/10",
         )}
       >
         <div className="flex items-start gap-3">
@@ -141,7 +133,7 @@ export function SubscriptionStatusCard({
         {access.clockSuspicious && (
           <p
             role="alert"
-            className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm leading-7 text-destructive"
+            className="rounded-2xl bg-destructive/10 p-3 text-sm leading-7 text-destructive"
           >
             زمان دستگاه تغییر کرده است؛ ساعت را تنظیم کنید و بررسی مجدد را
             بزنید.
@@ -152,12 +144,12 @@ export function SubscriptionStatusCard({
           <div
             role={billing.messageKind === "error" ? "alert" : "status"}
             className={cn(
-              "flex items-start gap-2 rounded-xl border p-3 text-sm leading-7",
+              "flex items-start gap-2 rounded-2xl p-3 text-sm leading-7",
               billing.messageKind === "success"
-                ? "border-success/20 bg-success/10 text-success"
+                ? "bg-success/10 text-success"
                 : billing.messageKind === "error"
-                  ? "border-destructive/20 bg-destructive/5 text-destructive"
-                  : "border-border bg-muted/50 text-muted-foreground",
+                  ? "bg-destructive/10 text-destructive"
+                  : "bg-muted/60 text-muted-foreground",
             )}
           >
             <MessageIcon className="mt-1 h-5 w-5 shrink-0" aria-hidden="true" />

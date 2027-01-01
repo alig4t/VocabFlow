@@ -354,8 +354,8 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
         dir="rtl"
         className="font-persian mx-auto max-w-xl space-y-6 px-4 py-10 text-center"
       >
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary/15">
-          <Trophy className="h-10 w-10 text-primary" />
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary">
+          <Trophy className="h-10 w-10 text-primary-foreground" />
         </div>
         <div className="space-y-1.5">
           <h1 className="text-2xl font-bold text-foreground">
@@ -369,15 +369,15 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-border bg-card px-3 py-4">
-            <p className="text-2xl font-bold tabular-nums text-green-500">
+        <div className="stat-grid grid-cols-2">
+          <div className="bg-card px-3 py-5">
+            <p className="font-display text-4xl font-black tabular-nums text-foreground">
               {tally.known}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">بلدم</p>
           </div>
-          <div className="rounded-xl border border-border bg-card px-3 py-4">
-            <p className="text-2xl font-bold tabular-nums text-red-500">
+          <div className="bg-card px-3 py-5">
+            <p className="font-display text-4xl font-black tabular-nums text-foreground">
               {tally.notKnown}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">بلد نیستم</p>
@@ -414,8 +414,8 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
       className="font-persian mx-auto max-w-4xl space-y-4 px-2 py-4 sm:px-4 sm:py-6"
     >
       {/* Practice banner — gold identity, and an explicit "SM-2 untouched" promise. */}
-      <div className="flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
-        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+      <div className="flex items-start gap-3 rounded-3xl bg-accent p-4">
+        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
           {hardPractice ? (
             <Brain className="h-5 w-5" />
           ) : (
@@ -428,7 +428,7 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
               ? "مرور واژه‌های سخت امروز"
               : "تمرین — مرور مجدد واژگان جدید امروز"}
           </p>
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="text-xs leading-relaxed text-foreground/75">
             {hardPractice
               ? "واژه‌هایی که امروز سخت بودند یا به یاد نیاوردید، یک‌بار دیگر. این تمرین آزاد است و روی زمان‌بندی «مطالعه امروز» هیچ تأثیری ندارد."
               : "واژه‌هایی که امروز برای اولین بار خواندید، یک‌بار دیگر. این تمرین آزاد است و روی زمان‌بندی «مطالعه امروز» هیچ تأثیری ندارد."}
@@ -437,13 +437,13 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
       </div>
 
       {/* Toolbar */}
-      <div className="rounded-xl border border-border bg-card shadow-sm">
+      <div className="surface rounded-3xl p-1">
         <div className="flex items-center gap-2 px-3 py-2">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate("/dashboard")}
-            className="h-8 w-8 flex-shrink-0"
+            className="h-10 w-10 flex-shrink-0"
             title="بازگشت"
             aria-label="بازگشت به خانه"
           >
@@ -472,7 +472,7 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
                   className={cn(
                     "rounded-full px-3 py-1 text-xs font-medium transition-colors",
                     activeMode === m
-                      ? "bg-primary text-primary-foreground shadow-sm"
+                      ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -486,10 +486,10 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
               title={muted ? "صدا خاموش است" : "صدا روشن است"}
               aria-label={muted ? "روشن کردن صدا" : "خاموش کردن صدا"}
               className={cn(
-                "flex h-8 w-8 items-center justify-center rounded-full border transition-colors",
+                "flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors",
                 muted
-                  ? "border-border bg-muted text-muted-foreground"
-                  : "border-primary/30 bg-accent text-accent-foreground hover:bg-primary/20",
+                  ? "bg-muted text-muted-foreground"
+                  : "bg-secondary text-foreground hover:bg-accent",
               )}
             >
               {muted ? (

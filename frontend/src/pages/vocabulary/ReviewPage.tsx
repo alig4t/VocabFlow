@@ -602,13 +602,13 @@ export function ReviewPage() {
             onClick={() =>
               navigate(fromVocabulary ? vocabularyUrl : "/vocabulary")
             }
-            className="h-11 w-11 flex-shrink-0 rounded-xl"
+            className="h-11 w-11 flex-shrink-0 rounded-full"
             title="بازگشت به واژگان"
             aria-label="بازگشت به واژگان"
           >
             <ArrowRight className="h-5 w-5" />
           </Button>
-          <h1 className="flex-1 text-lg font-bold text-foreground">
+          <h1 className="flex-1 text-xl font-black text-foreground">
             مرور آزاد
           </h1>
           <button
@@ -617,10 +617,10 @@ export function ReviewPage() {
             title={muted ? "صدا خاموش است" : "صدا روشن است"}
             aria-label={muted ? "روشن کردن صدا" : "خاموش کردن صدا"}
             className={cn(
-              "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               muted
-                ? "border-border bg-muted text-muted-foreground"
-                : "border-primary/30 bg-accent text-accent-foreground hover:bg-primary/20",
+                ? "bg-muted text-muted-foreground"
+                : "bg-card text-foreground hover:bg-accent",
             )}
           >
             {muted ? (
@@ -635,13 +635,13 @@ export function ReviewPage() {
         </p>
       </header>
 
-      <div className="rounded-xl border border-border bg-card">
+      <div className="surface rounded-3xl">
         <button
           type="button"
           onClick={() => setFiltersOpen((open) => !open)}
           aria-expanded={filtersOpen}
           aria-controls={filterPanelId}
-          className="flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-2 text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-14 w-full items-center gap-3 rounded-3xl px-4 py-2.5 text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <SlidersHorizontal
             className="h-4 w-4 shrink-0 text-muted-foreground"
@@ -667,7 +667,7 @@ export function ReviewPage() {
         <div
           id={filterPanelId}
           hidden={!filtersOpen}
-          className="space-y-3 border-t border-border p-3"
+          className="space-y-3 border-t border-border p-4"
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <BottomSelect
@@ -740,10 +740,10 @@ export function ReviewPage() {
                   "min-h-11 min-w-0 whitespace-nowrap rounded-full border px-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none sm:px-3",
                   reviewFilter === option.value
                     ? option.value === "KNOWN"
-                      ? "border-success/50 bg-success/10 font-semibold text-success shadow-sm"
+                      ? "border-success/50 bg-success/10 font-semibold text-success"
                       : option.value === "NOT_KNOWN"
-                        ? "border-destructive/50 bg-destructive/10 font-semibold text-destructive shadow-sm"
-                        : "border-primary bg-primary/15 font-semibold text-foreground shadow-sm"
+                        ? "border-destructive/50 bg-destructive/10 font-semibold text-destructive"
+                        : "border-primary bg-primary/15 font-semibold text-foreground"
                     : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:bg-muted hover:text-foreground",
                 )}
               >
@@ -777,7 +777,7 @@ export function ReviewPage() {
             <button
               type="button"
               onClick={() => setSearch("")}
-              className="min-h-11 rounded-lg border border-border px-2"
+              className="min-h-11 rounded-full bg-card px-4"
               aria-label="حذف فیلتر جستجو"
             >
               جستجو: {search} ×
@@ -787,7 +787,7 @@ export function ReviewPage() {
             <button
               type="button"
               onClick={() => setChapter(undefined)}
-              className="min-h-11 rounded-lg border border-border px-2"
+              className="min-h-11 rounded-full bg-card px-4"
               aria-label="حذف فیلتر فصل"
             >
               فصل {chapter.toLocaleString("fa-IR")} ×
@@ -833,9 +833,9 @@ export function ReviewPage() {
 
       {/* Main content area */}
       {isLoading ? (
-        <div className="h-72 rounded-2xl bg-muted animate-pulse" />
+        <div className="h-72 rounded-3xl bg-muted animate-pulse" />
       ) : contentError ? (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-12 text-center">
+        <div className="surface rounded-3xl px-6 py-12 text-center">
           <p className="text-sm text-destructive font-medium">
             خطا در بارگذاری واژگان.
           </p>
@@ -852,7 +852,7 @@ export function ReviewPage() {
           </Button>
         </div>
       ) : !hasScope ? (
-        <div className="rounded-2xl border border-border bg-card px-6 py-14 text-center space-y-3">
+        <div className="surface rounded-3xl px-6 py-14 text-center space-y-3">
           <p className="text-lg font-semibold text-foreground">
             لیست یادگیری شما خالی است
           </p>
@@ -869,7 +869,7 @@ export function ReviewPage() {
           </Button>
         </div>
       ) : total === 0 ? (
-        <div className="rounded-2xl border border-border bg-card px-6 py-14 text-center space-y-3">
+        <div className="surface rounded-3xl px-6 py-14 text-center space-y-3">
           <p className="text-lg font-semibold text-foreground">
             واژه‌ای برای مرور وجود ندارد
           </p>

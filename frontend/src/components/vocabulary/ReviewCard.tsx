@@ -64,15 +64,28 @@ export function ReviewCard({
       </span>
     ) : null;
 
-  const Phonetic = ({ show }: { show: boolean }) =>
-    show && showPhonetics && phonetic ? (
-      <p
-        dir="ltr"
-        className="mt-2 font-ipa text-sm tracking-wide text-muted-foreground/60"
-      >
-        {phonetic}
-      </p>
-    ) : null;
+  // IPA and its speaker read as one unit, so they never wrap apart.
+  const pronunciation = (
+    <div
+      dir="ltr"
+      data-pronunciation
+      className="mt-2 flex max-w-full items-center justify-center gap-2.5"
+    >
+      {showPhonetics && phonetic && (
+        <span className="min-w-0 break-words font-ipa text-base text-muted-foreground">
+          {phonetic}
+        </span>
+      )}
+      <SpeakButton
+        text={word.eng}
+        audioUrl={word.pronunciationAudio}
+        size="md"
+        label="پخش مجدد تلفظ"
+        disabled={muted}
+        className="h-11 w-11"
+      />
+    </div>
+  );
 
   return (
     <div className="w-full max-w-4xl mx-auto select-none">
@@ -101,7 +114,7 @@ export function ReviewCard({
             data-review-face="front"
             aria-hidden={flipped}
             className={cn(
-              "absolute inset-0 flex flex-col overflow-y-auto rounded-3xl border border-border bg-card shadow-lg",
+              "absolute inset-0 flex flex-col overflow-y-auto surface rounded-3xl",
               compact ? "p-4" : "p-6",
             )}
             style={{
@@ -115,30 +128,25 @@ export function ReviewCard({
                 dir={frontContent.dir}
                 className={cn(
                   "max-w-full break-words text-center font-bold leading-tight",
-                  compact ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl",
+                  // A Persian prompt is often a whole phrase; it stays smaller
+                  // than a single English headword.
                   frontContent.dir === "rtl"
-                    ? "rtl font-display"
-                    : "font-latin",
+                    ? "rtl font-display text-2xl leading-snug sm:text-3xl sm:leading-snug"
+                    : cn(
+                        "font-latin",
+                        compact
+                          ? "text-3xl sm:text-4xl"
+                          : "text-4xl sm:text-5xl",
+                      ),
                 )}
               >
                 {frontContent.text}
               </p>
-              <Phonetic show={frontContent.isEnglish} />
-
-              {frontContent.isEnglish && (
-                <SpeakButton
-                  text={word.eng}
-                  audioUrl={word.pronunciationAudio}
-                  size="md"
-                  label="پخش مجدد تلفظ"
-                  disabled={muted}
-                  className={cn("mt-4", compact && "h-11 w-11")}
-                />
-              )}
+              {frontContent.isEnglish && pronunciation}
 
               <button
                 onClick={onToggle}
-                className="mt-8 min-h-11 shrink-0 rounded-full bg-primary px-8 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+                className="mt-8 min-h-11 shrink-0 rounded-full bg-primary px-8 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 {mode === "EN_TO_FA" ? "نمایش فارسی" : "نمایش انگلیسی"}
               </button>
@@ -150,7 +158,7 @@ export function ReviewCard({
             data-review-face="back"
             aria-hidden={!flipped}
             className={cn(
-              "absolute inset-0 flex flex-col overflow-y-auto rounded-3xl border border-border bg-card shadow-lg",
+              "absolute inset-0 flex flex-col overflow-y-auto surface rounded-3xl",
               compact ? "p-4" : "p-6",
               // Sticky offsets count from inside the scroller's padding, which
               // would push the edit row down over the word.
@@ -175,9 +183,9 @@ export function ReviewCard({
                 <button
                   type="button"
                   onClick={onEdit}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <SquarePen className="h-4 w-4" aria-hidden="true" />
+                  <SquarePen className="h-3.5 w-3.5" aria-hidden="true" />
                   ویرایش معنی
                 </button>
                 <span className="px-2">
@@ -193,31 +201,23 @@ export function ReviewCard({
                 className={cn(
                   "max-w-full break-words text-center font-bold leading-tight",
                   backContent.dir === "rtl"
-                    ? "rtl text-3xl sm:text-4xl"
-                    : "text-3xl tracking-tight sm:text-4xl",
+                    ? "rtl font-display text-3xl sm:text-4xl"
+                    : "font-latin text-[1.75rem] sm:text-3xl",
                 )}
               >
                 {backContent.text}
               </p>
-              <Phonetic show={backContent.isEnglish} />
-
-              {backContent.isEnglish && (
-                <SpeakButton
-                  text={word.eng}
-                  audioUrl={word.pronunciationAudio}
-                  size="md"
-                  label="پخش مجدد تلفظ"
-                  disabled={muted}
-                  className={cn("mt-4", compact && "h-11 w-11")}
-                />
-              )}
+              {backContent.isEnglish && pronunciation}
 
               <WordDescription word={word} />
 
               {showExamples && examples.length > 0 && (
                 <div className="mt-4 w-full max-w-md space-y-2">
                   {examples.map((ex, i) => (
-                    <div key={i} className="rounded-lg bg-muted/40 px-3 py-2">
+                    <div
+                      key={i}
+                      className="surface-sunken rounded-2xl px-3 py-2.5"
+                    >
                       <div dir="ltr" className="flex items-start gap-2">
                         <SpeakButton
                           text={ex.eng}

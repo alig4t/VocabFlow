@@ -529,32 +529,13 @@
     box-shadow: 0 0 0 1px hsl(var(--border) / 0.7);
   }
 
-  /* One panel per page on the ink, with the same component tokens re-pointed so
-     anything placed on it reads light on dark in every theme. */
-  .ink-panel {
-    background-color: hsl(var(--ink));
-  }
-  .dark .ink-panel {
-    box-shadow: inset 0 0 0 1px hsl(var(--ink-line));
-  }
-  .on-ink {
-    --card: var(--ink);
-    --foreground: var(--ink-fg);
-    --muted: var(--ink-raised);
-    --muted-foreground: var(--ink-muted);
-    --border: var(--ink-line);
-    --accent-foreground: var(--ink-accent);
-    --primary: 47 100% 59%;
-    --brand-azure: 0 0% 52%;
-    --brand-mint: 48 100% 82%;
-    --warning: 20 92% 70%;
-    --brand-brain: 43 92% 64%;
-    --brand-brain-line: 34 80% 42%;
-    color: hsl(var(--ink-fg));
-  }
-  .on-ink .memory-halo {
-    --drift-out-min: 0.45;
-    --drift-out-max: 0.9;
+  /* Numbers on one sheet, ruled by hairlines instead of boxed one by one. */
+  .stat-grid {
+    display: grid;
+    overflow: hidden;
+    gap: 1px;
+    border-radius: 1.5rem;
+    background-color: hsl(var(--border));
   }
 
   /* The colour behind a cover, cut on the hero's slant. */
@@ -675,8 +656,8 @@
   theme while the words drift gently around the brain.
 */
 :root {
-  --drift-out-min: 0.2;
-  --drift-out-max: 0.5;
+  --drift-out-min: 0.45;
+  --drift-out-max: 0.95;
   /*
     Real native system-bar heights, injected by src/lib/safeArea.ts from the
     SafeArea Android plugin. Android's WebView doesn't report the full status
@@ -690,8 +671,8 @@
   --safe-bottom: max(env(safe-area-inset-bottom), var(--safe-bottom-px));
 }
 .dark {
-  --drift-out-min: 0.25;
-  --drift-out-max: 0.55;
+  --drift-out-min: 0.4;
+  --drift-out-max: 0.85;
 }
 
 .memory-halo {
@@ -708,14 +689,13 @@
 
 .memory-halo-glow {
   position: absolute;
-  inset: 8% 14% 6%;
+  top: 52%;
+  left: 50%;
+  width: 12.5rem;
+  height: 12.5rem;
+  transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(
-    ellipse,
-    hsl(var(--brand-brain) / 0.24),
-    hsl(var(--brand-azure) / 0.07) 48%,
-    transparent 72%
-  );
+  background: hsl(var(--accent) / 0.55);
 }
 
 .memory-halo-orbits {
@@ -898,98 +878,12 @@
   background-color: hsl(var(--primary));
 }
 
-/* ── 3D fanned book stack (library book detail — volumes) ────
-   Each volume is a real book: vertical cover on the front face,
-   a page-edge block on the spine side for thickness, and a dark
-   binding. Books overlap ("روی هم") and fan out; hover/focus
-   lifts one, straightens it, and brings it fully to the front. */
-.book-shelf {
-  perspective: 1800px;
-  perspective-origin: 50% 40%;
-}
-.book3d {
-  position: relative;
-  transform-style: preserve-3d;
-  transform: rotateY(-32deg) rotateZ(-8deg) translateZ(0);
-  transition:
-    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
-    margin 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-  will-change: transform;
-}
-/* Front cover */
-.book3d__cover {
-  display: block;
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
-  border-radius: 3px 6px 6px 3px;
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.12),
-    0 14px 26px rgba(15, 23, 42, 0.32);
-}
-/* Page-edge block on the spine side → book thickness */
-.book3d__pages {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  right: 0;
-  width: var(--book-thick, 30px);
-  transform-origin: center right;
-  transform: rotateY(90deg) translateX(calc(var(--book-thick, 30px) / 2));
-  border-radius: 2px;
-  background: repeating-linear-gradient(
-    to left,
-    #fbf7ee 0,
-    #fbf7ee 1px,
-    #d8cfbe 2px,
-    #fbf7ee 3px
-  );
-  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.3);
-}
-/* Dark binding down the front spine edge */
-.book3d__cover-wrap::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 14px;
-  border-radius: 0 6px 6px 0;
-  background: linear-gradient(
-    to left,
-    rgba(0, 0, 0, 0.34),
-    rgba(0, 0, 0, 0.08) 55%,
-    transparent
-  );
-  pointer-events: none;
-}
-.book3d__cover-wrap::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 5px;
-  width: 1px;
-  background: rgba(255, 255, 255, 0.28);
-  pointer-events: none;
-}
-.book3d__cover-wrap {
-  position: relative;
-}
-.group:hover .book3d,
-.group:focus-visible .book3d {
-  transform: rotateY(-6deg) rotateZ(0deg) translateY(-14px) scale(1.05);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .animate-shimmer::after {
     animation: none !important;
   }
   .marquee-track {
     animation: none !important;
-  }
-  .book3d {
-    transition: none !important;
   }
 }
 /*
@@ -2113,12 +2007,6 @@
   }
   to {
     stroke-dashoffset: 0;
-  }
-}
-
-@media (max-width: 639px) {
-  .statistics-headline > article:last-child {
-    grid-column: 1 / -1;
   }
 }
 

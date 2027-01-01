@@ -79,7 +79,7 @@ export function GlobalStats({ stats, days }: GlobalStatsProps) {
         aria-label="آمار کلی"
         className="surface grid grid-cols-3 rounded-3xl p-5 sm:p-6 lg:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,0.5fr))] lg:items-center"
       >
-        <article className="col-span-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:col-span-1 lg:pe-8">
+        <article className="col-span-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:col-span-1 lg:flex-col lg:items-stretch lg:pe-8 xl:flex-row xl:items-center">
           <p className="flex shrink-0 items-center gap-2 text-base font-bold text-foreground">
             <Flame
               className="h-6 w-6 fill-primary text-foreground"

@@ -164,7 +164,7 @@ export function WordFilters({
           placeholder="جستجوی واژهٔ انگلیسی یا فارسی…"
           value={searchValue}
           onChange={handleSearchChange}
-          className="h-12 rounded-xl pr-10 pl-12 text-base [&::-webkit-search-cancel-button]:appearance-none"
+          className="h-12 rounded-full border-transparent bg-muted pr-10 pl-12 text-base [&::-webkit-search-cancel-button]:appearance-none"
         />
         {searchValue && (
           <button
@@ -174,7 +174,7 @@ export function WordFilters({
               setSearchValue("");
               update({ search: "" });
             }}
-            className="absolute left-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+            className="absolute left-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="h-4 w-4" />
           </button>
@@ -230,7 +230,7 @@ export function WordFilters({
         <div
           role="group"
           aria-label="جهت مرور"
-          className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 sm:max-w-xs"
+          className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1 sm:max-w-xs"
         >
           {(["EN_TO_FA", "FA_TO_EN"] as const).map((mode) => (
             <button
@@ -239,7 +239,7 @@ export function WordFilters({
               aria-pressed={filters.mode === mode}
               onClick={() => update({ mode })}
               className={cn(
-                "min-h-11 rounded-lg px-2 text-sm focus-visible:ring-2 focus-visible:ring-ring",
+                "min-h-11 rounded-full px-2 text-sm focus-visible:ring-2 focus-visible:ring-ring",
                 filters.mode === mode
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground",
@@ -365,7 +365,7 @@ export function WordFilters({
         )}
       </div>
 
-      <div className="space-y-2 border-t border-border pt-3">
+      <div className="space-y-2 pt-1">
         <p className="text-[11px] leading-5 text-muted-foreground">
           علامت‌های مرور آزاد؛ مستقل از مطالعهٔ روزانه
         </p>
@@ -381,12 +381,10 @@ export function WordFilters({
               aria-pressed={filters.status === opt.value}
               onClick={() => update({ status: opt.value })}
               className={cn(
-                "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-xs focus-visible:ring-2 focus-visible:ring-ring",
+                "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                 filters.status === opt.value
-                  ? "border-primary bg-primary/10 text-foreground"
-                  : "border-border bg-background text-muted-foreground",
-                opt.value === "KNOWN" && "text-green-700 dark:text-green-400",
-                opt.value === "NOT_KNOWN" && "text-red-700 dark:text-red-400",
+                  ? "bg-primary font-bold text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:text-foreground",
               )}
             >
               <span>{opt.label}</span>

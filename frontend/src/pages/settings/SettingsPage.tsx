@@ -73,7 +73,7 @@ function SettingRow({
     return (
       <div className="py-3">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 text-primary">{icon}</span>
+          <span className="mt-0.5 text-foreground">{icon}</span>
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground">{title}</p>
             <p className="text-xs text-muted-foreground">{description}</p>
@@ -87,7 +87,7 @@ function SettingRow({
   return (
     <div className="flex items-center justify-between gap-4 py-3">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="mt-0.5 text-primary">{icon}</span>
+        <span className="mt-0.5 text-foreground">{icon}</span>
         <div className="min-w-0">
           <p className="text-sm font-medium text-foreground">{title}</p>
           <p className="text-xs text-muted-foreground">{description}</p>
@@ -109,15 +109,15 @@ function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="flex w-full items-center gap-0.5 rounded-lg bg-muted p-0.5">
+    <div className="flex w-full items-center gap-1 rounded-full bg-muted p-1">
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+            "flex-1 whitespace-nowrap min-h-10 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
             value === o.value
-              ? "bg-primary text-primary-foreground shadow-sm"
+              ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
@@ -162,7 +162,7 @@ function PlanCard({ plan }: { plan: LearningPlan }) {
   }
 
   return (
-    <div className="min-w-0 overflow-x-hidden rounded-xl border border-border p-4">
+    <div className="min-w-0 surface-sunken overflow-x-hidden rounded-2xl p-4">
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-bold text-foreground">
@@ -252,10 +252,10 @@ function PlanCard({ plan }: { plan: LearningPlan }) {
                 )
               }
               className={cn(
-                "min-w-[3rem] rounded-lg border px-3 py-1.5 text-sm font-semibold tabular-nums transition-colors",
+                "min-h-10 min-w-[3rem] rounded-full px-3 py-1.5 text-sm font-semibold tabular-nums transition-colors",
                 plan.dailyNewWords === n
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border text-foreground hover:bg-accent",
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-card text-foreground hover:bg-accent",
               )}
             >
               {faNum(n)}
@@ -327,7 +327,7 @@ function NotificationsCard({ settings }: { settings: UserSettings }) {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-base">یادآورها</CardTitle>
+        <CardTitle className="text-xl">یادآورها</CardTitle>
       </CardHeader>
       <CardContent className="divide-y divide-border">
         <SettingRow
@@ -409,7 +409,7 @@ export function SettingsPage() {
 
   return (
     <div dir="rtl" className="font-persian mx-auto max-w-3xl space-y-6">
-      <header>
+      <header className="px-1">
         <h1 className="text-3xl font-black text-foreground sm:text-4xl">
           تنظیمات
         </h1>
@@ -421,7 +421,7 @@ export function SettingsPage() {
       {/* Study preferences */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">مطالعه</CardTitle>
+          <CardTitle className="text-xl">مطالعه</CardTitle>
         </CardHeader>
         <CardContent className="divide-y divide-border">
           {isLoading || !settings ? (
@@ -507,7 +507,7 @@ export function SettingsPage() {
       {/* Per-volume learning plans */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">برنامه‌های یادگیری</CardTitle>
+          <CardTitle className="text-xl">برنامه‌های یادگیری</CardTitle>
         </CardHeader>
         <CardContent>
           {!plans ? (

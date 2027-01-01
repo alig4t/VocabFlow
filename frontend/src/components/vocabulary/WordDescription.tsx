@@ -50,16 +50,16 @@ export function WordDescription({
   return (
     <div
       className={cn(
-        "mt-4 w-full max-w-md overflow-hidden rounded-xl border border-primary/20 bg-primary/5",
+        "mt-4 w-full max-w-md surface-sunken overflow-hidden rounded-2xl",
         className,
       )}
     >
-      <div className="border-b border-primary/10 bg-primary/5 px-3 py-1">
-        <span className="font-persian text-[10px] font-semibold tracking-wide text-primary/80">
+      <div className="px-3 pt-2.5">
+        <span className="font-persian text-[11px] font-semibold text-muted-foreground">
           تعریف
         </span>
       </div>
-      <div className="space-y-1 px-3 py-2.5">
+      <div className="space-y-1 px-3 pb-3 pt-1">
         {eng && (
           <p
             dir="ltr"

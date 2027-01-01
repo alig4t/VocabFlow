@@ -100,7 +100,7 @@ function computeSessionStats(
 /** Answer buttons — revealed only after the card is flipped (spec: view then rate). */
 function AnswerBar({ onAnswer }: { onAnswer: (a: StudyAnswer) => void }) {
   const btn =
-    "w-full rounded-lg border px-2 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2";
+    "min-h-12 w-full rounded-2xl px-2 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2";
   return (
     <div className="flex items-stretch gap-2">
       <span className="inline-flex flex-1">
@@ -108,7 +108,7 @@ function AnswerBar({ onAnswer }: { onAnswer: (a: StudyAnswer) => void }) {
           onClick={() => onAnswer("AGAIN")}
           className={cn(
             btn,
-            "border-red-300 text-red-700 hover:bg-red-50 focus-visible:ring-red-400 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/40",
+            "bg-red-500/10 text-red-700 hover:bg-red-500/20 focus-visible:ring-red-400 dark:bg-red-500/15 dark:text-red-400",
             isNative() &&
               "flex flex-col items-center justify-center text-center",
           )}
@@ -124,7 +124,7 @@ function AnswerBar({ onAnswer }: { onAnswer: (a: StudyAnswer) => void }) {
           onClick={() => onAnswer("HARD")}
           className={cn(
             btn,
-            "border-amber-300 text-amber-700 hover:bg-amber-50 focus-visible:ring-amber-400 dark:border-amber-800 dark:text-amber-400 dark:hover:bg-amber-950/40",
+            "bg-amber-500/15 text-amber-800 hover:bg-amber-500/25 focus-visible:ring-amber-400 dark:text-amber-400",
             isNative() &&
               "flex flex-col items-center justify-center text-center",
           )}
@@ -140,7 +140,7 @@ function AnswerBar({ onAnswer }: { onAnswer: (a: StudyAnswer) => void }) {
           onClick={() => onAnswer("EASY")}
           className={cn(
             btn,
-            "border-green-300 text-green-700 hover:bg-green-50 focus-visible:ring-green-400 dark:border-green-800 dark:text-green-400 dark:hover:bg-green-950/40",
+            "bg-green-600/10 text-green-800 hover:bg-green-600/20 focus-visible:ring-green-400 dark:bg-green-500/15 dark:text-green-400",
             isNative() &&
               "flex flex-col items-center justify-center text-center",
           )}
@@ -158,7 +158,7 @@ function AnswerBar({ onAnswer }: { onAnswer: (a: StudyAnswer) => void }) {
           onClick={() => onAnswer("SKIP")}
           className={cn(
             btn,
-            "max-w-[4.5rem] border-dashed border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring",
+            "max-w-[4.5rem] bg-secondary px-4 text-muted-foreground hover:text-foreground focus-visible:ring-ring",
             isNative() &&
               "flex flex-col items-center justify-center text-center",
           )}
@@ -181,7 +181,7 @@ function AnswerBar({ onAnswer }: { onAnswer: (a: StudyAnswer) => void }) {
  */
 function ReadBar({ onAnswer }: { onAnswer: (a: StudyAnswer) => void }) {
   const btn =
-    "rounded-lg border px-2 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2";
+    "min-h-12 rounded-2xl px-2 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2";
   return (
     <div className="flex items-stretch gap-2">
       <span className="inline-flex flex-1">
@@ -189,7 +189,7 @@ function ReadBar({ onAnswer }: { onAnswer: (a: StudyAnswer) => void }) {
           onClick={() => onAnswer("AGAIN")}
           className={cn(
             btn,
-            "w-full border-primary/60 bg-accent/60 text-accent-foreground hover:bg-accent focus-visible:ring-primary/40",
+            "w-full bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring",
           )}
         >
           خواندم
@@ -200,7 +200,7 @@ function ReadBar({ onAnswer }: { onAnswer: (a: StudyAnswer) => void }) {
           onClick={() => onAnswer("SKIP")}
           className={cn(
             btn,
-            "max-w-[4.5rem] border-dashed border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring",
+            "max-w-[4.5rem] bg-secondary px-4 text-muted-foreground hover:text-foreground focus-visible:ring-ring",
           )}
         >
           رد
@@ -788,7 +788,7 @@ export function StudySessionPage() {
   if (!loadFailed && (isLoading || (today && queue === null))) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-6">
-        <div className="h-[420px] animate-pulse rounded-2xl bg-muted" />
+        <div className="h-[420px] animate-pulse rounded-3xl bg-muted" />
       </div>
     );
   }
@@ -846,8 +846,8 @@ export function StudySessionPage() {
         dir="rtl"
         className="font-persian mx-auto max-w-2xl px-4 py-16 text-center space-y-3"
       >
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-500/10">
-          <RotateCcw className="h-8 w-8 text-green-500" />
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary">
+          <RotateCcw className="h-8 w-8 text-primary-foreground" />
         </div>
         <p className="text-lg font-semibold text-foreground">
           برای امروز کاری نمانده! 🎉
@@ -873,13 +873,13 @@ export function StudySessionPage() {
           variant="ghost"
           size="icon"
           onClick={() => navigate("/dashboard")}
-          className="h-8 w-8 flex-shrink-0"
+          className="h-11 w-11 flex-shrink-0"
           title="بازگشت"
         >
           <ArrowRight className="h-5 w-5" />
         </Button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-sm font-bold text-foreground">
+          <h1 className="truncate text-lg font-black leading-snug text-foreground">
             مطالعه امروز
           </h1>
           {planLabel && (
@@ -892,10 +892,10 @@ export function StudySessionPage() {
           onClick={toggleMuted}
           title={muted ? "صدا خاموش" : "صدا روشن"}
           className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-full border transition-colors",
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors",
             muted
-              ? "border-border bg-muted text-muted-foreground"
-              : "border-primary/30 bg-accent text-accent-foreground hover:bg-primary/20",
+              ? "bg-muted text-muted-foreground"
+              : "bg-card text-foreground hover:bg-accent",
           )}
         >
           {muted ? (
@@ -910,10 +910,10 @@ export function StudySessionPage() {
       <div className="space-y-1">
         <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
           <span className="flex items-center gap-2">
-            <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-blue-600 dark:text-blue-400">
+            <span className="rounded-full bg-secondary px-2.5 py-0.5 text-secondary-foreground">
               مرور {today?.meta.dueCount ?? 0}
             </span>
-            <span className="rounded-full bg-accent px-2 py-0.5 text-accent-foreground">
+            <span className="rounded-full bg-accent px-2.5 py-0.5 text-accent-foreground">
               جدید {today?.meta.newCount ?? 0}
             </span>
             {current?.isNew && (
@@ -969,14 +969,14 @@ export function StudySessionPage() {
               <div className="flex items-center justify-center gap-2">
                 <Button
                   variant="outline"
-                  className="min-w-[10rem]"
+                  className="h-11 min-w-[10rem]"
                   onClick={toggleFlip}
                 >
                   نمایش پاسخ
                 </Button>
                 <button
                   onClick={() => handleAnswer("SKIP")}
-                  className="rounded-lg border border-border px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                  className="min-h-11 rounded-full bg-secondary px-5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
                   رد
                 </button>

@@ -8,13 +8,13 @@
 export type BookLevel =
   "مبتدی" | "متوسط" | "پیشرفته" | "مبتدی تا پیشرفته" | "متوسط تا پیشرفته";
 
-/** Tailwind classes for a level pill — shared by the guide and library pages. */
+/** Level pill, pale yellow to black as it gets harder — shared by the guide and library pages. */
 export const LEVEL_CLASS: Record<BookLevel, string> = {
-  مبتدی: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-  متوسط: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-  پیشرفته: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
-  "مبتدی تا پیشرفته": "bg-sky-500/15 text-sky-600 dark:text-sky-400",
-  "متوسط تا پیشرفته": "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
+  مبتدی: "bg-accent text-accent-foreground",
+  متوسط: "bg-primary text-primary-foreground",
+  پیشرفته: "bg-foreground text-background",
+  "مبتدی تا پیشرفته": "bg-secondary text-secondary-foreground",
+  "متوسط تا پیشرفته": "bg-secondary text-secondary-foreground",
 };
 
 export type BookCategory = "words" | "collocations" | "phrasal";

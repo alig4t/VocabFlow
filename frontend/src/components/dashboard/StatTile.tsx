@@ -6,6 +6,7 @@ export interface StatTileProps {
   icon: LucideIcon;
   label: string;
   value: ReactNode;
+  /** Unit or context after the numeral. */
   hint?: string;
   /**
    * No data behind this number yet. Shows `emptyLabel` instead of a zero, so a
@@ -13,21 +14,11 @@ export interface StatTileProps {
    */
   empty?: boolean;
   emptyLabel?: string;
-  /** Colour of the tile. */
-  accent?: "primary" | "mint" | "warning" | "azure";
+  /** The one number that leads its grid: yellow, and two rows tall. */
+  lead?: boolean;
 }
 
-const accentMap: Record<NonNullable<StatTileProps["accent"]>, string> = {
-  primary: "bg-tint-gold",
-  mint: "bg-tint-mint",
-  warning: "bg-tint-coral",
-  azure: "bg-tint-azure",
-};
-
-/**
- * One "how am I doing" number on its own coloured tile: icon and name on top,
- * the numeral at the foot.
- */
+/** One number in a `.stat-grid`: a quiet label, then the numeral. */
 export function StatTile({
   icon: Icon,
   label,
@@ -35,32 +26,42 @@ export function StatTile({
   hint,
   empty = false,
   emptyLabel = "هنوز داده‌ای نیست",
-  accent = "primary",
+  lead = false,
 }: StatTileProps) {
   return (
     <article
       className={cn(
-        "flex min-w-0 flex-col justify-between gap-3 rounded-[1.75rem] p-4 text-foreground sm:p-5",
-        accentMap[accent],
+        "flex min-w-0 flex-col justify-between gap-3 p-4 sm:p-5",
+        lead
+          ? "col-span-2 bg-primary text-primary-foreground sm:col-span-1 sm:row-span-2"
+          : "bg-card text-foreground",
       )}
     >
-      <p className="flex items-center gap-2 text-sm font-medium">
-        <Icon
-          className="h-5 w-5 shrink-0"
-          strokeWidth={2.25}
-          aria-hidden="true"
-        />
-        <span className="truncate">{label}</span>
+      <p
+        className={cn(
+          "flex items-center gap-2 text-xs sm:text-sm",
+          lead ? "font-bold" : "text-muted-foreground",
+        )}
+      >
+        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span className="leading-snug">{label}</span>
       </p>
       {empty ? (
-        <p className="text-sm leading-relaxed opacity-80">{emptyLabel}</p>
+        <p className="text-sm leading-relaxed">{emptyLabel}</p>
       ) : (
         <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className="font-display text-3xl font-black leading-tight tabular-nums sm:text-4xl">
+          <span
+            className={cn(
+              "font-display font-black leading-tight tabular-nums",
+              lead ? "text-5xl sm:text-6xl" : "text-2xl sm:text-3xl",
+            )}
+          >
             {value}
           </span>
-          {hint && hint !== label && (
-            <span className="text-xs opacity-80">{hint}</span>
+          {hint && (
+            <span className={cn("text-xs", !lead && "text-muted-foreground")}>
+              {hint}
+            </span>
           )}
         </p>
       )}
