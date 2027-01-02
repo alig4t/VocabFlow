@@ -24,6 +24,26 @@ interface ReviewCardProps {
   onEdit?: () => void;
 }
 
+/**
+ * The headword's size follows its length: a short word fills the card, a phrase
+ * or a list of meanings steps down so it stays readable without scrolling. One
+ * long word also steps down, because it cannot wrap. `from` skips the largest
+ * steps where the card has less room.
+ */
+const HEADWORD_SIZES = [
+  "text-4xl leading-tight sm:text-5xl sm:leading-tight",
+  "text-3xl leading-tight sm:text-4xl sm:leading-tight",
+  "text-2xl leading-snug sm:text-3xl sm:leading-snug",
+  "text-xl leading-relaxed sm:text-2xl sm:leading-relaxed",
+];
+
+function headwordSize(text: string, from: 0 | 1) {
+  const longestWord = Math.max(...text.split(/\s+/).map((w) => w.length));
+  const byLength = [18, 36, 70].filter((limit) => text.length > limit).length;
+  const byWord = [11, 15].filter((limit) => longestWord > limit).length;
+  return HEADWORD_SIZES[Math.max(from, byLength, byWord)];
+}
+
 export function ReviewCard({
   word,
   mode,
@@ -64,15 +84,19 @@ export function ReviewCard({
       </span>
     ) : null;
 
-  // IPA and its speaker read as one unit, so they never wrap apart.
-  const pronunciation = (
+  // On the front the speaker gets a row of its own under the IPA; on the back,
+  // where examples need the height, the two share one.
+  const pronunciation = (stacked: boolean) => (
     <div
       dir="ltr"
-      data-pronunciation
-      className="mt-2 flex max-w-full items-center justify-center gap-2.5"
+      data-pronunciation={stacked ? "stacked" : "inline"}
+      className={cn(
+        "mt-2 flex max-w-full items-center justify-center",
+        stacked ? "flex-col gap-4" : "gap-2.5",
+      )}
     >
       {showPhonetics && phonetic && (
-        <span className="min-w-0 break-words font-ipa text-base text-muted-foreground">
+        <span className="min-w-0 max-w-full break-words font-ipa text-base text-muted-foreground">
           {phonetic}
         </span>
       )}
@@ -127,22 +151,14 @@ export function ReviewCard({
               <p
                 dir={frontContent.dir}
                 className={cn(
-                  "max-w-full break-words text-center font-bold leading-tight",
-                  // A Persian prompt is often a whole phrase; it stays smaller
-                  // than a single English headword.
-                  frontContent.dir === "rtl"
-                    ? "rtl font-display text-2xl leading-snug sm:text-3xl sm:leading-snug"
-                    : cn(
-                        "font-latin",
-                        compact
-                          ? "text-3xl sm:text-4xl"
-                          : "text-4xl sm:text-5xl",
-                      ),
+                  "max-w-full break-words text-center font-bold",
+                  frontContent.isEnglish ? "font-latin" : "rtl font-display",
+                  headwordSize(frontContent.text, compact ? 1 : 0),
                 )}
               >
                 {frontContent.text}
               </p>
-              {frontContent.isEnglish && pronunciation}
+              {frontContent.isEnglish && pronunciation(true)}
 
               <button
                 onClick={onToggle}
@@ -199,15 +215,14 @@ export function ReviewCard({
               <p
                 dir={backContent.dir}
                 className={cn(
-                  "max-w-full break-words text-center font-bold leading-tight",
-                  backContent.dir === "rtl"
-                    ? "rtl font-display text-3xl sm:text-4xl"
-                    : "font-latin text-[1.75rem] sm:text-3xl",
+                  "max-w-full break-words text-center font-bold",
+                  backContent.isEnglish ? "font-latin" : "rtl font-display",
+                  headwordSize(backContent.text, 1),
                 )}
               >
                 {backContent.text}
               </p>
-              {backContent.isEnglish && pronunciation}
+              {backContent.isEnglish && pronunciation(false)}
 
               <WordDescription word={word} />
 

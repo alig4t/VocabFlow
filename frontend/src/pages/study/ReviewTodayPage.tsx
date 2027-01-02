@@ -14,6 +14,7 @@ import {
   Lock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ScoreRow } from "@/components/dashboard/ScoreRing";
 import { ReviewCard } from "@/components/vocabulary/ReviewCard";
 import { ReviewActions } from "@/components/vocabulary/ReviewActions";
 import { useTodayNewWords, useTodayHardWords } from "@/hooks/useStudy";
@@ -369,19 +370,13 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
           </p>
         </div>
 
-        <div className="stat-grid grid-cols-2">
-          <div className="bg-card px-3 py-5">
-            <p className="font-display text-4xl font-black tabular-nums text-foreground">
-              {tally.known}
-            </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">بلدم</p>
-          </div>
-          <div className="bg-card px-3 py-5">
-            <p className="font-display text-4xl font-black tabular-nums text-foreground">
-              {tally.notKnown}
-            </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">بلد نیستم</p>
-          </div>
+        <div className="surface rounded-3xl px-4 py-6">
+          <ScoreRow
+            correct={tally.known}
+            wrong={tally.notKnown}
+            correctLabel="بلدم"
+            wrongLabel="بلد نیستم"
+          />
         </div>
 
         <p className="text-xs text-muted-foreground">
@@ -411,7 +406,7 @@ export function ReviewTodayPage({ kind = "new" }: { kind?: "new" | "hard" }) {
   return (
     <div
       dir="rtl"
-      className="font-persian mx-auto max-w-4xl space-y-4 px-2 py-4 sm:px-4 sm:py-6"
+      className="font-persian mx-auto -mt-2 max-w-4xl space-y-4 px-2 pb-4 sm:px-4"
     >
       {/* Practice banner — gold identity, and an explicit "SM-2 untouched" promise. */}
       <div className="flex items-start gap-3 rounded-3xl bg-accent p-4">

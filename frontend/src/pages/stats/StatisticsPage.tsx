@@ -1,24 +1,14 @@
 import type { HTMLAttributes } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Repeat2,
-  Target,
-  Clock,
-  CalendarCheck,
-  Info,
-  Flame,
-  BookCheck,
-  AlarmClock,
-} from "lucide-react";
+import { Info } from "lucide-react";
 import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StatTile } from "@/components/dashboard/StatTile";
+import { StatsOverview } from "@/components/dashboard/StatsOverview";
 import { MemoryOverview } from "@/components/dashboard/MemoryOverview";
 import { PremiumContent } from "../../components/subscription/PremiumGate";
 import { ActivityHeatmap } from "@/components/dashboard/ActivityHeatmap";
 import { DailyReviewsChart } from "@/components/dashboard/DailyReviewsChart";
-import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Reveal } from "@/components/ui/reveal";
 import { useInViewOnce } from "@/hooks/useInViewOnce";
 import { useStats, useDashboard } from "@/hooks/useDashboard";
@@ -222,62 +212,12 @@ function StatsContent({
         </Card>
       )}
 
-      {/* Seven numbers on one ruled sheet; the streak leads in yellow. */}
-      <Reveal>
-        <section
-          aria-label="خلاصه آمار"
-          className="stat-grid grid-cols-2 sm:grid-cols-4"
-        >
-          <StatTile
-            lead
-            icon={Flame}
-            label="روزهای پیاپی"
-            value={<AnimatedNumber value={currentStreak} />}
-            hint="روز"
-            empty={currentStreak === 0}
-            emptyLabel="با مطالعه‌ی امروز شروع می‌شود"
-          />
-          <StatTile
-            icon={BookCheck}
-            label="واژه‌های یادگرفته"
-            value={<AnimatedNumber value={learnedWords} />}
-            empty={learnedWords === 0}
-            emptyLabel="با اولین جلسه پر می‌شود"
-          />
-          <StatTile
-            icon={AlarmClock}
-            label="موعد مرور امروز"
-            value={<AnimatedNumber value={dueNow} />}
-            empty={dueNow === 0}
-            emptyLabel="چیزی عقب نیفتاده"
-          />
-          <StatTile
-            icon={Repeat2}
-            label="کل مرورها"
-            value={<AnimatedNumber value={totals.reviews} />}
-          />
-          <StatTile
-            icon={Target}
-            label="دقت کل"
-            value={<AnimatedNumber value={stats.accuracy} percent />}
-          />
-          <StatTile
-            icon={Clock}
-            label="زمان مطالعه"
-            value={faNum(
-              totals.studyMinutes >= 60
-                ? Math.round(totals.studyMinutes / 60)
-                : totals.studyMinutes,
-            )}
-            hint={`${totals.studyMinutes >= 60 ? "ساعت" : "دقیقه"} در ${faNum(totals.sessions)} جلسه`}
-          />
-          <StatTile
-            icon={CalendarCheck}
-            label="روزهای فعال"
-            value={<AnimatedNumber value={totals.activeDays} />}
-          />
-        </section>
-      </Reveal>
+      <StatsOverview
+        stats={stats}
+        currentStreak={currentStreak}
+        learnedWords={learnedWords}
+        dueNow={dueNow}
+      />
 
       {/* Memory + exact growth curve */}
       <MemoryOverview

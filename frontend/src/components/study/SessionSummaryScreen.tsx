@@ -1,13 +1,11 @@
-import {
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
-  SkipForward,
-  Clock,
-  Sparkles,
-} from "lucide-react";
+import { useLayoutEffect } from "react";
+import { AlertTriangle, Clock, SkipForward, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { StatTile } from "@/components/dashboard/StatTile";
+import { HeroArt } from "@/components/dashboard/HeroArt";
+import { ScoreRow } from "@/components/dashboard/ScoreRing";
+import { StatDiscs } from "@/components/dashboard/StatDiscs";
+import { faNum } from "@/lib/format";
+import { scrollToTop } from "@/lib/scroll";
 
 /**
  * Every count here is a number of WORDS, not of button presses — one outcome per
@@ -46,11 +44,17 @@ interface SessionSummaryScreenProps {
   onPracticeHard: () => void;
 }
 
-function formatDuration(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  if (m === 0) return `${s} ثانیه`;
-  return `${m} دقیقه${s > 0 ? ` و ${s} ثانیه` : ""}`;
+/** One sentence for the day, e.g. «امروز ۴۲ واژه را در ۱۲ دقیقه مرور کردی.» */
+function describeDay(stats: SessionStats): string {
+  const time =
+    stats.durationSec >= 60
+      ? ` در ${faNum(Math.round(stats.durationSec / 60))} دقیقه`
+      : "";
+  if (stats.reviewedCount > 0)
+    return `امروز ${faNum(stats.reviewedCount)} واژه را${time} مرور کردی.`;
+  if (stats.newCount > 0)
+    return `امروز ${faNum(stats.newCount)} واژه‌ی جدید${time} خواندی.`;
+  return "امروز به واژه‌ای پاسخ ندادی.";
 }
 
 export function SessionSummaryScreen({
@@ -61,111 +65,71 @@ export function SessionSummaryScreen({
   onPracticeHard,
 }: SessionSummaryScreenProps) {
   const answered = stats.correctCount + stats.wrongCount;
-  const successPercent =
-    answered > 0 ? Math.round((stats.correctCount / answered) * 100) : 0;
+  const studied = stats.reviewedCount > 0 || stats.newCount > 0;
+  const inMinutes = stats.durationSec >= 60;
+
+  // It replaces the card on the same route, so the last card's scroll remains.
+  useLayoutEffect(() => scrollToTop(), []);
 
   return (
-    <div
-      dir="rtl"
-      className="font-persian mx-auto max-w-2xl space-y-6 px-4 py-8 text-center"
-    >
-      <div className="space-y-2">
-        <div
-          className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary"
-          data-study-complete={
-            !saving && (stats.reviewedCount > 0 || stats.newCount > 0)
-          }
-          aria-hidden="true"
-        >
-          {!saving && (stats.reviewedCount > 0 || stats.newCount > 0) ? (
-            <CheckCircle2 className="h-8 w-8 text-primary-foreground" />
-          ) : (
-            <Sparkles className="h-8 w-8 text-primary-foreground" />
-          )}
-        </div>
-        <h1 className="text-3xl font-black text-foreground">
+    <div dir="rtl" className="session-summary font-persian mx-auto max-w-md">
+      <div className="on-gold gold-field rounded-t-3xl">
+        <HeroArt
+          mood={studied ? "done" : "reading"}
+          complete={!saving && studied}
+        />
+      </div>
+
+      <div className="session-sheet">
+        <h1 className="text-2xl font-black leading-snug text-foreground">
           مطالعه امروز تمام شد!
         </h1>
-        <p className="text-sm text-muted-foreground">
-          خلاصه‌ی کل مطالعه‌ی امروزت را ببینید.
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+          {describeDay(stats)}
         </p>
-      </div>
 
-      {/* Success ring */}
-      <div className="surface rounded-3xl px-6 py-7">
-        {/* A session of only new-word reads has nothing to score — show a dash
-            instead of a discouraging 0٪. */}
-        <div className="font-display text-6xl font-black tabular-nums text-foreground">
-          {answered > 0 ? `${successPercent}٪` : "—"}
-        </div>
-        <div className="mt-1 text-sm text-muted-foreground">
-          {answered > 0 ? "درصد موفقیت" : "فقط واژه جدید خواندید"}
-        </div>
-        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
-            style={{ width: `${successPercent}%` }}
+        {/* A session of only new-word reads has nothing to score. */}
+        {answered > 0 && (
+          <div className="mt-5">
+            <ScoreRow
+              correct={stats.correctCount}
+              wrong={stats.wrongCount}
+              correctLabel="درست"
+              wrongLabel="نادرست"
+            />
+          </div>
+        )}
+
+        <div className="-mx-2 mt-6">
+          <StatDiscs
+            items={[
+              { icon: Sparkles, value: stats.newCount, label: "واژه جدید" },
+              { icon: AlertTriangle, value: stats.hardCount, label: "سخت" },
+              { icon: SkipForward, value: stats.skippedCount, label: "رد شده" },
+              {
+                icon: Clock,
+                value: inMinutes
+                  ? Math.round(stats.durationSec / 60)
+                  : stats.durationSec,
+                label: inMinutes ? "دقیقه" : "ثانیه",
+              },
+            ]}
           />
         </div>
-      </div>
 
-      <div className="stat-grid grid-cols-2 text-start sm:grid-cols-3">
-        <StatTile
-          icon={CheckCircle2}
-          label="درست"
-          value={stats.correctCount}
-          hint="واژه"
-        />
-        <StatTile
-          icon={XCircle}
-          label="نادرست"
-          value={stats.wrongCount}
-          hint="واژه"
-        />
-        <StatTile
-          icon={AlertTriangle}
-          label="سخت"
-          value={stats.hardCount}
-          hint="واژه"
-        />
-        <StatTile
-          icon={SkipForward}
-          label="رد شده"
-          value={stats.skippedCount}
-          hint="واژه"
-        />
-        <StatTile
-          icon={Sparkles}
-          label="واژه جدید (خوانده‌شده)"
-          value={stats.newCount}
-        />
-        <StatTile
-          icon={Clock}
-          label="مدت"
-          value={formatDuration(stats.durationSec)}
-        />
-      </div>
-
-      <p className="text-sm text-muted-foreground">
-        مجموع واژگان مرورشده امروز:{" "}
-        <span className="font-semibold text-foreground">
-          {stats.reviewedCount}
-        </span>{" "}
-        واژه
-      </p>
-
-      <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <Button onClick={onHome} className="w-full sm:w-auto" disabled={saving}>
-          بازگشت به خانه
-        </Button>
-        <Button
-          onClick={onPracticeHard}
-          variant="outline"
-          className="w-full sm:w-auto"
-          disabled={saving || hardPracticeCount === 0}
-        >
-          تمرین واژه‌های سخت
-        </Button>
+        <div className="mt-6 flex flex-col gap-2.5">
+          <Button onClick={onHome} className="h-12 w-full" disabled={saving}>
+            بازگشت به خانه
+          </Button>
+          <Button
+            onClick={onPracticeHard}
+            variant="outline"
+            className="h-12 w-full"
+            disabled={saving || hardPracticeCount === 0}
+          >
+            تمرین واژه‌های سخت
+          </Button>
+        </div>
       </div>
     </div>
   );

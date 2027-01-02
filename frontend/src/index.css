@@ -538,6 +538,92 @@
     background-color: hsl(var(--border));
   }
 
+  /* The streak's seven days on the yellow field. */
+  .streak-week {
+    display: flex;
+    justify-content: space-between;
+    max-width: 26rem;
+  }
+  .streak-week > li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .streak-week-day {
+    display: flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid hsl(var(--ink-fg) / 0.25);
+    border-radius: 50%;
+  }
+  .streak-week-day[data-today="true"] {
+    border-color: hsl(var(--ink-fg));
+  }
+  .streak-week-day[data-active="true"] {
+    border-color: hsl(var(--ink-fg));
+    background: hsl(var(--ink-fg));
+    color: hsl(var(--gold-2));
+  }
+
+  /* A percentage ring with its number in the middle. */
+  .score-ring {
+    position: relative;
+    display: flex;
+    width: 7.5rem;
+    height: 7.5rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .score-ring svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-width: 9;
+    transform: rotate(-90deg);
+  }
+  .score-ring-track {
+    stroke: hsl(var(--muted));
+  }
+  .score-ring-value {
+    stroke: hsl(var(--primary));
+    stroke-linecap: round;
+  }
+  .score-ring[data-entered="true"] .score-ring-value {
+    animation: score-ring-fill 700ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  @keyframes score-ring-fill {
+    from {
+      stroke-dasharray: 0 100;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .score-ring[data-entered="true"] .score-ring-value {
+      animation: none;
+    }
+  }
+
+  /* End of a session: the hero's field and sheet, scaled to one card. */
+  .session-summary .hero-art {
+    height: 11.5rem;
+    padding: 1rem 1rem 1.5rem;
+  }
+  .session-sheet {
+    position: relative;
+    margin-top: -1.5rem;
+    border-radius: 1.5rem;
+    padding: 1.25rem 1.25rem 1.5rem;
+    background: hsl(var(--card));
+    color: hsl(var(--card-foreground));
+    text-align: center;
+  }
+
   /* The colour behind a cover, cut on the hero's slant. */
   .slant-stage {
     position: relative;
@@ -896,7 +982,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  padding: 1.75rem 0.75rem calc(0.75rem + var(--safe-bottom));
+  padding: 2.125rem 0.75rem calc(0.75rem + var(--safe-bottom));
   background: linear-gradient(
     to top,
     hsl(var(--background)) 35%,
@@ -944,9 +1030,10 @@
   outline: 2px solid hsl(var(--ink-accent));
   outline-offset: -4px;
 }
+/* Its centre sits exactly on the bar's top edge. */
 .nav-dock-study {
   position: absolute;
-  top: -1.375rem;
+  top: -1.875rem;
   left: 50%;
   display: flex;
   width: 3.75rem;

@@ -865,7 +865,7 @@ export function StudySessionPage() {
   return (
     <div
       dir="rtl"
-      className="font-persian mx-auto max-w-3xl space-y-4 px-2 py-4 pt-2 sm:px-4 sm:py-6"
+      className="font-persian mx-auto -mt-4 max-w-3xl space-y-3 px-2 pb-4 sm:px-4 md:-mt-5 lg:-mt-6"
     >
       {/* Toolbar */}
       <div className="flex items-center gap-2">
