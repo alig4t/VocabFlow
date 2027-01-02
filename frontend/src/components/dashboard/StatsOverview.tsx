@@ -14,26 +14,31 @@ import { Reveal } from "../ui/reveal";
 import { ScoreRing } from "./ScoreRing";
 import { StatDiscs } from "./StatDiscs";
 import { faNum, faStudyDate } from "../../lib/format";
-import type { HeatmapDay, LearningStats } from "../../types";
+import { persianWeek, type WeekDay } from "../../lib/week";
+import type { LearningStats } from "../../types";
 
 const weekday = new Intl.DateTimeFormat("fa-IR", { weekday: "narrow" });
 
-/** The last seven days on the yellow field: a day with any review is ticked. */
-function StreakWeek({ days }: { days: HeatmapDay[] }) {
+/** This week, شنبه to جمعه, on the yellow field: a day with any review is ticked. */
+function StreakWeek({ days }: { days: WeekDay[] }) {
   return (
-    <ol className="streak-week" aria-label="هفت روز اخیر">
-      {days.map((day, i) => {
-        const today = i === days.length - 1;
+    <ol className="streak-week" aria-label="روزهای این هفته">
+      {days.map((day) => {
+        const today = day.when === "today";
+        const future = day.when === "future";
         const active = day.count > 0;
         return (
           <li key={day.date}>
             <span className="sr-only">
-              {`${today ? "امروز" : faStudyDate(day.date)}: ${faNum(day.count)} مرور`}
+              {future
+                ? `${faStudyDate(day.date)}: هنوز نرسیده`
+                : `${today ? "امروز" : faStudyDate(day.date)}: ${faNum(day.count)} مرور`}
             </span>
             <span
               className="streak-week-day"
               data-active={active}
               data-today={today}
+              data-future={future}
               aria-hidden="true"
             >
               {active && <Check className="h-4 w-4" strokeWidth={3.5} />}
@@ -101,7 +106,7 @@ export function StatsOverview({
   dueNow,
 }: StatsOverviewProps) {
   const { totals, records } = stats;
-  const week = stats.heatmap.slice(-7);
+  const week = persianWeek(stats.heatmap);
   const inHours = totals.studyMinutes >= 60;
 
   return (

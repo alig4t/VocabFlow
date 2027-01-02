@@ -3,24 +3,28 @@ import { Flame } from "lucide-react";
 import { AnimatedNumber } from "../ui/animated-number";
 import { Reveal } from "../ui/reveal";
 import { faNum, faStudyDate } from "../../lib/format";
+import { persianWeek, type WeekDay } from "../../lib/week";
 import type { DashboardGlobalStats, HeatmapDay } from "../../types";
 
 interface GlobalStatsProps {
   stats: DashboardGlobalStats;
-  /** Daily review counts, oldest first; the last seven draw the week. */
+  /** Daily review counts, oldest first, ending today; they fill the week. */
   days: HeatmapDay[];
 }
 
 const weekday = new Intl.DateTimeFormat("fa-IR", { weekday: "narrow" });
 
-/** The last seven days, each holding its review count; fuller days are deeper. */
-function Week({ days }: { days: HeatmapDay[] }) {
+/** This week, شنبه to جمعه, each day holding its count; fuller days are deeper. */
+function Week({ days }: { days: WeekDay[] }) {
   const max = Math.max(1, ...days.map((d) => d.count));
   return (
-    <ol className="week-strip" aria-label="مرورهای هفت روز اخیر">
-      {days.map((day, i) => {
-        const today = i === days.length - 1;
-        const label = `${today ? "امروز" : faStudyDate(day.date)}: ${faNum(day.count)} مرور`;
+    <ol className="week-strip" aria-label="مرورهای این هفته">
+      {days.map((day) => {
+        const today = day.when === "today";
+        const label =
+          day.when === "future"
+            ? `${faStudyDate(day.date)}: هنوز نرسیده`
+            : `${today ? "امروز" : faStudyDate(day.date)}: ${faNum(day.count)} مرور`;
         const level =
           day.count === 0 ? 0 : Math.max(1, Math.ceil((day.count / max) * 3));
         return (
@@ -32,6 +36,7 @@ function Week({ days }: { days: HeatmapDay[] }) {
             <span
               className="week-strip-day"
               data-level={level}
+              data-future={day.when === "future"}
               aria-hidden="true"
             >
               {day.count > 0 && faNum(day.count)}
@@ -49,7 +54,7 @@ function Week({ days }: { days: HeatmapDay[] }) {
  * row of «۰» reads as a broken dashboard rather than a new account.
  */
 export function GlobalStats({ stats, days }: GlobalStatsProps) {
-  const week = useMemo(() => days.slice(-7), [days]);
+  const week = useMemo(() => persianWeek(days), [days]);
   // accuracyRate is 0 both when there are no answers and when every answer was
   // wrong; the latter effectively never happens, so treat 0 as "no data yet".
   const numbers = [
